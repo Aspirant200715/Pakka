@@ -9,6 +9,7 @@ from app.config import Settings, get_settings
 from app.db import build_engine
 from app.errors import install_error_handlers
 from app.log import RequestContextMiddleware, configure_logging
+from app.services.sarvam import SarvamClient
 
 API_PREFIX = "/api/v1"
 
@@ -19,7 +20,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        # One shared HTTP client for all Sarvam calls; absent key leaves it unset and readiness fails.
+        app.state.sarvam = SarvamClient(settings) if settings.sarvam_api_key else None
         yield
+        if app.state.sarvam is not None:
+            await app.state.sarvam.aclose()
         if app.state.engine is not None:
             await app.state.engine.dispose()
 
