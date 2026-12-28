@@ -90,18 +90,13 @@ export function RealtimeProvider({ session, children }: { session: Session; chil
   return <RealtimeContext.Provider value={value.current}>{children}</RealtimeContext.Provider>
 }
 
-/** Run `fn` for matching events. Falls back to a slow refresh only while the socket is down. */
-export function useRealtime(fn: Listener, fallbackMs = 60_000) {
+/** Run `fn` for matching events. No timers: updates arrive only as pushed events or on reconnect. */
+export function useRealtime(fn: Listener) {
   const { connected, subscribe } = useContext(RealtimeContext)
   const ref = useRef(fn)
   useEffect(() => {
     ref.current = fn
   })
   useEffect(() => subscribe((e) => ref.current(e)), [subscribe])
-  useEffect(() => {
-    if (connected) return
-    const id = window.setInterval(() => ref.current({ type: 'resync', tx_id: '' }), fallbackMs)
-    return () => window.clearInterval(id)
-  }, [connected, fallbackMs])
   return connected
 }

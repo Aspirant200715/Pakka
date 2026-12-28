@@ -66,7 +66,7 @@ function WorkspaceInner({ id }: { id: string }) {
     refresh()
   }, [refresh])
   // The other person's actions arrive as pushed events; no fixed-interval polling.
-  const live = useRealtime((e) => {
+  useRealtime((e) => {
     if (e.type !== 'job_updated') refresh()
   })
 
@@ -103,11 +103,7 @@ function WorkspaceInner({ id }: { id: string }) {
     <div className="min-h-dvh">
       <Header
         right={
-          <span className="hidden items-center gap-2 rounded-full bg-carbon px-3 py-1 text-sm font-medium sm:inline-flex">
-            <span
-              aria-hidden
-              className={`size-2 rounded-full ${live ? 'bg-match shadow-[0_0_0_3px] shadow-match/25' : 'bg-ink-faint'}`}
-            />
+          <span className="hidden rounded-full bg-carbon px-3 py-1 text-sm font-medium sm:inline">
             {tx.me.role === 'customer' ? t('customer') : t('provider')}
           </span>
         }

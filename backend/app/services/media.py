@@ -1,4 +1,4 @@
-"""Upload validation by content, not by client-declared type (blueprint p.13-14)."""
+"""Upload validation by content, not by client-declared type."""
 
 import struct
 

@@ -1,4 +1,4 @@
-"""Server-only Sarvam adapter (blueprint p.12-13).
+"""Server-only Sarvam adapter.
 
 One shared httpx client, bounded concurrency, explicit timeouts. Request fields follow the
 published API reference (docs.sarvam.ai/openapi/apis.json); nothing here is guessed.

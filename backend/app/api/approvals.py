@@ -1,4 +1,4 @@
-"""Two-party approval (blueprint p.6, p.10-11).
+"""Two-party approval.
 
 One database transaction: lock the parent transaction row first, check the exact current version
 and digest, insert the role's approval slot, count roles, and atomically confirm when both exist.

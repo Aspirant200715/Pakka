@@ -1,4 +1,4 @@
-"""Quote draft schema and server-side arithmetic (blueprint p.9, p.15).
+"""Quote draft schema and server-side arithmetic.
 
 The draft is the owner's mutable proposal. Unknown stays null and is listed in `unknown_fields`;
 nothing absent is ever coerced to zero or false. Totals are recomputed here from integer paise and

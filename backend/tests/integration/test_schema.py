@@ -1,4 +1,4 @@
-"""Database-level trust invariants (blueprint p.6, p.8). These must hold even if the API has a bug."""
+"""Database-level trust invariants. These must hold even if the API has a bug."""
 
 import hashlib
 import uuid

@@ -7,7 +7,7 @@ const ACTIVE = new Set(['QUEUED', 'RUNNING', 'SUBMITTED'])
 
 /**
  * Follow one job. Fetches once, then refetches only when the server pushes `job_updated` for it
- * (or on reconnect). A slow fallback refresh runs only while the realtime socket is down.
+ * (or on reconnect). There is no polling timer.
  */
 export function useJob(session: Session | null, jobId: string | null) {
   const [job, setJob] = useState<Job | null>(null)
@@ -27,13 +27,10 @@ export function useJob(session: Session | null, jobId: string | null) {
     fetchJob()
   }, [fetchJob])
 
-  useRealtime(
-    (e) => {
-      if (!jobId || (job && !ACTIVE.has(job.state))) return
-      if (e.type === 'resync' || (e.type === 'job_updated' && e.job_id === jobId)) fetchJob()
-    },
-    8000,
-  )
+  useRealtime((e) => {
+    if (!jobId || (job && !ACTIVE.has(job.state))) return
+    if (e.type === 'resync' || (e.type === 'job_updated' && e.job_id === jobId)) fetchJob()
+  })
 
   return { job, error, stalled: false, resume: fetchJob }
 }

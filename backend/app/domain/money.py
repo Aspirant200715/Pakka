@@ -1,4 +1,4 @@
-"""Deterministic money parsing. Amounts never come from model arithmetic (blueprint p.9)."""
+"""Deterministic money parsing. Amounts never come from model arithmetic."""
 
 import re
 from decimal import Decimal, InvalidOperation
