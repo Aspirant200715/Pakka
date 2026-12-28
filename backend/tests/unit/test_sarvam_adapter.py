@@ -208,3 +208,17 @@ async def test_api_key_never_appears_in_logs(caplog):
     await c.translate("x", source="en-IN", target="hi-IN")
     assert "sk-test-secret" not in caplog.text
     assert any(r.getMessage() == "sarvam_call" for r in caplog.records)
+
+
+async def test_docai_rejects_unsupported_language_before_submitting():
+    c, calls = client_with(lambda req, n: httpx.Response(201, json={"job_id": "j"}))
+    with pytest.raises(SarvamError) as e:
+        await c.docai_extract(b"%PDF", filename="b.pdf", mime="application/pdf", schema={}, language="ta-IN")
+    assert e.value.code == "LANGUAGE_UNSUPPORTED" and calls == []
+
+
+async def test_docai_success_without_job_id_is_outcome_unknown():
+    c, _ = client_with(lambda req, n: httpx.Response(201, json={"status": "pending"}))
+    with pytest.raises(SarvamError) as e:
+        await c.docai_extract(b"%PDF", filename="b.pdf", mime="application/pdf", schema={})
+    assert e.value.outcome_unknown

@@ -341,6 +341,7 @@ class SarvamClient:
         instructions: str | None = None,
     ) -> str:
         """Submit an extract job and return Sarvam's job_id. Poll with docai_status/docai_results."""
+        self._check_language(language)
         data = {"schema": json.dumps(schema), "language": language, "output_format": "json"}
         if instructions:
             data["instructions"] = instructions[:8000]
@@ -352,6 +353,7 @@ class SarvamClient:
             units={"doc_bytes": len(document)},
         )
         job_id = self._json(resp).get("job_id")
+        # A 2xx without a job id may still have created (and billed) a job we cannot poll: never auto-resubmit.
         if not isinstance(job_id, str) or not job_id:
             raise SarvamError(
                 "SARVAM_BAD_RESPONSE", "Document AI did not return a job id.", outcome_unknown=True
