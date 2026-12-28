@@ -37,8 +37,10 @@ class Settings(BaseSettings):
         "hi-IN": "ishita_hi_numbers",
         "kn-IN": "sahana_kn_customer",
         "bn-IN": "roopa_bn_conversational",
+        "te-IN": "bindu_te_customer",
+        "gu-IN": "pooja_gu_customer",
     }
-    supported_languages: str = "en-IN,hi-IN,kn-IN,bn-IN"
+    supported_languages: str = "en-IN,hi-IN,kn-IN,bn-IN,te-IN,gu-IN"
     sarvam_connect_timeout_s: float = 5.0
     sarvam_read_timeout_s: float = 45.0
     sarvam_max_concurrency: int = 3

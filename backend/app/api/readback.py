@@ -46,9 +46,9 @@ async def get_or_create(db: AsyncSession, request: Request, v: QuoteVersion, lan
     if lang != "en-IN" and sarvam is not None:
         for item in terms["items"]:
             try:
-                labels[item["id"]] = (
-                    await sarvam.translate(item["label"], source="en-IN", target=lang)
-                ).strip()
+                translated = (await sarvam.translate(item["label"], source="en-IN", target=lang)).strip()
+                if rb.in_script(translated, lang):  # mixed-script output falls back to the original
+                    labels[item["id"]] = translated
             except SarvamError as e:
                 # Fall back to the original label; the read-back still shows exact terms.
                 log.warning("label_translation_failed", extra={"code": e.code})

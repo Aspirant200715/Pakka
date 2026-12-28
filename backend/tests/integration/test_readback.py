@@ -88,3 +88,23 @@ async def test_unsupported_language_query_is_422(api):
     owner, provider, v = await setup(api, fake)
     r = await api.get(f"{API}/versions/{v['id']}/readback?lang=ta-IN", headers=bearer(owner["owner_token"]))
     assert r.status_code == 422
+
+
+def test_script_guard_rejects_mixed_script_translations():
+    from app.domain.readback import in_script
+
+    assert in_script("કીબોર્ડ બદલવું", "gu-IN") and in_script("కీబోర్డ్ మార్చడం", "te-IN")
+    assert not in_script("કીબોર્ડ ਬਦਲ", "gu-IN")  # Gurmukhi inside Gujarati, seen live
+    assert in_script("কীবোর্ড (keyboard)", "bn-IN")
+
+
+async def test_telugu_and_gujarati_read_backs_use_canonical_numbers(api):
+    fake = FakeVoice()
+    owner, provider, v = await setup(api, fake)
+    for lang, total in (("te-IN", "మొత్తం: ₹1,800"), ("gu-IN", "કુલ: ₹1,800")):
+        body = (
+            await api.get(
+                f"{API}/versions/{v['id']}/readback?lang={lang}", headers=bearer(owner["owner_token"])
+            )
+        ).json()
+        assert total in body["text"]

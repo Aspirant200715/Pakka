@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from app.domain.money import MoneyError, parse_inr, rupees_to_paise
 from app.domain.quote import Delivery, Draft, Item, Span, Warranty, finalize
 
-PROMPT_VERSION = "extract-v2"
+PROMPT_VERSION = "extract-v3"
 IST = ZoneInfo("Asia/Kolkata")
 _NON_ITEM = re.compile(r"(?i)\b(warranty|guarantee|delivery|deliver|gst|tax|total|discount)\b")
 
@@ -28,7 +28,8 @@ Return JSON matching the schema. Rules:
   transcript. Use "" if the transcript does not say it. Never translate or reformat these.
 - amount_inr: the rupee amount as a number if stated, else null. Do not do arithmetic.
 - is_estimate: true for "around", "approximately", "starting from", "lagbhag", or a range.
-- delivery.relative_days: 1 for "kal"/"tomorrow"/"naale", 2 for "parso", 0 for "today/aaj", else null.
+- delivery.relative_days: 1 for "kal", "tomorrow", "naale", "repu", "kale"; 2 for "parso";
+  0 for "today" or "aaj"; else null.
 - warranty: value and unit only if explicitly stated, else nulls.
 - tax.inclusive: true if tax/GST is said to be included ("including GST", "GST milake"), false if it is
   extra ("GST alag se", "plus GST", "tax extra"), else null."""
