@@ -34,7 +34,8 @@ def configure_logging(level: str = "INFO") -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
     root = logging.getLogger()
-    root.handlers[:] = [handler]
+    # Replace only our own handler so repeated app creation stays idempotent.
+    root.handlers[:] = [h for h in root.handlers if not isinstance(h.formatter, JsonFormatter)] + [handler]
     root.setLevel(level)
     # Uvicorn's access log prints full URLs; our middleware logs path only.
     logging.getLogger("uvicorn.access").disabled = True
