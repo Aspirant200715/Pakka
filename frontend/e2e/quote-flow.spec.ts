@@ -66,11 +66,11 @@ test('two parties confirm the same frozen quote', async ({ browser }) => {
   await expect(customer.getByText('অন্যজন নিশ্চিত করেছেন')).toBeVisible({ timeout: 5000 })
   await customer.getByText('আমি এই কোটেশন পড়েছি বা শুনেছি').click()
   await customer.getByRole('button', { name: 'নিশ্চিত করুন' }).click()
-  await expect(customer.getByText('পাকা। দুজনেই নিশ্চিত করেছেন।').first()).toBeVisible()
+  await expect(customer.getByRole('heading', { name: 'দুজনেই নিশ্চিত করেছেন' })).toBeVisible()
   await customer.waitForTimeout(800)
   await shot(customer, '08-confirmed-bn')
 
   // The technician's screen updates live too.
-  await expect(tech.getByText('ಪಕ್ಕಾ. ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದೀರಿ.').first()).toBeVisible({ timeout: 5000 })
+  await expect(tech.getByRole('heading', { name: 'ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದಾರೆ' })).toBeVisible({ timeout: 5000 })
   await shot(tech, '09-confirmed-kn')
 })

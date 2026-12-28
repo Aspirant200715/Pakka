@@ -1,7 +1,8 @@
+import { Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, newKey, pakka, type Draft, type Evidence, type Item, type Session, type Version } from '../api/pakka'
-import { Button, Check, Notice, Rupees, Spinner, formatInr } from '../components/ui'
 import { SuggestInput } from '../components/SuggestInput'
+import { ActionBar, Button, Check, Notice, Rupees, ScreenHeader, Spinner, formatInr } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
 
@@ -26,14 +27,17 @@ function nextId(rows: Row[]) {
   return `l${n}`
 }
 
+/** Step 2: check each line against its source words, fix anything wrong, then freeze and share. */
 export function DraftEditor({
   session,
   currentVersionId,
   onProposed,
+  revision = false,
 }: {
   session: Session
   currentVersionId: string | null
   onProposed: (v: Version) => void
+  revision?: boolean
 }) {
   const { t } = useT()
   const errorText = useErrorText()
@@ -74,8 +78,10 @@ export function DraftEditor({
     setDirty(true)
   }
   const invalid = rows.some((r) => parseRupees(r.priceText) === null || !r.label.trim() || r.quantity < 1)
-  const previewTotal = rows.reduce((sum, r) => sum + (parseRupees(r.priceText) ?? 0) * r.quantity, 0) -
-    draft.discount_paise + (draft.tax_inclusive === false && draft.tax_paise ? draft.tax_paise : 0)
+  const previewTotal =
+    rows.reduce((sum, r) => sum + (parseRupees(r.priceText) ?? 0) * r.quantity, 0) -
+    draft.discount_paise +
+    (draft.tax_inclusive === false && draft.tax_paise ? draft.tax_paise : 0)
 
   async function save(): Promise<boolean> {
     setSaving(true)
@@ -104,7 +110,7 @@ export function DraftEditor({
     setProposing(true)
     setError(null)
     try {
-      const v = await pakka.propose(session, currentVersionId, ack, proposeKey.current)
+      const v = await pakka.propose(session, currentVersionId, ack, proposeKey.current, revision ? t('revisionReason') : undefined)
       proposeKey.current = newKey()
       onProposed(v)
     } catch (e) {
@@ -124,36 +130,31 @@ export function DraftEditor({
     })[i] ?? i
 
   return (
-    <section aria-labelledby="draft-title" className="space-y-6">
-      <div>
-        <h2 id="draft-title" className="text-2xl font-bold">
-          {t('draftTitle')}
-        </h2>
-        <p className="mt-1 text-ink-soft">{t('draftBody')}</p>
-        <p className="mt-2 text-sm text-ink-faint">{t('tipDraft')}</p>
-      </div>
+    <div className="flex min-h-full flex-col">
+      <ScreenHeader
+        step={t('stepOf', { n: 2 })}
+        title={revision ? t('reviseTitle') : t('draftTitle')}
+        body={revision ? t('reviseBody') : t('draftBody')}
+      />
 
-      {evidence.filter((e) => e.source_text).map((e) => (
-        <Transcript key={e.id} evidence={e} rows={rows} focusSpan={focused?.evidence.find((s) => s.evidence_id === e.id)} />
-      ))}
+      {evidence
+        .filter((e) => e.source_text)
+        .map((e) => (
+          <Transcript key={e.id} evidence={e} rows={rows} focusSpan={focused?.evidence.find((s) => s.evidence_id === e.id)} />
+        ))}
 
-      <div className="slip-carbon isolate">
+      <div className="slip-carbon isolate mt-8">
         <div className="slip px-4 pt-6 pb-5 sm:px-6">
-          <div className="hidden grid-cols-[1fr_4.5rem_7.5rem_2rem] gap-3 pb-2 text-sm text-ink-soft sm:grid">
+          <div className="hidden grid-cols-[1fr_4.5rem_8rem_2.75rem] gap-3 pb-2 text-sm font-medium text-ink-faint sm:grid">
             <span>{t('item')}</span>
             <span>{t('qty')}</span>
             <span className="text-right">{t('price')}</span>
             <span />
           </div>
-          <ul className="divide-y divide-rule/70">
+          <ul className="divide-y divide-rule">
             {rows.map((r) => (
-              <li
-                key={r.id}
-                className="py-3"
-                onFocusCapture={() => setFocus(r.id)}
-                onMouseEnter={() => setFocus(r.id)}
-              >
-                <div className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2 sm:grid-cols-[1fr_4.5rem_7.5rem_2.5rem] sm:gap-3">
+              <li key={r.id} className="py-3" onFocusCapture={() => setFocus(r.id)} onMouseEnter={() => setFocus(r.id)}>
+                <div className="grid grid-cols-[4.5rem_1fr_2.75rem] items-center gap-2 sm:grid-cols-[1fr_4.5rem_8rem_2.75rem] sm:gap-3">
                   <SuggestInput
                     label={t('item')}
                     value={r.label}
@@ -168,11 +169,9 @@ export function DraftEditor({
                       setRows(rows.filter((x) => x.id !== r.id))
                       setDirty(true)
                     }}
-                    className="grid size-10 place-items-center justify-self-end rounded-full text-ink-faint hover:bg-carbon hover:text-danger disabled:opacity-30 sm:order-last"
+                    className="grid size-11 place-items-center justify-self-end rounded-full text-ink-faint transition hover:bg-danger-wash hover:text-danger active:scale-90 disabled:opacity-30 sm:order-last"
                   >
-                    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-                    </svg>
+                    <X aria-hidden className="size-5" />
                   </button>
                   <input
                     aria-label={t('qty')}
@@ -182,10 +181,12 @@ export function DraftEditor({
                     max={1000}
                     value={r.quantity}
                     onChange={(e) => updateRow(r.id, { quantity: Math.max(1, Math.floor(Number(e.target.value) || 1)) })}
-                    className="amount min-h-11 w-full rounded-lg bg-paper px-3 ring-1 ring-inset ring-rule focus:ring-2 focus:ring-ink focus:outline-none"
+                    className="field amount"
                   />
-                  <label className="col-span-2 flex min-h-11 items-center rounded-lg bg-paper px-3 ring-1 ring-inset ring-rule focus-within:ring-2 focus-within:ring-ink sm:col-span-1">
-                    <span aria-hidden className="text-ink-soft">₹</span>
+                  <label className="field col-span-2 flex items-center sm:col-span-1">
+                    <span aria-hidden className="text-ink-soft">
+                      ₹
+                    </span>
                     <input
                       aria-label={t('price')}
                       inputMode="decimal"
@@ -196,12 +197,8 @@ export function DraftEditor({
                     />
                   </label>
                 </div>
-                <p className="mt-1.5 text-sm text-ink-faint">
-                  {r.provenance.source === 'human'
-                    ? t('typedEvidence')
-                    : r.evidence[0]
-                      ? `“${r.evidence[0].quote}”`
-                      : null}
+                <p className="mt-2 text-sm text-ink-faint">
+                  {r.provenance.source === 'human' ? t('typedEvidence') : r.evidence[0] ? `“${r.evidence[0].quote}”` : null}
                   {r.estimate && <span className="ml-2 font-semibold text-review">{t('estimate')}</span>}
                 </p>
                 {r.review.map((note) => (
@@ -216,34 +213,42 @@ export function DraftEditor({
             tone="quiet"
             className="mt-2"
             onClick={() => {
-              const id = nextId(rows)
               setRows([
                 ...rows,
-                { id, label: '', quantity: 1, unit_paise: 0, line_paise: 0, estimate: false, evidence: [],
-                  provenance: { source: 'human' }, review: [], priceText: '' },
+                {
+                  id: nextId(rows),
+                  label: '',
+                  quantity: 1,
+                  unit_paise: 0,
+                  line_paise: 0,
+                  estimate: false,
+                  evidence: [],
+                  provenance: { source: 'human' },
+                  review: [],
+                  priceText: '',
+                },
               ])
               setDirty(true)
             }}
           >
-            + {t('addLine')}
+            <Plus aria-hidden className="size-4" />
+            {t('addLine')}
           </Button>
 
-          <div className="mt-4 grid gap-4 border-t border-dashed border-rule pt-4 sm:grid-cols-3">
-            <label className="flex flex-col gap-1 text-sm text-ink-soft">
+          <div className="mt-5 grid gap-4 border-t border-dashed border-rule pt-5 sm:grid-cols-3">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-soft">
               {t('taxLabel')}
               <select
                 value={draft.tax_inclusive === null ? 'unknown' : draft.tax_inclusive ? 'in' : 'out'}
-                onChange={(e) =>
-                  update({ tax_inclusive: e.target.value === 'unknown' ? null : e.target.value === 'in' })
-                }
-                className="min-h-11 rounded-lg bg-paper px-3 text-base font-medium text-ink ring-1 ring-inset ring-rule"
+                onChange={(e) => update({ tax_inclusive: e.target.value === 'unknown' ? null : e.target.value === 'in' })}
+                className="field cursor-pointer text-base text-ink"
               >
                 <option value="in">{t('taxIncluded')}</option>
                 <option value="out">{t('taxExtra')}</option>
                 <option value="unknown">{t('taxUnknown')}</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-sm text-ink-soft">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-soft">
               {t('delivery')}
               <input
                 type="date"
@@ -251,15 +256,19 @@ export function DraftEditor({
                 onChange={(e) =>
                   update({
                     delivery: e.target.value
-                      ? { due_date: e.target.value, source_phrase: draft.delivery?.source_phrase ?? null,
-                          needs_confirmation: false, evidence: draft.delivery?.evidence ?? [] }
+                      ? {
+                          due_date: e.target.value,
+                          source_phrase: draft.delivery?.source_phrase ?? null,
+                          needs_confirmation: false,
+                          evidence: draft.delivery?.evidence ?? [],
+                        }
                       : null,
                   })
                 }
-                className="min-h-11 rounded-lg bg-paper px-3 text-base font-medium text-ink ring-1 ring-inset ring-rule"
+                className="field text-base text-ink"
               />
             </label>
-            <label className="flex flex-col gap-1 text-sm text-ink-soft">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-soft">
               {t('warranty')} ({t('months')})
               <input
                 type="number"
@@ -269,14 +278,17 @@ export function DraftEditor({
                 value={draft.warranty?.unit === 'months' ? draft.warranty.value : draft.warranty ? '' : 0}
                 onChange={(e) => {
                   const v = Math.floor(Number(e.target.value))
-                  update({ warranty: v > 0 ? { value: Math.min(v, 120), unit: 'months', scope: null, evidence: draft.warranty?.evidence ?? [] } : null })
+                  update({
+                    warranty:
+                      v > 0 ? { value: Math.min(v, 120), unit: 'months', scope: null, evidence: draft.warranty?.evidence ?? [] } : null,
+                  })
                 }}
-                className="amount min-h-11 rounded-lg bg-paper px-3 text-base font-medium text-ink ring-1 ring-inset ring-rule"
+                className="field amount text-base text-ink"
               />
             </label>
           </div>
 
-          <div className="mt-5 flex items-baseline justify-between border-t-2 border-ink pt-3">
+          <div className="mt-6 flex items-baseline justify-between border-t-2 border-ink pt-3">
             <span className="text-lg font-semibold">{t('total')}</span>
             <Rupees paise={Math.max(previewTotal, 0)} className="text-3xl font-bold" />
           </div>
@@ -284,24 +296,31 @@ export function DraftEditor({
       </div>
 
       {!dirty && draft.issues.length > 0 && (
-        <Notice tone="review" title={t('issuesTitle')}>
-          <ul className="mt-1 list-disc space-y-1 pl-5">
-            {draft.issues.map((i) => (
-              <li key={i}>{issueText(i)}</li>
-            ))}
-          </ul>
-          <div className="mt-3 text-ink">
-            <Check checked={ack} onChange={setAck}>
-              {t('acknowledge')}
-            </Check>
-          </div>
-        </Notice>
+        <div className="mt-8">
+          <Notice tone="review" title={t('issuesTitle')}>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {draft.issues.map((i) => (
+                <li key={i}>{issueText(i)}</li>
+              ))}
+            </ul>
+            <div className="mt-3 text-ink">
+              <Check checked={ack} onChange={setAck}>
+                {t('acknowledge')}
+              </Check>
+            </div>
+          </Notice>
+        </div>
+      )}
+      {error && (
+        <div className="mt-6">
+          <Notice tone="error" title={error} />
+        </div>
       )}
 
-      {error && <Notice tone="error" title={error} />}
-
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex-1" />
+      <ActionBar>
         <Button
+          className="w-full sm:w-auto sm:min-w-56"
           busy={proposing}
           disabled={invalid || saving || (!dirty && draft.issues.length > 0 && !ack)}
           onClick={propose}
@@ -313,18 +332,16 @@ export function DraftEditor({
             {t('saveDraft')}
           </Button>
         )}
-      </div>
-    </section>
+      </ActionBar>
+    </div>
   )
 }
 
-/** The words that were said or typed, with each line's source words highlighted. */
+/** What was said or typed, with each line's source words highlighted. */
 function Transcript({ evidence, rows, focusSpan }: { evidence: Evidence; rows: Row[]; focusSpan?: { start: number; end: number } }) {
   const { t } = useT()
   const text = evidence.source_text ?? ''
-  const spans = rows
-    .flatMap((r) => r.evidence.filter((s) => s.evidence_id === evidence.id))
-    .sort((a, b) => a.start - b.start)
+  const spans = rows.flatMap((r) => r.evidence.filter((s) => s.evidence_id === evidence.id)).sort((a, b) => a.start - b.start)
   const parts: { text: string; mark: boolean; focus: boolean }[] = []
   let pos = 0
   for (const s of spans) {
@@ -340,12 +357,15 @@ function Transcript({ evidence, rows, focusSpan }: { evidence: Evidence; rows: R
   if (pos < text.length) parts.push({ text: text.slice(pos), mark: false, focus: false })
 
   return (
-    <figure className="rounded-2xl rounded-bl-sm bg-carbon px-4 py-3">
-      <figcaption className="text-sm text-ink-soft">{evidence.kind === 'text' ? t('typedEvidence') : t('transcript')}</figcaption>
-      <blockquote lang={evidence.language?.slice(0, 2)} className="mt-1 text-[1.05rem] leading-relaxed">
+    <figure className="border-l-4 border-carbon py-1 pl-4">
+      <figcaption className="text-sm font-medium text-ink-faint">{evidence.kind === 'text' ? t('typedEvidence') : t('transcript')}</figcaption>
+      <blockquote lang={evidence.language?.slice(0, 2)} className="mt-1 text-[1.1rem] leading-relaxed">
         {parts.map((p, i) =>
           p.mark ? (
-            <mark key={i} className={`evidence bg-transparent text-ink transition ${p.focus ? 'bg-stamp/25 outline-2 outline-stamp/40 outline-offset-1' : ''}`}>
+            <mark
+              key={i}
+              className={`evidence bg-transparent text-ink transition ${p.focus ? 'outline-2 outline-offset-1 outline-stamp/50' : ''}`}
+            >
               {p.text}
             </mark>
           ) : (

@@ -1,22 +1,26 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { ApiError, pakka, sessionFor, type TransactionView } from '../api/pakka'
-import { Header, Notice, Spinner, Button } from '../components/ui'
+import { Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import {
+  ApiError,
+  pakka,
+  sessionFor,
+  type BillView,
+  type ComparisonView,
+  type Session,
+  type TransactionView,
+  type Verification,
+} from '../api/pakka'
+import { Button, Header, Notice, ScreenHeader, Spinner } from '../components/ui'
+import { BillCheck } from '../features/BillCheck'
 import { Capture } from '../features/Capture'
 import { DraftEditor } from '../features/DraftEditor'
-import { Progress, type StepState } from '../features/Progress'
+import { Progress } from '../features/Progress'
 import { Proposal } from '../features/Proposal'
 import { Share } from '../features/Share'
 import { useErrorText } from '../hooks'
-import { RealtimeProvider, useRealtime } from '../realtime'
 import { useT } from '../i18n'
-
-function stepsFor(tx: TransactionView): StepState[] {
-  const proposed = !!tx.current_version_id
-  const confirmed = !!tx.approved_version_id
-  // shortcut: derived from transaction state until the server verification endpoint (#12) lands.
-  return [proposed ? 'done' : 'pending', proposed ? 'done' : 'pending', confirmed ? 'done' : 'pending', 'pending', 'pending']
-}
+import { RealtimeProvider, useRealtime } from '../realtime'
 
 export default function Workspace() {
   const { id = '' } = useParams()
@@ -24,8 +28,18 @@ export default function Workspace() {
   if (!session) return <Expired />
   return (
     <RealtimeProvider session={session}>
-      <WorkspaceInner id={id} />
+      <WorkspaceInner session={session} />
     </RealtimeProvider>
+  )
+}
+
+function Shell({ children, top }: { children: ReactNode; top?: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <Header />
+      {top}
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-8 pb-10 sm:px-6">{children}</main>
+    </div>
   )
 }
 
@@ -33,101 +47,169 @@ function Expired() {
   const { t } = useT()
   return (
     <Shell>
-      <h1 className="text-3xl font-bold">{t('expiredTitle')}</h1>
-      <p className="mt-3 text-lg text-ink-soft">{t('expiredBody')}</p>
-      <Link to="/" className="mt-6 inline-block text-ink-soft underline underline-offset-4 hover:text-ink">
+      <ScreenHeader title={t('expiredTitle')} body={t('expiredBody')} />
+      <Link to="/" className="btn btn-secondary self-start no-underline">
         {t('goHome')}
       </Link>
     </Shell>
   )
 }
 
-function WorkspaceInner({ id }: { id: string }) {
+type State = {
+  tx: TransactionView
+  verification: Verification
+  bills: BillView[]
+  comparisons: ComparisonView[]
+}
+
+function WorkspaceInner({ session }: { session: Session }) {
   const { t } = useT()
   const errorText = useErrorText()
-  const session = sessionFor(id)
-  const [tx, setTx] = useState<TransactionView | null>(null)
+  const [state, setState] = useState<State | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
+  const [revising, setRevising] = useState(false)
 
   const refresh = useCallback(async () => {
-    if (!session) return
     try {
-      setTx(await pakka.transaction(session))
+      const [tx, verification, bills, comparisons] = await Promise.all([
+        pakka.transaction(session),
+        pakka.verification(session),
+        pakka.bills(session),
+        pakka.comparisons(session),
+      ])
+      setState({ tx, verification, bills: bills.bills, comparisons: comparisons.comparisons })
       setError(null)
     } catch (e) {
       if (e instanceof ApiError && (e.status === 401 || e.status === 404)) setExpired(true)
       else setError(errorText(e))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
+  }, [session])
 
   useEffect(() => {
     refresh()
   }, [refresh])
-  // The other person's actions arrive as pushed events; no fixed-interval polling.
+  // Changes made by the other person arrive as pushed events; there is no polling timer.
   useRealtime((e) => {
-    if (e.type !== 'job_updated') refresh()
+    if (e.type === 'transaction_deleted') setExpired(true)
+    else if (e.type !== 'job_updated' || e.kind === 'ocr') refresh()
   })
 
-  if (!session || expired) return <Expired />
-  if (!tx) {
+  if (expired) return <Expired />
+  if (!state) {
     return (
       <Shell>
-        {error ? <Notice tone="error" title={error} action={<Button tone="secondary" onClick={refresh}>{t('retry')}</Button>} /> : <Spinner label={t('loading')} />}
+        {error ? (
+          <Notice tone="error" title={error} action={<Button tone="secondary" onClick={refresh}>{t('retry')}</Button>} />
+        ) : (
+          <Spinner label={t('loading')} />
+        )}
       </Shell>
     )
   }
 
+  const { tx, verification, bills, comparisons } = state
   const isOwner = tx.me.scope === 'owner'
   const otherRole = tx.me.role === 'customer' ? 'provider' : 'customer'
   const other = tx.participants.find((p) => p.role === otherRole)
+  const approvedIsCurrent = !!tx.approved_version_id && tx.approved_version_id === tx.current_version_id
 
-  let main
-  if (tx.current_version_id) {
-    main = (
-      <div className="space-y-8">
-        {isOwner && <Share session={session} otherRole={otherRole} joined={!!other?.joined} />}
+  let screen: ReactNode
+  if (revising && isOwner && tx.draft) {
+    screen = (
+      <DraftEditor
+        session={session}
+        currentVersionId={tx.current_version_id}
+        revision
+        onProposed={() => {
+          setRevising(false)
+          refresh()
+        }}
+      />
+    )
+  } else if (approvedIsCurrent && tx.approved_version_id) {
+    screen = (
+      <BillCheck
+        session={session}
+        isOwner={isOwner}
+        approvedVersionId={tx.approved_version_id}
+        bills={bills}
+        comparisons={comparisons}
+        onChanged={refresh}
+        onRevise={() => setRevising(true)}
+      />
+    )
+  } else if (tx.current_version_id) {
+    screen = (
+      <div className="space-y-12">
         <Proposal session={session} versionId={tx.current_version_id} onChanged={refresh} />
+        {isOwner && <Share session={session} otherRole={otherRole} joined={!!other?.joined} />}
       </div>
     )
   } else if (!isOwner) {
-    main = <Notice tone="info" title={t('waiting')} />
+    screen = <ScreenHeader title={t('waitingQuoteTitle')} body={t('waitingQuoteBody')} />
   } else if (tx.draft) {
-    main = <DraftEditor session={session} currentVersionId={tx.current_version_id} onProposed={refresh} />
+    screen = <DraftEditor session={session} currentVersionId={null} onProposed={refresh} />
   } else {
-    main = <Capture session={session} onExtracted={refresh} />
+    screen = <Capture session={session} onExtracted={refresh} />
   }
 
   return (
-    <div className="min-h-dvh">
-      <Header
-        right={
-          <span className="hidden rounded-full bg-carbon px-3 py-1 text-sm font-medium sm:inline">
-            {tx.me.role === 'customer' ? t('customer') : t('provider')}
-          </span>
-        }
-      />
-      <main className="mx-auto grid max-w-5xl gap-8 px-4 pt-4 pb-16 sm:px-6 md:grid-cols-[1fr_17rem] md:items-start">
-        <div className="min-w-0">{main}</div>
-        <aside className="md:sticky md:top-6">
-          <Progress steps={stepsFor(tx)} />
-          {error && (
-            <div className="mt-4">
-              <Notice tone="error" title={error} />
-            </div>
-          )}
-        </aside>
-      </main>
-    </div>
+    <Shell top={<Progress v={verification} />}>
+      {error && (
+        <div className="mb-6">
+          <Notice tone="error" title={error} />
+        </div>
+      )}
+      <div className="flex-1">{screen}</div>
+      {isOwner && <DeleteTransaction session={session} />}
+    </Shell>
   )
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+/** Two-step delete: the first press asks, the second deletes. No browser dialogs. */
+function DeleteTransaction({ session }: { session: Session }) {
+  const { t } = useT()
+  const navigate = useNavigate()
+  const errorText = useErrorText()
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function remove() {
+    setBusy(true)
+    try {
+      await pakka.deleteTransaction(session)
+      navigate('/', { replace: true })
+    } catch (e) {
+      setError(errorText(e))
+      setBusy(false)
+    }
+  }
+
   return (
-    <div className="min-h-dvh">
-      <Header />
-      <main className="mx-auto max-w-xl px-4 py-16 sm:px-6">{children}</main>
-    </div>
+    <section className="mt-20 border-t border-rule pt-6">
+      {!asking ? (
+        <Button tone="quiet" onClick={() => setAsking(true)} className="text-danger">
+          <Trash2 aria-hidden className="size-4" />
+          {t('delete')}
+        </Button>
+      ) : (
+        <div className="space-y-3">
+          <p className="font-semibold">{t('deleteConfirmTitle')}</p>
+          <p className="max-w-[56ch] text-ink-soft">{t('deleteConfirmBody')}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button tone="danger" busy={busy} onClick={remove}>
+              {t('deleteConfirm')}
+            </Button>
+            <Button tone="secondary" onClick={() => setAsking(false)}>
+              {t('cancel')}
+            </Button>
+          </div>
+          {error && <Notice tone="error" title={error} />}
+        </div>
+      )}
+    </section>
   )
 }

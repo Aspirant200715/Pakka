@@ -1,7 +1,8 @@
+import { UserRound, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { pakka, sessions, type Role } from '../api/pakka'
-import { Button, Check, Choice, Header, LangPicker, Notice } from '../components/ui'
+import { ActionBar, Button, Check, Header, LangPicker, Notice, OptionRow, ScreenHeader } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
 
@@ -29,39 +30,39 @@ export default function Start() {
   }
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <Header />
-      <main className="mx-auto max-w-xl px-4 pt-6 pb-16 sm:px-6">
-        <h1 className="text-3xl font-bold">{t('start')}</h1>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 sm:px-6">
+        <ScreenHeader title={t('start')} body={t('whoAreYou')} />
 
-        <fieldset className="mt-8">
-          <legend className="text-lg font-semibold">{t('whoAreYou')}</legend>
-          <div className="mt-3 grid gap-3">
-            <Choice
-              name="role"
-              checked={role === 'customer'}
-              onChange={() => setRole('customer')}
-              title={t('roleCustomer')}
-              hint={t('roleCustomerHint')}
-            />
-            <Choice
-              name="role"
-              checked={role === 'provider'}
-              onChange={() => setRole('provider')}
-              title={t('roleProvider')}
-              hint={t('roleProviderHint')}
-            />
-          </div>
+        <fieldset className="divide-y divide-rule border-y border-rule">
+          <legend className="sr-only">{t('whoAreYou')}</legend>
+          <OptionRow
+            name="role"
+            checked={role === 'customer'}
+            onChange={() => setRole('customer')}
+            title={t('roleCustomer')}
+            hint={t('roleCustomerHint')}
+            icon={<UserRound className="size-5" />}
+          />
+          <OptionRow
+            name="role"
+            checked={role === 'provider'}
+            onChange={() => setRole('provider')}
+            title={t('roleProvider')}
+            hint={t('roleProviderHint')}
+            icon={<Wrench className="size-5" />}
+          />
         </fieldset>
 
         <div className="mt-8">
           <LangPicker value={lang} onChange={setLang} label={t('yourLanguage')} />
         </div>
 
-        <section className="mt-8 rounded-[var(--radius-control)] bg-carbon px-4 py-4">
-          <h2 className="font-semibold">{t('consentTitle')}</h2>
-          <p className="mt-1 text-[0.95rem] text-ink-soft">{t('consentBody')}</p>
-          <div className="mt-3">
+        <section className="mt-10 max-w-[60ch]">
+          <h2 className="text-lg font-semibold">{t('consentTitle')}</h2>
+          <p className="mt-2 text-[0.95rem] text-ink-soft">{t('consentBody')}</p>
+          <div className="mt-4">
             <Check checked={agreed} onChange={setAgreed}>
               {t('consentAgree')}
             </Check>
@@ -74,9 +75,12 @@ export default function Start() {
           </div>
         )}
 
-        <Button className="mt-8 w-full sm:w-auto" disabled={!role || !agreed} busy={busy} onClick={start}>
-          {t('continue')}
-        </Button>
+        <div className="flex-1" />
+        <ActionBar>
+          <Button className="w-full sm:w-auto sm:min-w-48" disabled={!role || !agreed} busy={busy} onClick={start}>
+            {t('continue')}
+          </Button>
+        </ActionBar>
       </main>
     </div>
   )

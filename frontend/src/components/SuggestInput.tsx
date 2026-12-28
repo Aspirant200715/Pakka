@@ -61,14 +61,14 @@ export function SuggestInput({
             setOpen(false)
           }
         }}
-        className="min-h-11 w-full rounded-lg bg-paper px-3 font-medium ring-1 ring-inset ring-rule focus:ring-2 focus:ring-ink focus:outline-none"
+        className="field font-medium"
       />
       {show && (
         <ul
           id={`${id}-list`}
           role="listbox"
           aria-label={label}
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-auto rounded-xl bg-slip py-1 shadow-[0_18px_40px_-16px_rgb(30_42_99/0.45)] ring-1 ring-rule"
+          className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-auto rounded-xl bg-slip py-1 shadow-[0_18px_40px_-16px_rgb(21_27_54/0.45)] ring-1 ring-rule"
         >
           {options.map((o, i) => (
             <li
@@ -81,7 +81,7 @@ export function SuggestInput({
                 choose(i)
               }}
               onMouseEnter={() => setActive(i)}
-              className={`cursor-pointer px-3 py-2.5 ${i === active ? 'bg-carbon' : ''}`}
+              className={`cursor-pointer px-3 py-3 transition-colors active:bg-rule ${i === active ? 'bg-carbon' : ''}`}
             >
               <Highlight text={o.label} query={value} />
             </li>

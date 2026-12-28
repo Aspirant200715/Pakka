@@ -1,6 +1,7 @@
+import { Check as CheckIcon, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { newKey, pakka, type Readback, type Role, type Session, type Version } from '../api/pakka'
-import { Button, Check, Notice, Spinner, Stamp } from '../components/ui'
+import { Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useRealtime } from '../realtime'
 import { useT } from '../i18n'
@@ -122,25 +123,25 @@ export function Proposal({
   const [totalLabel, totalAmount] = total ? splitAmount(total.text) : ['', null]
 
   return (
-    <section aria-labelledby="proposal-title" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="proposal-title" className="text-2xl font-bold">
-          {confirmed ? t('confirmedTitle') : t('readbackTitle')}
-        </h2>
+    <section aria-labelledby="proposal-title" className="space-y-8">
+      <ScreenHeader
+        step={t('stepOf', { n: 3 })}
+        title={confirmed ? t('confirmedTitle') : t('readbackTitle')}
+        body={confirmed ? undefined : t('readbackBody')}
+      />
+      <div className="-mt-4 flex flex-wrap items-center gap-4">
         <Button tone="secondary" busy={loadingAudio} onClick={listen}>
-          <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
-            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
-          </svg>
+          {!loadingAudio && <Play aria-hidden className="size-4" fill="currentColor" />}
           {t('listen')}
         </Button>
+        {audioUrl && <audio controls autoPlay src={audioUrl} className="h-11 min-w-0 flex-1" />}
       </div>
-      {audioUrl && <audio controls autoPlay src={audioUrl} className="w-full" />}
 
       {/* Exactly the read-back text whose hash is recorded on approval. */}
       <div className="slip-carbon isolate">
         <article className="slip px-5 pt-6 pb-5 sm:px-7" lang={lang.slice(0, 2)}>
           <h3 className="border-b border-dashed border-rule pb-3 text-lg font-semibold">{title}</h3>
-          <ul className="divide-y divide-rule/70">
+          <ul className="divide-y divide-rule">
             {items.map((l) => {
               const [label, amount] = splitAmount(l.text)
               return (
@@ -186,8 +187,8 @@ export function Proposal({
         <Notice tone="match">{t('confirmedBody', { n: version.version_no, d: version.sha256.slice(0, 12) })}</Notice>
       ) : (
         !mine && version.is_current && (
-          <div className="space-y-4 rounded-[var(--radius-control)] bg-slip px-4 py-4 ring-1 ring-rule">
-            <h3 className="text-lg font-semibold">{t('confirmTitle')}</h3>
+          <div className="space-y-4 border-t border-rule pt-8">
+            <h2 className="text-2xl font-bold">{t('confirmTitle')}</h2>
             <p className="text-ink-soft">{t('confirmBody', { n: version.version_no })}</p>
             <Check checked={checked} onChange={setChecked}>
               {t('confirmCheck')}
@@ -211,7 +212,7 @@ export function Proposal({
                   maxLength={500}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full rounded-[var(--radius-control)] bg-paper px-4 py-3 ring-1 ring-inset ring-rule focus:ring-2 focus:ring-ink focus:outline-none"
+                  className="field py-3"
                 />
                 <Button tone="secondary" disabled={!reason.trim()} busy={busy} onClick={ask}>
                   {t('sendRequest')}
@@ -233,13 +234,9 @@ function ApprovalRow({ role, done, label }: { role: Role; done: boolean; label: 
     <li className="flex items-center gap-3">
       <span
         aria-hidden
-        className={`grid size-7 place-items-center rounded-full ${done ? 'bg-match text-paper' : 'border-2 border-dashed border-ink-faint'}`}
+        className={`grid size-7 place-items-center rounded-full transition-colors duration-500 ${done ? 'bg-match text-slip' : 'border-2 border-dashed border-ink-faint'}`}
       >
-        {done && (
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="3">
-            <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
+        {done && <CheckIcon className="size-4" strokeWidth={3} />}
       </span>
       <span>
         <span className="font-semibold">{role === 'customer' ? t('customer') : t('provider')}</span>

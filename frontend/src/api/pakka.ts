@@ -110,6 +110,80 @@ export type Readback = {
   sha256: string
 }
 
+
+export type BillLine = {
+  id: string
+  label: string
+  quantity: number
+  unit_paise: number
+  line_paise: number
+  provenance: { source: 'ai' | 'human'; role?: Role | null; at?: string | null }
+  review: string[]
+}
+export type BillData = {
+  lines: BillLine[]
+  tax_paise: number | null
+  printed_total_paise: number | null
+  computed_total_paise: number
+  issues: string[]
+}
+export type BillView = {
+  id: string
+  version_no: number
+  approved_version_id: string
+  state: 'OCR_PENDING' | 'NEEDS_REVIEW' | 'REVIEWED' | 'FAILED'
+  candidate: BillData | null
+  reviewed: BillData | null
+  total_paise: number | null
+  created_at: string
+}
+export type MappingProposal = {
+  bill_line_id: string
+  quote_line_id: string | null
+  method: 'exact' | 'similar' | 'prism' | 'none'
+  confidence: number
+  needs_review: boolean
+}
+export type CompareRow = {
+  status: 'MATCHED' | 'CHANGED' | 'EXTRA' | 'MISSING' | 'UNKNOWN'
+  bill_line_id: string | null
+  quote_line_id: string | null
+  label: string
+  billed_paise: number | null
+  agreed_paise: number | null
+  billed_quantity: number | null
+  agreed_quantity: number | null
+  changes: string[]
+  reason: string
+}
+export type ComparisonView = {
+  id: string
+  approved_version_id: string
+  bill_id: string
+  rows: CompareRow[]
+  approved_total_paise: number
+  billed_total_paise: number
+  delta_paise: number
+  notes: string[]
+  resolved: boolean
+  created_at: string
+}
+export type Checkpoint = {
+  id: string
+  label: string
+  status: 'COMPLETE' | 'PENDING' | 'NEEDS_REVIEW' | 'STALE' | 'NOT_AVAILABLE' | 'REVOKED'
+  reason: string
+}
+export type Verification = {
+  version_id: string | null
+  approved_version_id: string | null
+  bill_id: string | null
+  comparison_id: string | null
+  checkpoints: Checkpoint[]
+  complete_count: number
+  overall_status: string
+}
+
 // ---- calls ------------------------------------------------------------------------------
 
 const auth = (s: Session) => ({ token: s.token })
@@ -198,6 +272,35 @@ export const pakka = {
     ),
   clarify: (s: Session, versionId: string, field: string, reason: string) =>
     api(`/versions/${versionId}/clarifications`, { ...auth(s), method: 'POST', body: JSON.stringify({ field, reason }) }),
+  verification: (s: Session) => api<Verification>(`/transactions/${s.txId}/verification`, auth(s)),
+  bills: (s: Session) => api<{ bills: BillView[] }>(`/transactions/${s.txId}/bills`, auth(s)),
+  bill: (s: Session, id: string) => api<BillView>(`/bills/${id}`, auth(s)),
+  uploadBill: (s: Session, versionId: string, file: File, language: Lang) => {
+    const form = new FormData()
+    form.set('approved_version_id', versionId)
+    form.set('consent', 'true')
+    form.set('consent_version', 'v1')
+    form.set('language', language)
+    form.set('file', file, file.name)
+    return api<{ bill_id: string; job_id: string }>(`/transactions/${s.txId}/bills`, { ...auth(s), method: 'POST', body: form })
+  },
+  reviewBill: (s: Session, id: string, bill: Omit<BillData, 'computed_total_paise' | 'issues'>) =>
+    api<BillView>(`/bills/${id}/review`, { ...auth(s), method: 'POST', body: JSON.stringify({ bill }) }),
+  mapping: (s: Session, billId: string, versionId?: string) =>
+    api<{ proposals: MappingProposal[] }>(
+      `/bills/${billId}/mapping${versionId ? `?approved_version_id=${versionId}` : ''}`,
+      auth(s),
+    ),
+  compare: (s: Session, billId: string, mappings: { bill_line_id: string; quote_line_id: string | null }[], versionId?: string) =>
+    api<ComparisonView>(`/bills/${billId}/compare`, {
+      ...auth(s),
+      method: 'POST',
+      body: JSON.stringify({ mappings, approved_version_id: versionId ?? null }),
+    }),
+  comparisons: (s: Session) => api<{ comparisons: ComparisonView[] }>(`/transactions/${s.txId}/comparisons`, auth(s)),
+  revise: (s: Session, comparisonId: string) =>
+    api<DraftOut>(`/comparisons/${comparisonId}/revise`, { ...auth(s), method: 'POST' }),
+  deleteTransaction: (s: Session) => api<{ state: string }>(`/transactions/${s.txId}`, { ...auth(s), method: 'DELETE' }),
 }
 
 export { ApiError }
