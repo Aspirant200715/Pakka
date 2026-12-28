@@ -96,6 +96,7 @@ def test_script_guard_rejects_mixed_script_translations():
     assert in_script("કીબોર્ડ બદલવું", "gu-IN") and in_script("కీబోర్డ్ మార్చడం", "te-IN")
     assert not in_script("કીબોર્ડ ਬਦਲ", "gu-IN")  # Gurmukhi inside Gujarati, seen live
     assert in_script("কীবোর্ড (keyboard)", "bn-IN")
+    assert in_script("বিলটি আলাদা। দয়া করে বলুন।", "bn-IN")  # Bengali full stop is the shared danda
 
 
 async def test_telugu_and_gujarati_read_backs_use_canonical_numbers(api):
