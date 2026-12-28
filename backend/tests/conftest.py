@@ -1,7 +1,13 @@
+import asyncio
 import os
+from pathlib import Path
 
 import httpx
 import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.config import Settings
 from app.main import create_app
@@ -36,3 +42,31 @@ async def client(settings):
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
             yield c
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="session")
+async def migrated_engine():
+    """Real Postgres test database migrated to head once per session."""
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BACKEND_DIR / "migrations"))
+    cfg.attributes["database_url"] = TEST_DATABASE_URL
+    # env.py runs its own event loop, so migrate from a worker thread.
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+    engine = create_async_engine(TEST_DATABASE_URL)
+    yield engine
+    await engine.dispose()
+
+
+@pytest.fixture
+async def db(migrated_engine):
+    """Session on a clean database; every table is truncated after the test."""
+    sessionmaker = async_sessionmaker(migrated_engine, expire_on_commit=False)
+    async with sessionmaker() as session:
+        yield session
+    async with migrated_engine.begin() as conn:
+        sql = "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version'"
+        tables = (await conn.execute(text(sql))).scalars()
+        await conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
