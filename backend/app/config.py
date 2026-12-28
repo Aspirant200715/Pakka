@@ -1,0 +1,78 @@
+from functools import lru_cache
+from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Server-only configuration. Missing required values fail readiness, never fall back."""
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_env: Literal["development", "test", "production"] = "development"
+    database_url: str | None = None
+    sarvam_api_key: SecretStr | None = None
+    app_secret: SecretStr | None = None
+    receipt_hmac_key: SecretStr | None = None
+    frontend_url: str | None = None
+    allowed_origins: str = ""  # comma-separated exact origins
+
+    db_pool_size: int = 5
+    db_max_overflow: int = 2
+
+    @property
+    def origins(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
+
+    def missing_required(self) -> list[str]:
+        """Names (never values) of absent or unsafe settings."""
+        missing = [
+            name.upper()
+            for name in ("database_url", "sarvam_api_key", "app_secret", "receipt_hmac_key")
+            if not _present(getattr(self, name))
+        ]
+        if (
+            self.app_secret
+            and self.receipt_hmac_key
+            and self.app_secret.get_secret_value() == self.receipt_hmac_key.get_secret_value()
+        ):
+            missing.append("RECEIPT_HMAC_KEY (must differ from APP_SECRET)")
+        if self.app_env == "production":
+            if not self.origins:
+                missing.append("ALLOWED_ORIGINS")
+            if not self.frontend_url:
+                missing.append("FRONTEND_URL")
+        return missing
+
+
+def _present(value: str | SecretStr | None) -> bool:
+    if isinstance(value, SecretStr):
+        value = value.get_secret_value()
+    return bool(value and value.strip())
+
+
+def normalize_database_url(url: str) -> tuple[str, dict]:
+    """Map provider postgres:// URLs to the asyncpg driver URL plus connect args.
+
+    asyncpg rejects libpq's `sslmode` query parameter, so it is translated to `ssl`.
+    """
+    parts = urlsplit(url)
+    scheme = parts.scheme
+    if scheme in ("postgres", "postgresql"):
+        scheme = "postgresql+asyncpg"
+    elif scheme != "postgresql+asyncpg":
+        raise ValueError("DATABASE_URL must be a PostgreSQL URL")
+
+    query = dict(parse_qsl(parts.query))
+    connect_args: dict = {}
+    sslmode = query.pop("sslmode", None)
+    if sslmode and sslmode != "disable":
+        connect_args["ssl"] = "require" if sslmode in ("require", "prefer", "allow") else sslmode
+    return urlunsplit((scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)), connect_args
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

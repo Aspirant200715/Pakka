@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pakka
+      POSTGRES_PASSWORD: pakka
+      POSTGRES_DB: pakka
+    ports:
+      # Override when 5432 is taken locally, e.g. PAKKA_DB_PORT=54329
+      - "${PAKKA_DB_PORT:-5432}:5432"
+    volumes:
+      - pakka-db:/var/lib/postgresql/data
+      - ./backend/scripts/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pakka -d pakka"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pakka-db:
