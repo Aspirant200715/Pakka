@@ -129,6 +129,7 @@ const en = {
   issueTotal: 'The stated total does not match the sum of the lines.',
   issueDelivery: 'Confirm the delivery date.',
   issueDiscount: 'The discount is larger than the quoted amount.',
+  checkStatus: 'Check status',
   s1Title: 'He tells you the price',
   s1Body: 'Speak naturally, in Kannada, Hindi, Bengali or English. Mixed words are fine.',
   s2Title: 'Pakka writes it down',
@@ -161,6 +162,7 @@ type Dict = typeof en
 type Key = keyof Dict
 
 const hi: Partial<Dict> = {
+  checkStatus: 'स्थिति जाँचें',
   s1Title: 'वे कीमत बताते हैं',
   s1Body: 'कन्नड़, हिन्दी, बांग्ला या अंग्रेज़ी में आराम से बोलें। मिली-जुली भाषा भी चलेगी।',
   s2Title: 'Pakka उसे लिख लेता है',
@@ -304,6 +306,7 @@ const hi: Partial<Dict> = {
 }
 
 const bn: Partial<Dict> = {
+  checkStatus: 'অবস্থা দেখুন',
   s1Title: 'তিনি দাম বলেন',
   s1Body: 'কন্নড়, হিন্দি, বাংলা বা ইংরেজিতে স্বাভাবিকভাবে বলুন। মেশানো ভাষাও চলবে।',
   s2Title: 'Pakka তা লিখে রাখে',
@@ -447,6 +450,7 @@ const bn: Partial<Dict> = {
 }
 
 const kn: Partial<Dict> = {
+  checkStatus: 'ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ',
   s1Title: 'ಅವರು ಬೆಲೆ ಹೇಳುತ್ತಾರೆ',
   s1Body: 'ಕನ್ನಡ, ಹಿಂದಿ, ಬಂಗಾಳಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸಹಜವಾಗಿ ಮಾತನಾಡಿ. ಬೆರೆತ ಭಾಷೆಯೂ ನಡೆಯುತ್ತದೆ.',
   s2Title: 'Pakka ಅದನ್ನು ಬರೆದುಕೊಳ್ಳುತ್ತದೆ',

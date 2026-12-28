@@ -59,3 +59,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run check:security
+      - run: npx playwright install --with-deps chromium
+      - name: Browser security suite (mocked API)
+        run: npx playwright test e2e/security.spec.ts

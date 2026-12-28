@@ -1,4 +1,4 @@
-"""Canonical quote terms and their digest (blueprint p.8).
+"""Canonical quote terms and their digest.
 
 Only semantic terms are hashed: integer paise, ISO dates, sorted keys, stable line order, UTF-8,
 no floats and no translated display text. Evidence spans, provenance and review notes are kept

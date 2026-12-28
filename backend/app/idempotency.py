@@ -1,4 +1,4 @@
-"""Idempotency-Key handling for costly or state-changing POSTs (blueprint p.10-11).
+"""Idempotency-Key handling for costly or state-changing POSTs.
 
 The key row is inserted inside the same database transaction as the mutation. A concurrent
 duplicate blocks on the unique index until the first request commits, then replays its stored

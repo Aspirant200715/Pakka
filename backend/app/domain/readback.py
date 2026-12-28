@@ -1,4 +1,4 @@
-"""Read-back rendering of frozen terms in a participant's language (blueprint p.5, p.12).
+"""Read-back rendering of frozen terms in a participant's language.
 
 Translation is a display artifact, never the agreement. Sentence frames below are fixed per
 language and every number comes from canonical integer paise, so Mayura can never change an

@@ -130,6 +130,9 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
     return (
       <section className="rounded-[var(--radius-control)] bg-slip px-5 py-8 ring-1 ring-rule">
         <Spinner label={label} />
+        <Button tone="quiet" className="mt-4 block" onClick={() => (extractJob ? extraction.resume() : stt.resume())}>
+          {t('checkStatus')}
+        </Button>
       </section>
     )
   }

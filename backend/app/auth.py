@@ -1,4 +1,4 @@
-"""Capability auth (blueprint p.10, p.14).
+"""Capability auth.
 
 Every secret is 256 random bits, shown once, stored only as SHA-256. A bearer token resolves to
 one participant of one transaction with one scope; the transaction id in a URL is never

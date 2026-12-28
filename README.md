@@ -4,8 +4,6 @@ A multilingual trust layer for everyday verbal transactions. Capture a spoken re
 language, read it back in each party's language, let customer and technician confirm the same frozen
 version, then compare the final bill with what was agreed, with source evidence.
 
-> **Status:** hackathon build in progress (Sarvam Year-End Hackathon, Dec 2026). Work is tracked in
-> [issues](https://github.com/Aspirant200715/Pakka/issues). Nothing below is claimed as deployed until tested live.
 
 ## Stack
 

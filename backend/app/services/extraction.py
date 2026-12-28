@@ -1,4 +1,4 @@
-"""Transcript -> draft quote proposal (blueprint p.9, p.14).
+"""Transcript -> draft quote proposal.
 
 Sarvam 105B only *suggests*: it must copy exact substrings of the transcript, and the server
 derives spans, amounts (deterministic parser) and dates (IST) itself. Anything the server cannot

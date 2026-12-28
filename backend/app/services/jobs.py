@@ -1,4 +1,4 @@
-"""Durable Postgres job leases (blueprint p.11-13).
+"""Durable Postgres job leases.
 
 A job row is the source of truth. Work is claimed with one conditional UPDATE, the lease is
 committed before any network call, and only the current lease owner may write a result. If a

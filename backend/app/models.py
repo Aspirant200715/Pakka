@@ -1,4 +1,4 @@
-"""Relational model (blueprint p.6, p.8).
+"""Relational model.
 
 Integrity lives in the database, not the UI: role/enum CHECKs, non-negative money,
 one active proposal per transaction (partial unique index), one approval per
@@ -58,7 +58,7 @@ BILL_STATES = ("OCR_PENDING", "NEEDS_REVIEW", "REVIEWED", "FAILED")
 JOB_KINDS = ("stt", "extract", "ocr", "tts", "translate")
 JOB_STATES = ("QUEUED", "RUNNING", "SUBMITTED", "SUCCEEDED", "FAILED", "UNKNOWN_SUBMISSION", "CANCELLED")
 
-# Demo-only cap on evidence stored in Postgres (blueprint p.7: "small capped evidence BYTEA").
+# Cap on evidence bytes stored in Postgres; larger media belongs in object storage.
 MAX_EVIDENCE_BYTES = 8 * 1024 * 1024
 
 
