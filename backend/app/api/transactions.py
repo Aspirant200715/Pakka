@@ -19,6 +19,7 @@ from app.auth import (
 from app.db import get_session
 from app.errors import ApiError
 from app.models import AuditEvent, Capability, Participant, Transaction
+from app.realtime import notify
 from app.schemas import (
     CreateInviteIn,
     CreateTransactionIn,
@@ -241,5 +242,6 @@ async def exchange_invite(
             event_type="invite_exchanged",
         )
     )
+    await notify(db, tx.id, "participant_joined", role=participant.role)
     await db.commit()
     return ExchangeOut(transaction_id=tx.id, role=participant.role, session_token=token, expires_at=expires)

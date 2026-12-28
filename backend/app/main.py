@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from app import realtime
 from app.api import approvals, evidence, health, quotes, readback, transactions, versions
 from app.config import Settings, get_settings
 from app.db import build_engine
@@ -22,7 +23,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         # One shared HTTP client for all Sarvam calls; absent key leaves it unset and readiness fails.
         app.state.sarvam = SarvamClient(settings) if settings.sarvam_api_key else None
+        app.state.hub = realtime.Hub(settings)
+        app.state.hub.start()
         yield
+        await app.state.hub.stop()
         if app.state.sarvam is not None:
             await app.state.sarvam.aclose()
         if app.state.engine is not None:
@@ -59,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(versions.router, prefix=API_PREFIX)
     app.include_router(readback.router, prefix=API_PREFIX)
     app.include_router(approvals.router, prefix=API_PREFIX)
+    app.include_router(realtime.router, prefix=API_PREFIX)
     return app
 
 

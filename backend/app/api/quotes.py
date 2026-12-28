@@ -11,6 +11,7 @@ from app.db import get_session
 from app.domain.quote import Draft, Provenance, check_spans, finalize
 from app.errors import ApiError
 from app.models import AuditEvent, Evidence, Job, Transaction
+from app.realtime import notify
 from app.services import extraction, jobs
 from app.services.runner import run_job
 
@@ -147,5 +148,6 @@ async def save_draft(
             meta={"items": len(draft.items), "issues": len(draft.issues)},
         )
     )
+    await notify(db, tx_id, "draft_updated")
     await db.commit()
     return DraftOut(draft=tx.draft_json["draft"], meta=meta, lock_version=tx.lock_version)

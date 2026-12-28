@@ -7,7 +7,8 @@ import { DraftEditor } from '../features/DraftEditor'
 import { Progress, type StepState } from '../features/Progress'
 import { Proposal } from '../features/Proposal'
 import { Share } from '../features/Share'
-import { useErrorText, useInterval } from '../hooks'
+import { useErrorText } from '../hooks'
+import { RealtimeProvider, useRealtime } from '../realtime'
 import { useT } from '../i18n'
 
 function stepsFor(tx: TransactionView): StepState[] {
@@ -19,6 +20,29 @@ function stepsFor(tx: TransactionView): StepState[] {
 
 export default function Workspace() {
   const { id = '' } = useParams()
+  const session = sessionFor(id)
+  if (!session) return <Expired />
+  return (
+    <RealtimeProvider session={session}>
+      <WorkspaceInner id={id} />
+    </RealtimeProvider>
+  )
+}
+
+function Expired() {
+  const { t } = useT()
+  return (
+    <Shell>
+      <h1 className="text-3xl font-bold">{t('expiredTitle')}</h1>
+      <p className="mt-3 text-lg text-ink-soft">{t('expiredBody')}</p>
+      <Link to="/" className="mt-6 inline-block text-ink-soft underline underline-offset-4 hover:text-ink">
+        {t('goHome')}
+      </Link>
+    </Shell>
+  )
+}
+
+function WorkspaceInner({ id }: { id: string }) {
   const { t } = useT()
   const errorText = useErrorText()
   const session = sessionFor(id)
@@ -41,20 +65,12 @@ export default function Workspace() {
   useEffect(() => {
     refresh()
   }, [refresh])
-  // Pick up the other person's actions without a manual reload.
-  useInterval(refresh, 5000, !!tx && !tx.approved_version_id)
+  // The other person's actions arrive as pushed events; no fixed-interval polling.
+  const live = useRealtime((e) => {
+    if (e.type !== 'job_updated') refresh()
+  })
 
-  if (!session || expired) {
-    return (
-      <Shell>
-        <h1 className="text-3xl font-bold">{t('expiredTitle')}</h1>
-        <p className="mt-3 text-lg text-ink-soft">{t('expiredBody')}</p>
-        <Link to="/" className="mt-6 inline-block text-ink-soft underline underline-offset-4 hover:text-ink">
-          {t('goHome')}
-        </Link>
-      </Shell>
-    )
-  }
+  if (!session || expired) return <Expired />
   if (!tx) {
     return (
       <Shell>
@@ -87,7 +103,11 @@ export default function Workspace() {
     <div className="min-h-dvh">
       <Header
         right={
-          <span className="hidden rounded-full bg-carbon px-3 py-1 text-sm font-medium sm:inline">
+          <span className="hidden items-center gap-2 rounded-full bg-carbon px-3 py-1 text-sm font-medium sm:inline-flex">
+            <span
+              aria-hidden
+              className={`size-2 rounded-full ${live ? 'bg-match shadow-[0_0_0_3px] shadow-match/25' : 'bg-ink-faint'}`}
+            />
             {tx.me.role === 'customer' ? t('customer') : t('provider')}
           </span>
         }
