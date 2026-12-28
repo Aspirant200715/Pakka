@@ -1,6 +1,7 @@
 import { Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, newKey, pakka, type Draft, type Evidence, type Item, type Session, type Version } from '../api/pakka'
+import { CheckArt } from '../components/StepArt'
 import { SuggestInput } from '../components/SuggestInput'
 import { ActionBar, Button, Check, Notice, Rupees, ScreenHeader, Spinner, formatInr } from '../components/ui'
 import { useErrorText } from '../hooks'
@@ -135,6 +136,7 @@ export function DraftEditor({
         step={t('stepOf', { n: 2 })}
         title={revision ? t('reviseTitle') : t('draftTitle')}
         body={revision ? t('reviseBody') : t('draftBody')}
+        art={<CheckArt />}
       />
 
       {evidence

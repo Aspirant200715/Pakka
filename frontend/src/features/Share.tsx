@@ -1,6 +1,7 @@
 import { Check, Copy, Link2, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { pakka, type Role, type Session } from '../api/pakka'
+import { ShareArt } from '../components/StepArt'
 import { Button, Notice } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -42,7 +43,8 @@ export function Share({ session, otherRole, joined }: { session: Session; otherR
 
   return (
     <section aria-labelledby="share-title" className="border-t border-rule pt-8">
-      <h2 id="share-title" className="text-2xl font-bold">
+      <ShareArt other={otherRole} joined={joined} />
+      <h2 id="share-title" className="mt-3 text-2xl font-bold">
         {t('inviteTitle')}
       </h2>
       {joined ? (

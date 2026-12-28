@@ -1,7 +1,7 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Check, ChevronDown, CircleCheck, CirclePlus, Mic, Pause, Play } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, CircleCheck, CirclePlus, Gavel, IdCard, Mic, Pause, Play, Scale, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { QuoteSlip } from '../components/QuoteSlip'
@@ -57,6 +57,129 @@ const CAST = [
   { face: 'lakshmi', name: 'Lakshmi Reddy', role: 'customer', city: 'Hyderabad', lang: 'te', item: 'వాషింగ్ మెషిన్ మోటార్', paise: 320000 },
   { face: 'imran', name: 'Imran Shaikh', role: 'castMobile', city: 'Ahmedabad', lang: 'gu', item: 'સ્ક્રીન બદલવી', paise: 480000 },
 ] as const
+
+/** A phone-shaped frame around a live mini screen of the app. */
+function Phone({ children, label }: { children: React.ReactNode; label: string }) {
+  return (
+    <figure data-phone className="w-[220px] shrink-0 snap-center sm:w-[240px]">
+      <div className="aspect-[1/2] rounded-[36px] bg-stage p-2.5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] ring-1 ring-on-stage/15">
+        <div className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-paper text-ink">
+          <span aria-hidden className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-stage/80" />
+          {children}
+        </div>
+      </div>
+      <figcaption className="mt-4 text-center font-semibold">{label}</figcaption>
+    </figure>
+  )
+}
+
+/** Product view: the three moments of a quote, as they look on a phone. */
+function Phones() {
+  const { t } = useT()
+  const root = useRef<HTMLElement>(null)
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('[data-phone]', {
+          y: 80,
+          rotate: (i) => [-6, 0, 6][i],
+          autoAlpha: 0,
+          stagger: 0.15,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: root.current, start: 'top 70%', once: true },
+        })
+        gsap.from('[data-phone-arrow]', { x: -16, autoAlpha: 0, stagger: 0.2, delay: 0.5, scrollTrigger: { trigger: root.current, start: 'top 70%', once: true } })
+        const bars = gsap.to('[data-phone-bar]', { scaleY: 0.3, duration: 0.35, ease: 'sine.inOut', stagger: { each: 0.05, yoyo: true, repeat: -1 }, paused: true })
+        ScrollTrigger.create({ trigger: root.current, start: 'top bottom', end: 'bottom top', onToggle: (self) => (self.isActive ? bars.play() : bars.pause()) })
+        gsap.fromTo('[data-phone-stamp]', { scale: 1.9, rotate: -24, autoAlpha: 0 }, {
+          scale: 1, rotate: -11, autoAlpha: 0.92, duration: 0.45, ease: 'back.out(1.6)',
+          scrollTrigger: { trigger: root.current, start: 'top 40%', once: true },
+        })
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+  const arrow = (
+    <ArrowRight data-phone-arrow aria-hidden className="hidden size-8 shrink-0 self-center text-ink-faint md:block" />
+  )
+  return (
+    <section ref={root} className="py-[72px] md:py-[120px]">
+      <h2 className="mx-auto max-w-6xl px-4 text-[2rem] font-bold sm:px-6 sm:text-[2.6rem]">{t('phonesTitle')}</h2>
+      <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-6 sm:px-6 md:justify-center md:gap-8 md:overflow-visible">
+        <Phone label={t('phoneRecord')}>
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 px-4">
+            <span className="flex items-center gap-2 text-xs text-ink-soft">
+              <Avatar name="ravi" />
+              {TECH}
+            </span>
+            <span className="grid size-20 place-items-center rounded-full bg-stamp text-white shadow-[0_5px_0_0_color-mix(in_srgb,var(--color-stamp)_55%,black)]">
+              <Mic className="size-9" />
+            </span>
+            <span className="flex h-10 items-center gap-1 text-stamp">
+              {BARS.map((h, i) => (
+                <span key={i} data-phone-bar className="w-1 origin-center rounded-full bg-current" style={{ height: `${h * 100}%` }} />
+              ))}
+            </span>
+            <span className="amount font-semibold">0:12 / 0:30</span>
+          </div>
+        </Phone>
+        {arrow}
+        <Phone label={t('phoneCheck')}>
+          <div className="flex flex-1 flex-col justify-center gap-3 px-3">
+            <p lang="kn" className="rounded-xl rounded-bl-sm bg-carbon px-3 py-2 text-[0.8rem] leading-snug">
+              <span className="evidence">ಕೀಬೋರ್ಡ್ ಬದಲಾವಣೆಗೆ 1500</span> ರೂಪಾಯಿ, <span className="evidence">ಸರ್ವೀಸ್ ಚಾರ್ಜ್ 300</span>
+            </p>
+            <div className="slip rounded-[var(--radius-slip)] px-3 pt-3 pb-2 text-[0.8rem]">
+              {[
+                [SAMPLE['en-IN'].kb, 150000],
+                [SAMPLE['en-IN'].svc, 30000],
+              ].map(([label, paise]) => (
+                <p key={label} className="flex justify-between gap-2 border-b border-rule py-1.5">
+                  <span>{label}</span>
+                  <Rupees paise={paise as number} className="font-semibold" />
+                </p>
+              ))}
+              <p className="flex justify-between pt-1.5 font-bold">
+                <span>{t('total')}</span>
+                <Rupees paise={180000} />
+              </p>
+            </div>
+          </div>
+        </Phone>
+        {arrow}
+        <Phone label={t('phoneConfirm')}>
+          <div className="flex flex-1 flex-col justify-center gap-4 px-3">
+            <div className="slip relative mb-6 rounded-[var(--radius-slip)] px-3 py-3 text-[0.8rem]">
+              <p className="font-semibold">{SHOP}</p>
+              <p className="mt-2 flex justify-between border-t-2 border-ink pt-1.5 font-bold">
+                <span>{t('total')}</span>
+                <Rupees paise={180000} />
+              </p>
+              <span data-phone-stamp className="absolute -bottom-7 left-1/2 -translate-x-1/2">
+                <Stamp text={t('stampText')} className="text-lg" />
+              </span>
+            </div>
+            {[
+              ['meera', CUST],
+              ['ravi', TECH],
+            ].map(([face, name]) => (
+              <p key={face} className="flex items-center gap-2 text-xs font-semibold">
+                <Avatar name={face} />
+                {name}
+                <span className="ml-auto grid size-5 place-items-center rounded-full bg-match text-slip">
+                  <Check className="size-3" strokeWidth={3.5} />
+                </span>
+              </p>
+            ))}
+          </div>
+        </Phone>
+      </div>
+    </section>
+  )
+}
 
 /** Price line in every language, sliding sideways as the page scrolls. The number never changes. */
 function Ticker() {
@@ -132,7 +255,7 @@ function Cast() {
           <li
             key={c.name}
             data-cast-card
-            className="group w-[78vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[20px] bg-slip ring-1 ring-rule transition-shadow hover:shadow-[0_24px_48px_-28px_rgb(21_27_54/0.45)] md:w-[300px]"
+            className="group w-[78vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[20px] bg-slip ring-1 ring-rule transition-shadow hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.45)] md:w-[300px]"
           >
             <div className="aspect-[1.618/1] overflow-hidden bg-carbon">
               <img
@@ -343,7 +466,7 @@ function PortalHero() {
             </span>
             <span
               data-bubble
-              className="absolute top-3 left-[10%] z-30 grid rounded-2xl rounded-bl-sm bg-slip px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_12px_28px_-14px_rgb(21_27_54/0.5)] ring-1 ring-rule md:top-[12%] md:-left-[58%] md:text-base"
+              className="absolute top-3 left-[10%] z-30 grid rounded-2xl rounded-bl-sm bg-slip px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_12px_28px_-14px_rgb(0_0_0/0.5)] ring-1 ring-rule md:top-[12%] md:-left-[58%] md:text-base"
             >
               {LANGS.map((l, i) => (
                 <span key={l.code} data-say={i} lang={l.short} className="flex items-baseline gap-2 whitespace-nowrap [grid-area:1/1]">
@@ -628,7 +751,7 @@ function BillShowcase() {
             width={600}
             height={971}
             loading="lazy"
-            className="aspect-[1/1.618] w-full rounded-[var(--radius-slip)] object-cover shadow-[0_24px_48px_-28px_rgb(21_27_54/0.55)]"
+            className="aspect-[1/1.618] w-full rounded-[var(--radius-slip)] object-cover shadow-[0_24px_48px_-28px_rgb(0_0_0/0.55)]"
           />
         </figure>
         <div>
@@ -684,12 +807,31 @@ export default function Home() {
       <main>
         <PortalHero />
         <Ticker />
+        <Phones />
         <Cast />
         <Listen />
         <BillShowcase />
         <section className="mx-auto max-w-6xl px-4 py-[72px] sm:px-6 md:py-[120px]">
           <h2 className="text-[1.75rem] font-bold">{t('limitsTitle')}</h2>
-          <p className="mt-4 max-w-[60ch] text-lg text-ink-soft">{t('limits')}</p>
+          <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+            {(
+              [
+                [Wallet, 'limitPay'],
+                [IdCard, 'limitId'],
+                [Scale, 'limitFair'],
+                [Gavel, 'limitLegal'],
+              ] as const
+            ).map(([Icon, key]) => (
+              <li key={key} className="flex flex-col gap-3">
+                <span className="relative grid size-14 place-items-center rounded-full bg-carbon text-ink-soft">
+                  <Icon aria-hidden className="size-6" />
+                  <span aria-hidden className="absolute h-0.5 w-12 rotate-45 rounded-full bg-danger/70" />
+                </span>
+                <span className="font-semibold">{t(key)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 max-w-[52ch] text-ink-soft">{t('limitNote')}</p>
         </section>
         <section className="bg-stage text-on-stage">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-[72px] sm:px-6 md:flex-row md:items-end md:justify-between md:py-[120px]">

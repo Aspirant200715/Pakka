@@ -63,7 +63,7 @@ type State = {
 }
 
 function WorkspaceInner({ session }: { session: Session }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const errorText = useErrorText()
   const [state, setState] = useState<State | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -90,6 +90,10 @@ function WorkspaceInner({ session }: { session: Session }) {
   useEffect(() => {
     refresh()
   }, [refresh])
+  // The server keeps each person's language so the other side can see it and read-backs default to it.
+  useEffect(() => {
+    pakka.setLanguage(session, lang).catch(() => undefined)
+  }, [session, lang])
   // Changes made by the other person arrive as pushed events; there is no polling timer.
   useRealtime((e) => {
     if (e.type === 'transaction_deleted') setExpired(true)
@@ -143,7 +147,7 @@ function WorkspaceInner({ session }: { session: Session }) {
   } else if (tx.current_version_id) {
     screen = (
       <div className="space-y-12">
-        <Proposal session={session} versionId={tx.current_version_id} onChanged={refresh} />
+        <Proposal session={session} versionId={tx.current_version_id} otherLang={other?.preferred_lang ?? null} onChanged={refresh} />
         {isOwner && <Share session={session} otherRole={otherRole} joined={!!other?.joined} />}
       </div>
     )

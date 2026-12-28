@@ -18,7 +18,7 @@ const out = path.join(__dirname, '..', 'public', 'people')
 fs.mkdirSync(out, { recursive: true })
 for (const [name, props] of Object.entries(CAST)) {
   const svg = renderToStaticMarkup(
-    React.createElement(Peep, { style: { width: 600, height: 600 }, strokeColor: '#151b36', backgroundColor: '#ffffff', ...props }),
+    React.createElement(Peep, { style: { width: 600, height: 600 }, strokeColor: '#18181b', backgroundColor: '#ffffff', ...props }),
   )
     .replace('style="width:600px;height:600px" ', 'xmlns="http://www.w3.org/2000/svg" ')
     .replace(/(\d+\.\d{2})\d+/g, '$1')

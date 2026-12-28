@@ -1,6 +1,7 @@
 import { Check as CheckIcon, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { newKey, pakka, type Readback, type Role, type Session, type Version } from '../api/pakka'
+import { newKey, pakka, type Lang, type Readback, type Role, type Session, type Version } from '../api/pakka'
+import { ConfirmArt } from '../components/StepArt'
 import { Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useRealtime } from '../realtime'
@@ -15,10 +16,12 @@ function splitAmount(text: string): [string, string | null] {
 export function Proposal({
   session,
   versionId,
+  otherLang,
   onChanged,
 }: {
   session: Session
   versionId: string
+  otherLang: Lang | null
   onChanged: () => void
 }) {
   const { t, lang } = useT()
@@ -49,8 +52,7 @@ export function Proposal({
 
   useEffect(() => {
     load()
-    pakka.setLanguage(session, lang).catch(() => undefined)
-  }, [load, session, lang])
+  }, [load])
   useRealtime((e) => {
     if (e.type === 'resync' || (e.type === 'approval_changed' && e.version_id === versionId)) load()
   })
@@ -128,6 +130,7 @@ export function Proposal({
         step={t('stepOf', { n: 3 })}
         title={confirmed ? t('confirmedTitle') : t('readbackTitle')}
         body={confirmed ? undefined : t('readbackBody')}
+        art={<ConfirmArt me={session.role} myLang={lang} otherLang={otherLang} mineDone={!!mine} otherDone={!!other} />}
       />
       <div className="-mt-4 flex flex-wrap items-center gap-4">
         <Button tone="secondary" busy={loadingAudio} onClick={listen}>

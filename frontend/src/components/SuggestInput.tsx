@@ -68,7 +68,7 @@ export function SuggestInput({
           id={`${id}-list`}
           role="listbox"
           aria-label={label}
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-auto rounded-xl bg-slip py-1 shadow-[0_18px_40px_-16px_rgb(21_27_54/0.45)] ring-1 ring-rule"
+          className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-auto rounded-xl bg-slip py-1 shadow-[0_18px_40px_-16px_rgb(0_0_0/0.45)] ring-1 ring-rule"
         >
           {options.map((o, i) => (
             <li

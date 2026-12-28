@@ -10,6 +10,7 @@ import {
   type Session,
   type Version,
 } from '../api/pakka'
+import { BillArt } from '../components/StepArt'
 import { ActionBar, Button, Check, Notice, Rupees, ScreenHeader, Spinner, Stamp, formatInr } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -46,7 +47,7 @@ export function BillCheck({ session, isOwner, approvedVersionId, bills, comparis
   if (bill.state === 'OCR_PENDING') {
     return (
       <div>
-        <ScreenHeader step={t('stepOf', { n: 4 })} title={t('billReading')} body={t('billReadingBody')} />
+        <ScreenHeader step={t('stepOf', { n: 4 })} title={t('billReading')} body={t('billReadingBody')} art={<BillArt />} />
         <Spinner label={t('billReading')} />
       </div>
     )
@@ -114,12 +115,7 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mb-10 flex items-start justify-between gap-6">
-        <ScreenHeader step={t('stepOf', { n: 4 })} title={t('confirmedHeading')} body={t('billUploadBody')} />
-        <span className="mt-2 hidden shrink-0 sm:block">
-          <Stamp text={t('stampText')} />
-        </span>
-      </div>
+      <ScreenHeader step={t('stepOf', { n: 4 })} title={t('confirmedHeading')} body={t('billUploadBody')} art={<BillArt />} />
       {version && (
         <p className="-mt-4 mb-8 text-ink-soft">
           {t('version', { n: version.version_no })}: <Rupees paise={version.terms.computed_total_paise} className="font-semibold text-ink" />

@@ -1,4 +1,4 @@
-import { Check as CheckIcon, Loader2 } from 'lucide-react'
+import { Check as CheckIcon, ChevronDown, Loader2 } from 'lucide-react'
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LANGS, useT, type Lang } from '../i18n'
@@ -38,15 +38,16 @@ export function Spinner({ label }: { label?: string }) {
 }
 
 export function Wordmark({ to = '/' }: { to?: string }) {
+  const { t } = useT()
   return (
-    <Link to={to} className="group inline-flex items-center gap-2 rounded-lg no-underline" aria-label="Pakka home">
+    <Link to={to} className="group inline-flex items-center gap-2 rounded-lg no-underline" aria-label={t('brand')}>
       <span
         aria-hidden
         className="grid size-8 place-items-center rounded-full border-2 border-stamp text-stamp transition group-hover:-rotate-12 group-active:scale-90"
       >
         <CheckIcon className="size-4" strokeWidth={3.2} />
       </span>
-      <span className="font-[family-name:var(--font-stamp)] text-2xl font-extrabold tracking-tight text-ink">Pakka</span>
+      <span className="font-[family-name:var(--font-stamp)] text-2xl font-extrabold tracking-tight text-ink">{t('brand')}</span>
     </Link>
   )
 }
@@ -55,18 +56,21 @@ export function LangPicker({ value, onChange, label }: { value: Lang; onChange: 
   return (
     <label className="inline-flex items-center gap-3 text-sm text-ink-soft">
       {label && <span className="font-medium">{label}</span>}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as Lang)}
-        aria-label={label ? undefined : 'Language'}
-        className="field min-h-10 w-auto cursor-pointer pr-8 text-base font-medium"
-      >
-        {LANGS.map((l) => (
-          <option key={l.code} value={l.code} lang={l.short}>
-            {l.native}
-          </option>
-        ))}
-      </select>
+      <span className="relative inline-flex items-center">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value as Lang)}
+          aria-label={label ? undefined : 'Language'}
+          className="field min-h-10 w-auto min-w-32 cursor-pointer appearance-none pr-9 pl-4 text-center text-base font-medium text-ink"
+        >
+          {LANGS.map((l) => (
+            <option key={l.code} value={l.code} lang={l.short}>
+              {l.native}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-3 size-4 text-ink-soft" />
+      </span>
     </label>
   )
 }
@@ -200,12 +204,15 @@ export function formatInr(paise: number): string {
 }
 
 /** Screen title block: a short step label, one concise heading, one line of help. */
-export function ScreenHeader({ step, title, body }: { step?: string; title: string; body?: string }) {
+export function ScreenHeader({ step, title, body, art }: { step?: string; title: string; body?: string; art?: ReactNode }) {
   return (
-    <div className="mb-8">
-      {step && <p className="amount mb-2 text-sm font-semibold text-ink-faint">{step}</p>}
-      <h1 className="text-[2rem] font-bold sm:text-4xl">{title}</h1>
-      {body && <p className="mt-3 max-w-[52ch] text-lg text-ink-soft">{body}</p>}
+    <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
+      <div className="min-w-0">
+        {step && <p className="amount mb-2 text-sm font-semibold text-ink-faint">{step}</p>}
+        <h1 className="text-[2rem] font-bold sm:text-4xl">{title}</h1>
+        {body && <p className="mt-3 max-w-[46ch] text-lg text-ink-soft">{body}</p>}
+      </div>
+      {art && <div className="order-first shrink-0 md:order-last md:w-72">{art}</div>}
     </div>
   )
 }

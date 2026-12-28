@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError, pakka, sessions } from '../api/pakka'
+import { RolesArt } from '../components/StepArt'
 import { ActionBar, Button, Check, Header, LangPicker, Notice, ScreenHeader } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -27,7 +28,7 @@ export default function Join() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    document.title = 'Pakka · ' + t('joinTitle')
+    document.title = `${t('brand')} · ${t('joinTitle')}`
   }, [t])
 
   async function open() {
@@ -53,7 +54,7 @@ export default function Join() {
           <ScreenHeader title={t('expiredTitle')} body={t('expiredBody')} />
         ) : (
           <>
-            <ScreenHeader title={t('joinTitle')} body={t('joinBody')} />
+            <ScreenHeader title={t('joinTitle')} body={t('joinBody')} art={<RolesArt selected={null} />} />
             <LangPicker value={lang} onChange={setLang} label={t('yourLanguage')} />
             <section className="mt-10 max-w-[60ch]">
               <h2 className="text-lg font-semibold">{t('consentTitle')}</h2>

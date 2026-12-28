@@ -2,6 +2,7 @@ import { Keyboard, Mic, RotateCcw, Square } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pakka, type Session } from '../api/pakka'
 import { LiveWave } from '../components/LiveWave'
+import { CheckArt, FlowArt, SpeakArt } from '../components/StepArt'
 import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner } from '../components/ui'
 import { useErrorText, useJob } from '../hooks'
 import { useT } from '../i18n'
@@ -136,6 +137,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
     return (
       <div>
         <ScreenHeader step={t('stepOf', { n: 1 })} title={label} body={t('workingBody')} />
+        <FlowArt stage={extractJob ? 2 : 1} />
         <Spinner label={label} />
         <Button tone="quiet" className="mt-6" onClick={() => (extractJob ? extraction.resume() : stt.resume())}>
           {t('checkStatus')}
@@ -152,6 +154,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
         step={t('stepOf', { n: 1 })}
         title={mode === 'record' ? t('record') : t('typeInstead')}
         body={mode === 'record' ? t('recordHint') : t('tipCapture')}
+        art={mode === 'record' ? <SpeakArt active={recording} /> : <CheckArt />}
       />
 
       {failedJob && (
