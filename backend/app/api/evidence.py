@@ -23,6 +23,7 @@ from app.services.media import (
     sniff_audio,
     wav_seconds,
 )
+from app.services.ocr import run_ocr
 from app.services.runner import run_job
 
 router = APIRouter(tags=["evidence"])
@@ -188,13 +189,19 @@ async def list_evidence(
 @router.get("/jobs/{job_id}", response_model=JobOut)
 async def get_job(
     job_id: uuid.UUID,
+    background: BackgroundTasks,
     request: Request,
     actor: Actor = Depends(current_actor),
     db: AsyncSession = Depends(get_session),
 ):
     job = await _visible_job(db, job_id, actor)
-    # Client polling also drives recovery: a queued job left behind by a restart is picked up here.
-    if job.state == "QUEUED" and request.app.state.sarvam is not None:
+    sarvam = request.app.state.sarvam
+    # Document AI jobs poll upstream for minutes: resume them in the background, never inline.
+    if job.kind == "ocr" and job.state in ("QUEUED", "SUBMITTED") and sarvam is not None:
+        background.add_task(run_ocr, request.app.state.sessionmaker, sarvam, job_id)
+        return _job_response(job)
+    # A fetch after reconnect also drives recovery: a queued job left behind by a restart runs here.
+    if job.state == "QUEUED" and sarvam is not None:
         await db.commit()
         await run_job(request.app.state.sessionmaker, request.app.state.sarvam, job_id)
         db.expire_all()

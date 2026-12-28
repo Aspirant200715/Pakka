@@ -209,3 +209,32 @@ async def approve(api, token: str, version: dict, key: str | None = None, **over
         json=body,
         headers={**bearer(token), "Idempotency-Key": key or _uuid.uuid4().hex},
     )
+
+
+async def confirmed_quote(api):
+    """Owner + joined provider + a version both have confirmed. Uses NoopVoice for read-back."""
+    api._transport.app.state.sarvam = NoopVoice()
+    owner = await start_tx(api)
+    provider = await join(api, owner)
+    await make_draft(api, owner)
+    v = (await propose(api, owner)).json()
+    assert (await approve(api, owner["owner_token"], v)).status_code == 200
+    assert (await approve(api, provider["session_token"], v)).status_code == 200
+    return owner, provider, v
+
+
+def png_bytes() -> bytes:
+    import struct
+    import zlib
+
+    raw = b"\x00\xff\xff\xff"
+
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
