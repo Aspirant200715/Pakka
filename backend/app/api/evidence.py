@@ -13,6 +13,7 @@ from app.auth import Actor, current_actor, tx_actor
 from app.db import get_session
 from app.errors import ApiError
 from app.models import AuditEvent, Evidence, Job
+from app.realtime import notify
 from app.services import jobs
 from app.services.media import (
     AUDIO_TYPES,
@@ -97,6 +98,7 @@ async def add_evidence(
         db.add(ev)
         await db.flush()
         _audit(db, actor, "evidence_added", {"kind": "text"})
+        await notify(db, tx_id, "evidence_added", evidence_id=ev.id)
         await db.commit()
         return EvidenceOut(evidence_id=ev.id, kind="text", job_id=None, source_text=text)
 
@@ -147,6 +149,7 @@ async def add_evidence(
     db.add(job)
     await db.flush()
     _audit(db, actor, "evidence_added", {"kind": "audio", "bytes": len(data)})
+    await notify(db, tx_id, "evidence_added", evidence_id=ev.id, job_id=job.id)
     await db.commit()
 
     sarvam = request.app.state.sarvam

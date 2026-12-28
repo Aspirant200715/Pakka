@@ -19,6 +19,7 @@ from app.auth import Actor, current_actor, tx_actor
 from app.db import get_session
 from app.errors import ApiError
 from app.models import ACTIVE_VERSION_STATES, Approval, AuditEvent, QuoteVersion, Readback, Transaction
+from app.realtime import notify
 
 router = APIRouter(tags=["approvals"])
 
@@ -144,6 +145,7 @@ async def approve(
         "approved_version_id": str(tx.approved_version_id) if tx.approved_version_id else None,
     }
     await idempotency.finish(db, actor.actor_key, key, 200, payload)
+    await notify(db, tx.id, "approval_changed", version_id=version.id, role=actor.role)
     await db.commit()
     return JSONResponse(payload)
 
@@ -169,6 +171,7 @@ async def request_clarification(
         meta={"field": body.field, "reason": body.reason},
     )
     db.add(event)
+    await notify(db, actor.tx_id, "clarification_requested", version_id=version.id)
     await db.commit()
     return {
         "id": event.id,

@@ -13,6 +13,7 @@ from app.domain import canonical
 from app.domain.quote import Draft, finalize
 from app.errors import ApiError
 from app.models import ACTIVE_VERSION_STATES, Approval, AuditEvent, QuoteVersion, Transaction
+from app.realtime import notify
 
 router = APIRouter(tags=["versions"])
 
@@ -114,6 +115,7 @@ async def propose_version(
     await db.refresh(version)
     payload = version_view(version, tx, [])
     await idempotency.finish(db, actor.actor_key, key, 201, payload)
+    await notify(db, tx_id, "version_proposed", version_id=version.id)
     await db.commit()
     return JSONResponse(payload, status_code=201)
 

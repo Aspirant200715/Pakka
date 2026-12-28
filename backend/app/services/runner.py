@@ -12,6 +12,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models import Evidence, Job, Transaction
+from app.realtime import notify
 from app.services import extraction, jobs
 from app.services.media import AUDIO_TYPES
 from app.services.sarvam import SarvamClient, SarvamError
@@ -126,6 +127,7 @@ async def run_job(
     except SarvamError as e:
         async with sessionmaker() as db:
             await jobs.fail(db, job_id, owner, e.code, unknown=e.outcome_unknown)
+            await _announce(db, job)
         log.warning("job_failed", extra={"job_id": str(job_id), "kind": job.kind, "code": e.code})
         return
     except Exception:
@@ -133,14 +135,24 @@ async def run_job(
         log.exception("job_crashed", extra={"job_id": str(job_id), "kind": job.kind})
         async with sessionmaker() as db:
             await jobs.fail(db, job_id, owner, "INTERNAL_ERROR", unknown=True)
+            await _announce(db, job)
         return
 
     try:
         async with sessionmaker() as db:
             if await jobs.succeed(db, job_id, owner, result):
                 await handler.apply(db, await db.get(Job, job_id), result)
+                await notify(db, job.tx_id, "job_updated", job_id=job_id, kind=job.kind)
+                if job.kind == "extract":
+                    await notify(db, job.tx_id, "draft_updated")
             await db.commit()
     except Exception:
         log.exception("job_apply_failed", extra={"job_id": str(job_id), "kind": job.kind})
         async with sessionmaker() as db:
             await jobs.fail(db, job_id, owner, "INTERNAL_ERROR", unknown=True)
+            await _announce(db, job)
+
+
+async def _announce(db: AsyncSession, job: Job) -> None:
+    await notify(db, job.tx_id, "job_updated", job_id=job.id, kind=job.kind)
+    await db.commit()

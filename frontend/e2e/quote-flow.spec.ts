@@ -60,15 +60,16 @@ test('two parties confirm the same frozen quote', async ({ browser }) => {
   await tech.getByRole('button', { name: 'ದೃಢೀಕರಿಸಿ' }).click()
   await expect(tech.getByText('ನೀವು ಈ ಆವೃತ್ತಿ ದೃಢೀಕರಿಸಿದ್ದೀರಿ')).toBeVisible()
 
-  // Customer confirms the same version -> both confirmed, stamp lands.
-  await customer.reload()
+  // Pushed over the WebSocket, no reload: the customer sees the technician joined and confirmed.
+  await expect(customer.getByText('টেকনিশিয়ান: যোগ দিয়েছেন')).toBeVisible({ timeout: 5000 })
+  await expect(customer.getByText('অন্যজন নিশ্চিত করেছেন')).toBeVisible({ timeout: 5000 })
   await customer.getByText('আমি এই কোটেশন পড়েছি বা শুনেছি').click()
   await customer.getByRole('button', { name: 'নিশ্চিত করুন' }).click()
   await expect(customer.getByText('পাকা। দুজনেই নিশ্চিত করেছেন।').first()).toBeVisible()
   await customer.waitForTimeout(800)
   await shot(customer, '08-confirmed-bn')
 
-  await tech.reload()
-  await expect(tech.getByText('ಪಕ್ಕಾ. ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದೀರಿ.').first()).toBeVisible()
+  // The technician's screen updates live too.
+  await expect(tech.getByText('ಪಕ್ಕಾ. ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದೀರಿ.').first()).toBeVisible({ timeout: 5000 })
   await shot(tech, '09-confirmed-kn')
 })

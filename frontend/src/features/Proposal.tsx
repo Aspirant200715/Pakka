@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { newKey, pakka, type Readback, type Role, type Session, type Version } from '../api/pakka'
 import { Button, Check, Notice, Spinner, Stamp } from '../components/ui'
 import { useErrorText } from '../hooks'
+import { useRealtime } from '../realtime'
 import { useT } from '../i18n'
 
 /** Split "label: ₹1,500" into its label and amount so the slip can right-align amounts. */
@@ -49,6 +50,9 @@ export function Proposal({
     load()
     pakka.setLanguage(session, lang).catch(() => undefined)
   }, [load, session, lang])
+  useRealtime((e) => {
+    if (e.type === 'resync' || (e.type === 'approval_changed' && e.version_id === versionId)) load()
+  })
 
   useEffect(() => {
     setAudioUrl(null)
