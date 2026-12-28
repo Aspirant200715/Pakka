@@ -5,14 +5,14 @@ from decimal import Decimal, InvalidOperation
 
 MAX_PAISE = 10**12  # INR 1 crore x 1000: far above any repair quote, well inside BIGINT
 
-# Devanagari, Bengali and Kannada digits -> ASCII.
+# Devanagari, Bengali, Kannada, Telugu and Gujarati digits -> ASCII.
 _DIGITS = str.maketrans(
-    "०१२३४५६७८९০১২৩৪৫৬৭৮৯೦೧೨೩೪೫೬೭೮೯",
-    "0123456789" * 3,
+    "०१२३४५६७८९০১২৩৪৫৬৭৮৯೦೧೨೩೪೫೬೭೮೯౦౧౨౩౪౫౬౭౮౯૦૧૨૩૪૫૬૭૮૯",
+    "0123456789" * 5,
 )
 _AMOUNT = re.compile(r"^\d{1,3}(?:,\d{2})*,\d{3}(?:\.\d+)?$|^\d{1,3}(?:,\d{3})+(?:\.\d+)?$|^\d+(?:\.\d+)?$")
 _NOISE = re.compile(
-    r"(?i)^(?:rs\.?|inr|₹)\s*|\s*(?:/-|rupees?|rupaye|rupaiya|rs\.?|inr|₹|টাকা|ರೂಪಾಯಿ\S*|रुपये|रुपए)$"
+    r"(?i)^(?:rs\.?|inr|₹|రూ\.?|રૂ\.?)\s*|\s*(?:/-|rupees?|rupaye|rupaiya|rs\.?|inr|₹|টাকা|ರೂಪಾಯಿ\S*|रुपये|रुपए|రూపాయ\S*|రూ\.?|રૂપિયા\S*|રૂ\.?)$"
 )
 
 

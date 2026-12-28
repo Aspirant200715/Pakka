@@ -1,7 +1,7 @@
 import { api, ApiError } from './client'
 
 export type Role = 'customer' | 'provider'
-export type Lang = 'en-IN' | 'hi-IN' | 'bn-IN' | 'kn-IN'
+export type Lang = 'en-IN' | 'hi-IN' | 'bn-IN' | 'kn-IN' | 'te-IN' | 'gu-IN'
 
 export type Session = { txId: string; token: string; role: Role; scope: 'owner' | 'participant' }
 

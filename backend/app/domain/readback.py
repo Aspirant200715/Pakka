@@ -144,7 +144,96 @@ FRAMES: dict[str, dict] = {
         "date": "{d} {m} {y}",
         "rupees": "ರೂಪಾಯಿ",
     },
+    "te-IN": {
+        "title": "కొటేషన్ వెర్షన్ {n}",
+        "item": "{label}: ₹{amount}",
+        "item_qty": "{label} × {qty}: ₹{amount}",
+        "estimate": " (అంచనా)",
+        "discount": "తగ్గింపు: ₹{amount}",
+        "total": "మొత్తం: ₹{amount}",
+        "tax_in": "పన్ను: కలిపి ఉంది",
+        "tax_out": "పన్ను: అదనం, ₹{amount}",
+        "tax_out_unknown": "పన్ను: అదనం, మొత్తం చెప్పలేదు",
+        "tax_unknown": "పన్ను: కలిపి ఉందో లేదో స్పష్టంగా లేదు",
+        "delivery": "డెలివరీ: {date}",
+        "delivery_unknown": "డెలివరీ: నిర్ణయించలేదు",
+        "warranty": "వారంటీ: {value} {unit}",
+        "warranty_unknown": "వారంటీ: నిర్ణయించలేదు",
+        "units": {"days": "రోజులు", "weeks": "వారాలు", "months": "నెలలు", "years": "సంవత్సరాలు"},
+        "months": [
+            "జనవరి",
+            "ఫిబ్రవరి",
+            "మార్చి",
+            "ఏప్రిల్",
+            "మే",
+            "జూన్",
+            "జూలై",
+            "ఆగస్టు",
+            "సెప్టెంబర్",
+            "అక్టోబర్",
+            "నవంబర్",
+            "డిసెంబర్",
+        ],
+        "date": "{d} {m} {y}",
+        "rupees": "రూపాయలు",
+    },
+    "gu-IN": {
+        "title": "ક્વોટેશન આવૃત્તિ {n}",
+        "item": "{label}: ₹{amount}",
+        "item_qty": "{label} × {qty}: ₹{amount}",
+        "estimate": " (અંદાજિત)",
+        "discount": "ડિસ્કાઉન્ટ: ₹{amount}",
+        "total": "કુલ: ₹{amount}",
+        "tax_in": "ટેક્સ: સામેલ છે",
+        "tax_out": "ટેક્સ: અલગથી, ₹{amount}",
+        "tax_out_unknown": "ટેક્સ: અલગથી, રકમ જણાવી નથી",
+        "tax_unknown": "ટેક્સ: સામેલ છે કે નહીં તે સ્પષ્ટ નથી",
+        "delivery": "ડિલિવરી: {date}",
+        "delivery_unknown": "ડિલિવરી: નક્કી નથી",
+        "warranty": "વોરંટી: {value} {unit}",
+        "warranty_unknown": "વોરંટી: નક્કી નથી",
+        "units": {"days": "દિવસ", "weeks": "અઠવાડિયા", "months": "મહિના", "years": "વર્ષ"},
+        "months": [
+            "જાન્યુઆરી",
+            "ફેબ્રુઆરી",
+            "માર્ચ",
+            "એપ્રિલ",
+            "મે",
+            "જૂન",
+            "જુલાઈ",
+            "ઑગસ્ટ",
+            "સપ્ટેમ્બર",
+            "ઑક્ટોબર",
+            "નવેમ્બર",
+            "ડિસેમ્બર",
+        ],
+        "date": "{d} {m} {y}",
+        "rupees": "રૂપિયા",
+    },
 }
+
+
+# Unicode block of each language's script. Live test (29 Dec): Mayura returned a Gujarati label with a
+# Gurmukhi word inside, so translations that leave the expected script are rejected.
+SCRIPT_RANGES = {
+    "hi-IN": (0x0900, 0x097F),
+    "bn-IN": (0x0980, 0x09FF),
+    "gu-IN": (0x0A80, 0x0AFF),
+    "te-IN": (0x0C00, 0x0C7F),
+    "kn-IN": (0x0C80, 0x0CFF),
+}
+
+
+def in_script(text: str, lang: str) -> bool:
+    """True when every letter is Latin or from the language's own script."""
+    lo, hi = SCRIPT_RANGES.get(lang, (0, 0))
+    for ch in text:
+        cp = ord(ch)
+        if cp < 0x0250 or not ch.isalpha() and not (0x0900 <= cp <= 0x0DFF):
+            continue
+        if not lo <= cp <= hi:
+            return False
+    return True
 
 
 def render(terms: dict, version_no: int, lang: str, labels: dict[str, str] | None = None) -> list[dict]:
