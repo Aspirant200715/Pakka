@@ -182,3 +182,11 @@ async def test_queued_job_resumes_after_restart(api, db, settings):
             j = (await c.get(f"{API}/jobs/{job_id}", headers=bearer(owner["owner_token"]))).json()
     assert j["state"] == "SUCCEEDED" and j["result"]["transcript"] == "resumed" and fake.calls == 1
     assert (await db.scalar(select(Job.attempts).where(Job.id == job_id))) == 2
+
+
+async def test_malformed_wav_header_is_rejected_not_500(api):
+    owner = await start_tx(api)
+    fake = use(api, FakeSarvam())
+    truncated = b"RIFF\x00\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00"
+    r = await upload_audio(api, owner, data=truncated)
+    assert r.status_code == 415 and fake.calls == 0

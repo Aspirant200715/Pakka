@@ -32,6 +32,13 @@ def sniff_audio(data: bytes) -> str | None:
 
 def wav_seconds(data: bytes) -> float | None:
     """Duration of a PCM WAV from its fmt/data chunks; None if the header cannot be read."""
+    try:
+        return _wav_seconds(data)
+    except struct.error:
+        return None  # truncated or corrupt header: caller rejects it as unreadable
+
+
+def _wav_seconds(data: bytes) -> float | None:
     pos, byte_rate, data_len = 12, None, None
     while pos + 8 <= len(data):
         cid, size = data[pos : pos + 4], struct.unpack("<I", data[pos + 4 : pos + 8])[0]

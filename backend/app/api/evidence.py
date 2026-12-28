@@ -113,8 +113,12 @@ async def add_evidence(
     sniffed = sniff_audio(data)
     if sniffed is None:
         raise ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Use a WebM, Ogg, WAV, MP3 or M4A recording.")
-    if sniffed == "wav" and (wav_seconds(data) or 0) > MAX_AUDIO_SECONDS + 0.5:
-        raise ApiError(413, "AUDIO_TOO_LONG", "Recordings must be 30 seconds or shorter.")
+    if sniffed == "wav":
+        seconds = wav_seconds(data)
+        if seconds is None:
+            raise ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "This WAV file could not be read.")
+        if seconds > MAX_AUDIO_SECONDS + 0.5:
+            raise ApiError(413, "AUDIO_TOO_LONG", "Recordings must be 30 seconds or shorter.")
     # shortcut: non-WAV duration relies on the recorder UI and Sarvam's 30 s REST limit; decode if abused.
 
     digest = hashlib.sha256(data).hexdigest()
