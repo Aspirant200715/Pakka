@@ -107,7 +107,7 @@ function Phones() {
   )
   return (
     <section ref={root} className="py-[72px] md:py-[120px]">
-      <h2 className="mx-auto max-w-6xl px-4 text-[2rem] font-bold sm:px-6 sm:text-[2.6rem]">{t('phonesTitle')}</h2>
+      <h2 className="mx-auto max-w-7xl px-4 text-[2rem] font-bold sm:px-6 sm:text-[2.6rem]">{t('phonesTitle')}</h2>
       <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-6 sm:px-6 md:justify-center md:gap-8 md:overflow-visible">
         <Phone label={t('phoneRecord')}>
           <div className="flex flex-1 flex-col items-center justify-center gap-5 px-4">
@@ -243,13 +243,13 @@ function Cast() {
   )
   return (
     <section ref={root} className="overflow-hidden py-[72px] md:flex md:min-h-[100svh] md:flex-col md:justify-center md:py-16">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <h2 className="max-w-[20ch] text-[2rem] font-bold sm:text-[2.6rem]">{t('castTitle')}</h2>
         <p className="mt-3 max-w-[52ch] text-lg text-ink-soft">{t('castBody')}</p>
       </div>
       <ul
         data-cast-track
-        className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6 md:w-max md:snap-none md:overflow-visible md:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]"
+        className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6 md:w-max md:snap-none md:overflow-visible md:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
       >
         {CAST.map((c) => (
           <li
@@ -430,10 +430,10 @@ function PortalHero() {
       {/* The first screen: headline and the closed portal. */}
       <div className="flex h-full flex-col motion-reduce:h-auto">
         <Header wide />
-        <div className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-6 px-4 pb-6 sm:gap-8 sm:pb-10 sm:px-6 md:grid-cols-[1.2fr_0.8fr] md:gap-16 motion-reduce:py-12">
+        <div className="mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-6 px-4 pb-6 sm:gap-8 sm:pb-10 sm:px-6 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-24 xl:gap-32 motion-reduce:py-12">
           <div data-copy>
             <p className="font-[family-name:var(--font-stamp)] text-xl font-semibold text-stamp">{t('tagline')}</p>
-            <h1 className="mt-2 max-w-[16ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem]">
+            <h1 className="mt-2 max-w-[16ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem] xl:text-[4rem]">
               {t('heroTitle')
                 .split(' ')
                 .map((w, i) => (
@@ -455,18 +455,18 @@ function PortalHero() {
           <div aria-hidden className="relative mx-auto w-[78%] max-w-sm md:w-auto md:max-w-none motion-reduce:hidden">
             <div
               data-frame
-              className="aspect-[1.618/1] w-full rounded-[28px] bg-stage md:aspect-[1/1.618] md:h-[min(62svh,560px)] md:w-auto"
+              className="aspect-[1.618/1] w-full rounded-[28px] bg-stage ring-1 ring-on-stage/10 md:aspect-[1/1.618] md:h-[min(62svh,560px)] md:w-auto xl:h-[min(66svh,620px)]"
             />
             {/* Ravi quotes, Meera listens. Drawn people in front of the phone. */}
-            <span data-person="left" className="pointer-events-none absolute -bottom-2 -left-[22%] z-20 block w-[38%] md:-left-[62%] md:w-[72%]">
+            <span data-person="left" className="pointer-events-none absolute -bottom-2 -left-[22%] z-20 block w-[38%] md:-left-[46%] md:w-[64%]">
               <img data-rise src="/people/ravi.svg" alt="" width={850} height={1200} className="w-full" />
             </span>
-            <span data-person="right" className="pointer-events-none absolute -right-[22%] -bottom-2 z-20 block w-[38%] md:-right-[40%] md:w-[60%]">
+            <span data-person="right" className="pointer-events-none absolute -right-[22%] -bottom-2 z-20 block w-[38%] md:-right-[38%] md:w-[58%]">
               <img data-rise src="/people/meera.svg" alt="" width={850} height={1200} className="w-full" />
             </span>
             <span
               data-bubble
-              className="absolute top-3 left-[10%] z-30 grid rounded-2xl rounded-bl-sm bg-slip px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_12px_28px_-14px_rgb(0_0_0/0.5)] ring-1 ring-rule md:top-[12%] md:-left-[58%] md:text-base"
+              className="absolute top-3 left-[10%] z-30 grid rounded-2xl rounded-bl-sm bg-slip px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_12px_28px_-14px_rgb(0_0_0/0.5)] ring-1 ring-rule md:top-[10%] md:-left-[40%] md:text-base"
             >
               {LANGS.map((l, i) => (
                 <span key={l.code} data-say={i} lang={l.short} className="flex items-baseline gap-2 whitespace-nowrap [grid-area:1/1]">
@@ -504,7 +504,7 @@ function PortalHero() {
           </p>
         </div>
 
-        <div data-main className="mx-auto grid h-full w-full max-w-6xl content-center items-center gap-6 px-4 sm:px-6 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
+        <div data-main className="mx-auto grid h-full w-full max-w-7xl content-center items-center gap-6 px-4 sm:px-6 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
           <ol className="grid motion-reduce:gap-8">
             {SCENES.map((k, i) => (
               <li key={k} data-caption={i} className="[grid-area:1/1] motion-reduce:[grid-area:auto]">
@@ -657,7 +657,7 @@ function Listen() {
   }
 
   return (
-    <section id="listen" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-[72px] sm:px-6 md:py-[120px]">
+    <section id="listen" className="mx-auto max-w-7xl scroll-mt-6 px-4 py-[72px] sm:px-6 md:py-[120px]">
       <div className="grid gap-12 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-16">
         <div>
           <h2 className="text-[2rem] font-bold sm:text-[2.6rem]">{t('demoTitle')}</h2>
@@ -743,7 +743,7 @@ function BillShowcase() {
   ]
   return (
     <section ref={root} className="border-y border-rule bg-slip">
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-[72px] sm:px-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16 md:py-[120px]">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-[72px] sm:px-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16 md:py-[120px]">
         <figure data-photo className="mx-auto w-full max-w-[300px] rotate-[-2deg]">
           <img
             src="/images/bill-sri-laptop-care.jpg"
@@ -811,7 +811,7 @@ export default function Home() {
         <Cast />
         <Listen />
         <BillShowcase />
-        <section className="mx-auto max-w-6xl px-4 py-[72px] sm:px-6 md:py-[120px]">
+        <section className="mx-auto max-w-7xl px-4 py-[72px] sm:px-6 md:py-[120px]">
           <h2 className="text-[1.75rem] font-bold">{t('limitsTitle')}</h2>
           <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
             {(
@@ -834,7 +834,7 @@ export default function Home() {
           <p className="mt-8 max-w-[52ch] text-ink-soft">{t('limitNote')}</p>
         </section>
         <section className="bg-stage text-on-stage">
-          <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-[72px] sm:px-6 md:flex-row md:items-end md:justify-between md:py-[120px]">
+          <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 px-4 py-[72px] sm:px-6 md:flex-row md:items-end md:justify-between md:py-[120px]">
             <div>
               <h2 className="max-w-[18ch] text-[2rem] font-bold sm:text-[2.6rem]">{t('ctaTitle')}</h2>
               <p className="mt-3 max-w-[44ch] text-lg text-on-stage-soft">{t('ctaBody')}</p>
@@ -850,7 +850,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="bg-stage text-on-stage-soft">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-on-stage/10 px-4 py-6 text-sm sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-on-stage/10 px-4 py-6 text-sm sm:px-6">
           <span>{t('footer')}</span>
           <span>Speech, translation and reading by Sarvam AI</span>
         </div>

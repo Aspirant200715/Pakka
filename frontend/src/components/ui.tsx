@@ -78,7 +78,7 @@ export function LangPicker({ value, onChange, label }: { value: Lang; onChange: 
 export function Header({ right, wide = false }: { right?: ReactNode; wide?: boolean }) {
   const { lang, setLang } = useT()
   return (
-    <header className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
+    <header className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 ${wide ? 'max-w-7xl' : 'max-w-3xl'}`}>
       <Wordmark />
       <div className="flex items-center gap-2 sm:gap-3">
         {right}
