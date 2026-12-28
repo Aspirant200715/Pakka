@@ -353,7 +353,7 @@ class SarvamClient:
             units={"doc_bytes": len(document)},
         )
         job_id = self._json(resp).get("job_id")
-        # A 2xx without a job id may still have created (and billed) a job we cannot poll: never auto-resubmit.
+        # A 2xx without a job id may have created (and billed) a job we cannot poll: never auto-resubmit.
         if not isinstance(job_id, str) or not job_id:
             raise SarvamError(
                 "SARVAM_BAD_RESPONSE", "Document AI did not return a job id.", outcome_unknown=True
