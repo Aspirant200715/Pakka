@@ -514,7 +514,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const t = useCallback(
     (k: Key, vars?: Record<string, string | number>) => {
       let s = DICTS[lang][k] ?? en[k]
-      for (const [name, value] of Object.entries(vars ?? {})) s = s.replace(`{${name}}`, String(value))
+      for (const [name, value] of Object.entries(vars ?? {})) s = s.replaceAll(`{${name}}`, String(value))
       return s
     },
     [lang],
