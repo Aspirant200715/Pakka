@@ -28,9 +28,9 @@
   --color-on-stage: #f4f4f5;
   --color-on-stage-soft: #a1a1aa;
 
-  --font-sans: 'Anek Latin', 'Anek Devanagari', 'Anek Bangla', 'Anek Kannada', 'Anek Telugu', 'Anek Gujarati', system-ui,
-    sans-serif;
-  --font-stamp: 'Baloo 2', 'Anek Latin', sans-serif;
+  --font-sans: 'Geist', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Kannada', 'Noto Sans Telugu', 'Noto Sans Gujarati',
+    system-ui, sans-serif;
+  --font-stamp: var(--font-sans);
 
   --radius-slip: 6px;
   --radius-control: 12px;
@@ -92,7 +92,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -112,9 +112,8 @@
   h1,
   h2,
   h3 {
-    line-height: 1.12;
-    font-stretch: 92%;
-    letter-spacing: -0.01em;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   p {
@@ -143,7 +142,6 @@
 @layer components {
   .amount {
     font-variant-numeric: tabular-nums lining-nums;
-    font-stretch: 100%;
   }
 
   /* Press-down buttons: a solid base that sinks on press. */
@@ -285,7 +283,7 @@
     box-shadow:
       inset 0 0 0 2px var(--color-slip),
       inset 0 0 0 4px currentColor;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.08em;
   }
   .stamp-land {
     animation: stamp-land 520ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
