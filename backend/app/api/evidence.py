@@ -5,6 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import ratelimit
@@ -153,6 +154,32 @@ async def add_evidence(
         raise ApiError(503, "SARVAM_NOT_CONFIGURED", "Speech service is not configured.", retryable=True)
     background.add_task(run_job, request.app.state.sessionmaker, sarvam, job.id)
     return EvidenceOut(evidence_id=ev.id, kind="audio", job_id=job.id, source_text=None)
+
+
+@router.get("/transactions/{tx_id}/evidence")
+async def list_evidence(
+    tx_id: uuid.UUID, actor: Actor = Depends(tx_actor), db: AsyncSession = Depends(get_session)
+):
+    """Transcripts and typed quotes of this transaction (no audio bytes), oldest first."""
+    rows = (
+        await db.scalars(
+            select(Evidence)
+            .where(Evidence.tx_id == tx_id, Evidence.deleted_at.is_(None), Evidence.kind != "bill")
+            .order_by(Evidence.created_at)
+        )
+    ).all()
+    return {
+        "evidence": [
+            {
+                "id": str(e.id),
+                "kind": e.kind,
+                "language": e.language,
+                "source_text": e.source_text,
+                "created_at": e.created_at.isoformat(),
+            }
+            for e in rows
+        ]
+    }
 
 
 @router.get("/jobs/{job_id}", response_model=JobOut)

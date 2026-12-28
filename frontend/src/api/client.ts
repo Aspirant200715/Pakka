@@ -16,7 +16,9 @@ export class ApiError extends Error {
 /** JSON fetch against the Pakka API. Bearer tokens are passed in, never stored in localStorage. */
 export async function api<T>(path: string, init: RequestInit & { token?: string } = {}): Promise<T> {
   const { token, headers, ...rest } = init
-  const res = await fetch(`${BASE_URL}${path}`, {
+  let res: Response
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
     ...rest,
     headers: {
       Accept: 'application/json',
@@ -25,6 +27,9 @@ export async function api<T>(path: string, init: RequestInit & { token?: string 
       ...headers,
     },
   })
+  } catch {
+    throw new ApiError(0, { code: 'NETWORK', message: 'Network unavailable', request_id: null, retryable: true })
+  }
   const data = res.status === 204 ? null : await res.json().catch(() => null)
   if (!res.ok) {
     throw new ApiError(

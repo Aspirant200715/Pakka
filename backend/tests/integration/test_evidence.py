@@ -190,3 +190,22 @@ async def test_malformed_wav_header_is_rejected_not_500(api):
     truncated = b"RIFF\x00\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00"
     r = await upload_audio(api, owner, data=truncated)
     assert r.status_code == 415 and fake.calls == 0
+
+
+async def test_participants_list_transcripts_without_audio_bytes(api):
+    owner = await start_tx(api)
+    provider = await join(api, owner)
+    use(api, FakeSarvam())
+    await upload_audio(api, owner)
+    await api.post(
+        f"{API}/transactions/{owner['transaction_id']}/evidence",
+        data={"kind": "text", "text": "service 300"},
+        headers=bearer(owner["owner_token"]),
+    )
+    r = await api.get(
+        f"{API}/transactions/{owner['transaction_id']}/evidence", headers=bearer(provider["session_token"])
+    )
+    assert r.status_code == 200
+    items = r.json()["evidence"]
+    assert [e["kind"] for e in items] == ["audio", "text"]
+    assert items[0]["source_text"] == "keyboard 1500 service 300" and "content" not in items[0]

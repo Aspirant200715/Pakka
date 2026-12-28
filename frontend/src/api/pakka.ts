@@ -1,0 +1,203 @@
+import { api, ApiError } from './client'
+
+export type Role = 'customer' | 'provider'
+export type Lang = 'en-IN' | 'hi-IN' | 'bn-IN' | 'kn-IN'
+
+export type Session = { txId: string; token: string; role: Role; scope: 'owner' | 'participant' }
+
+// Tab-scoped: survives a reload of this tab, never shared across tabs or sent anywhere but our API.
+const KEY = 'pakka.sessions'
+
+function readAll(): Record<string, Session> {
+  try {
+    return JSON.parse(sessionStorage.getItem(KEY) || '{}')
+  } catch {
+    return {}
+  }
+}
+
+export const sessions = {
+  get(txId: string): Session | null {
+    return readAll()[txId] ?? null
+  },
+  set(s: Session) {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({ ...readAll(), [s.txId]: s }))
+    } catch {
+      /* storage blocked: the session lives for this page view only */
+    }
+    memory[s.txId] = s
+  },
+}
+const memory: Record<string, Session> = {}
+export const sessionFor = (txId: string) => memory[txId] ?? sessions.get(txId)
+
+export function newKey() {
+  return crypto.randomUUID().replaceAll('-', '')
+}
+
+// ---- types mirroring the API -----------------------------------------------------------
+
+export type Participant = { role: Role; preferred_lang: Lang; display_name: string | null; joined: boolean }
+export type TransactionView = {
+  id: string
+  state: string
+  created_at: string
+  me: { role: Role; scope: 'owner' | 'participant'; preferred_lang: Lang }
+  participants: Participant[]
+  current_version_id: string | null
+  approved_version_id: string | null
+  draft: { draft: Draft; meta: Record<string, unknown> } | null
+}
+
+export type Span = { evidence_id: string; start: number; end: number; quote: string }
+export type Item = {
+  id: string
+  label: string
+  quantity: number
+  unit_paise: number
+  line_paise: number
+  estimate: boolean
+  evidence: Span[]
+  provenance: { source: 'ai' | 'human'; role?: Role | null; at?: string | null }
+  review: string[]
+}
+export type Draft = {
+  schema_version: 1
+  currency: 'INR'
+  items: Item[]
+  tax_paise: number | null
+  tax_inclusive: boolean | null
+  discount_paise: number
+  declared_total_paise: number | null
+  delivery: { due_date: string | null; source_phrase: string | null; needs_confirmation: boolean; evidence: Span[] } | null
+  warranty: { value: number; unit: 'days' | 'weeks' | 'months' | 'years'; scope: string | null; evidence: Span[] } | null
+  computed_total_paise: number
+  unknown_fields: string[]
+  issues: string[]
+}
+export type DraftOut = { draft: Draft; meta: Record<string, unknown>; lock_version: number }
+export type Evidence = { id: string; kind: 'audio' | 'text'; language: string | null; source_text: string | null; created_at: string }
+export type Job = {
+  id: string
+  kind: string
+  state: 'QUEUED' | 'RUNNING' | 'SUBMITTED' | 'SUCCEEDED' | 'FAILED' | 'UNKNOWN_SUBMISSION' | 'CANCELLED'
+  error_code: string | null
+  result: Record<string, unknown> | null
+  poll_after_ms: number | null
+}
+export type Version = {
+  id: string
+  version_no: number
+  state: string
+  sha256: string
+  terms: {
+    items: { id: string; label: string; quantity: number; unit_paise: number; line_paise: number; estimate: boolean }[]
+    computed_total_paise: number
+  }
+  is_current: boolean
+  is_approved: boolean
+  approvals: { role: Role; confirmed_at: string }[]
+  created_at: string
+  reason: string | null
+}
+export type Readback = {
+  version_id: string
+  version_sha256: string
+  lang: Lang
+  lines: { key: string; text: string }[]
+  text: string
+  sha256: string
+}
+
+// ---- calls ------------------------------------------------------------------------------
+
+const auth = (s: Session) => ({ token: s.token })
+
+export const pakka = {
+  createTransaction: (owner_role: Role, owner_lang: Lang) =>
+    api<{ transaction_id: string; role: Role; owner_token: string; expires_at: string }>('/transactions', {
+      method: 'POST',
+      body: JSON.stringify({ owner_role, owner_lang, consent: { accepted: true, version: 'v1' } }),
+    }),
+  exchange: (token: string, preferred_lang: Lang) =>
+    api<{ transaction_id: string; role: Role; session_token: string; expires_at: string }>('/invites/exchange', {
+      method: 'POST',
+      body: JSON.stringify({ token, preferred_lang }),
+    }),
+  transaction: (s: Session) => api<TransactionView>(`/transactions/${s.txId}`, auth(s)),
+  setLanguage: (s: Session, preferred_lang: Lang) =>
+    api(`/transactions/${s.txId}/participants/me`, { ...auth(s), method: 'POST', body: JSON.stringify({ preferred_lang }) }),
+  invite: (s: Session, role: Role) =>
+    api<{ invite_token: string; role: Role; expires_at: string }>(`/transactions/${s.txId}/invites`, {
+      ...auth(s),
+      method: 'POST',
+      body: JSON.stringify({ role }),
+    }),
+  addAudio: (s: Session, blob: Blob) => {
+    const form = new FormData()
+    form.set('kind', 'audio')
+    form.set('consent', 'true')
+    form.set('consent_version', 'v1')
+    form.set('file', blob, blob.type.includes('mp4') ? 'quote.m4a' : 'quote.webm')
+    return api<{ evidence_id: string; job_id: string | null }>(`/transactions/${s.txId}/evidence`, {
+      ...auth(s),
+      method: 'POST',
+      body: form,
+    })
+  },
+  addText: (s: Session, text: string) => {
+    const form = new FormData()
+    form.set('kind', 'text')
+    form.set('text', text)
+    return api<{ evidence_id: string }>(`/transactions/${s.txId}/evidence`, { ...auth(s), method: 'POST', body: form })
+  },
+  evidence: (s: Session) => api<{ evidence: Evidence[] }>(`/transactions/${s.txId}/evidence`, auth(s)),
+  job: (s: Session, id: string) => api<Job>(`/jobs/${id}`, auth(s)),
+  retryJob: (s: Session, id: string) => api<Job>(`/jobs/${id}/retry`, { ...auth(s), method: 'POST' }),
+  extract: (s: Session, evidence_id: string) =>
+    api<{ job_id: string }>(`/transactions/${s.txId}/extractions`, {
+      ...auth(s),
+      method: 'POST',
+      body: JSON.stringify({ evidence_id }),
+    }),
+  draft: (s: Session) => api<DraftOut>(`/transactions/${s.txId}/draft`, auth(s)),
+  saveDraft: (s: Session, draft: Draft, expected_lock_version: number) =>
+    api<DraftOut>(`/transactions/${s.txId}/draft`, {
+      ...auth(s),
+      method: 'POST',
+      body: JSON.stringify({ draft, expected_lock_version }),
+    }),
+  propose: (s: Session, expected: string | null, acknowledge_issues: boolean, key: string, reason?: string) =>
+    api<Version>(`/transactions/${s.txId}/versions`, {
+      ...auth(s),
+      method: 'POST',
+      headers: { 'Idempotency-Key': key },
+      body: JSON.stringify({ expected_current_version_id: expected, acknowledge_issues, reason }),
+    }),
+  version: (s: Session, id: string) => api<Version>(`/versions/${id}`, auth(s)),
+  versions: (s: Session) => api<{ versions: Version[] }>(`/transactions/${s.txId}/versions`, auth(s)),
+  readback: (s: Session, id: string, lang: Lang) => api<Readback>(`/versions/${id}/readback?lang=${lang}`, auth(s)),
+  readbackAudio: async (s: Session, id: string, lang: Lang): Promise<Blob> => {
+    const base = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
+    const res = await fetch(`${base}/versions/${id}/readback/audio?lang=${lang}`, {
+      headers: { Authorization: `Bearer ${s.token}` },
+    })
+    if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => ({ code: 'AUDIO', message: 'Audio unavailable', request_id: null, retryable: true })))
+    return res.blob()
+  },
+  approve: (s: Session, v: Version, shown: string, key: string) =>
+    api<{ version_state: string; transaction_state: string; approved_roles: Role[]; approved_version_id: string | null }>(
+      `/versions/${v.id}/approvals`,
+      {
+        ...auth(s),
+        method: 'POST',
+        headers: { 'Idempotency-Key': key },
+        body: JSON.stringify({ digest: v.sha256, shown_content_hash: shown, confirm: true, consent_version: 'v1' }),
+      },
+    ),
+  clarify: (s: Session, versionId: string, field: string, reason: string) =>
+    api(`/versions/${versionId}/clarifications`, { ...auth(s), method: 'POST', body: JSON.stringify({ field, reason }) }),
+}
+
+export { ApiError }

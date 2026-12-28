@@ -125,12 +125,20 @@ const en = {
   customer: 'Customer',
   provider: 'Technician',
   delete: 'Delete this transaction',
+  issueTax: 'It is not clear whether tax is included.',
+  issueTotal: 'The stated total does not match the sum of the lines.',
+  issueDelivery: 'Confirm the delivery date.',
+  issueDiscount: 'The discount is larger than the quoted amount.',
 }
 
 type Dict = typeof en
 type Key = keyof Dict
 
 const hi: Partial<Dict> = {
+  issueTax: 'टैक्स शामिल है या नहीं, यह साफ़ नहीं।',
+  issueTotal: 'बताया गया कुल, लाइनों के जोड़ से मेल नहीं खाता।',
+  issueDelivery: 'डिलीवरी की तारीख पक्की करें।',
+  issueDiscount: 'छूट, कोटेशन की राशि से ज़्यादा है।',
   heroTitle: 'काम शुरू होने से पहले मरम्मत की कीमत पर सहमति बना लें।',
   heroBody:
     'टेक्नीशियन जो कोटेशन बोलें, उसे रिकॉर्ड करें। आप दोनों इसे अपनी भाषा में पढ़ें और एक ही संस्करण की पुष्टि करें। बिल आने पर Pakka बताता है कि क्या बदला।',
@@ -244,6 +252,10 @@ const hi: Partial<Dict> = {
 }
 
 const bn: Partial<Dict> = {
+  issueTax: 'কর অন্তর্ভুক্ত কিনা স্পষ্ট নয়।',
+  issueTotal: 'বলা মোট, লাইনগুলোর যোগফলের সঙ্গে মেলে না।',
+  issueDelivery: 'ডেলিভারির তারিখ নিশ্চিত করুন।',
+  issueDiscount: 'ছাড় কোটেশনের পরিমাণের চেয়ে বেশি।',
   heroTitle: 'কাজ শুরুর আগেই মেরামতের দামে একমত হন।',
   heroBody:
     'টেকনিশিয়ান যে কোটেশন বলেন, তা রেকর্ড করুন। আপনারা দুজনেই নিজের ভাষায় পড়ে একই সংস্করণ নিশ্চিত করুন। বিল এলে Pakka দেখায় কী বদলেছে।',
@@ -357,6 +369,10 @@ const bn: Partial<Dict> = {
 }
 
 const kn: Partial<Dict> = {
+  issueTax: 'ತೆರಿಗೆ ಸೇರಿದೆಯೇ ಎಂಬುದು ಸ್ಪಷ್ಟವಿಲ್ಲ.',
+  issueTotal: 'ಹೇಳಿದ ಒಟ್ಟು ಮೊತ್ತ ಸಾಲುಗಳ ಮೊತ್ತಕ್ಕೆ ಹೊಂದುವುದಿಲ್ಲ.',
+  issueDelivery: 'ಡೆಲಿವರಿ ದಿನಾಂಕವನ್ನು ಖಚಿತಪಡಿಸಿ.',
+  issueDiscount: 'ರಿಯಾಯಿತಿ ಕೊಟೇಶನ್ ಮೊತ್ತಕ್ಕಿಂತ ಹೆಚ್ಚು.',
   heroTitle: 'ಕೆಲಸ ಶುರುವಾಗುವ ಮೊದಲೇ ರಿಪೇರಿ ಬೆಲೆಗೆ ಒಪ್ಪಿಗೆ ಮಾಡಿಕೊಳ್ಳಿ.',
   heroBody:
     'ತಂತ್ರಜ್ಞರು ಹೇಳುವ ಕೊಟೇಶನ್ ಅನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ. ನೀವಿಬ್ಬರೂ ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಓದಿ ಒಂದೇ ಆವೃತ್ತಿಯನ್ನು ದೃಢೀಕರಿಸಿ. ಬಿಲ್ ಬಂದಾಗ ಏನು ಬದಲಾಗಿದೆ ಎಂದು Pakka ತೋರಿಸುತ್ತದೆ.',
@@ -498,7 +514,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const t = useCallback(
     (k: Key, vars?: Record<string, string | number>) => {
       let s = DICTS[lang][k] ?? en[k]
-      for (const [name, value] of Object.entries(vars ?? {})) s = s.replace(`{${name}}`, String(value))
+      for (const [name, value] of Object.entries(vars ?? {})) s = s.replaceAll(`{${name}}`, String(value))
       return s
     },
     [lang],
