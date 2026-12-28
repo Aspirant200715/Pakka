@@ -1,11 +1,167 @@
 @import 'tailwindcss';
 
-/* Design tokens land in #14; keep a sane base until then. */
-:root {
-  color-scheme: light dark;
+/* Pakka tokens: a shop's duplicate bill book. White slip, carbon-blue copy, ball-pen ink, stamp-pad red. */
+@theme {
+  --color-paper: #f7f8f5;
+  --color-slip: #ffffff;
+  --color-carbon: #e6edf7;
+  --color-ink: #1e2a63;
+  --color-ink-soft: #4a5587;
+  --color-ink-faint: #8790b5;
+  --color-rule: #d5dbea;
+  --color-stamp: #c2234a;
+  --color-match: #1f7a50;
+  --color-match-wash: #e3f2ea;
+  --color-review: #a86a12;
+  --color-review-wash: #fbf0dc;
+  --color-danger: #b3261e;
+
+  --font-sans: 'Anek Latin', 'Anek Devanagari', 'Anek Bangla', 'Anek Kannada', system-ui, sans-serif;
+  --font-stamp: 'Baloo 2', 'Anek Latin', sans-serif;
+
+  --radius-slip: 6px;
+  --radius-control: 12px;
 }
-body {
-  margin: 0;
-  min-height: 100dvh;
-  font-family: system-ui, sans-serif;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --color-paper: #10152b;
+      --color-slip: #1a2142;
+      --color-carbon: #232c55;
+      --color-ink: #e8ebf7;
+      --color-ink-soft: #b3bbdc;
+      --color-ink-faint: #7f88b0;
+      --color-rule: #2f3968;
+      --color-stamp: #ff7896;
+      --color-match: #6fd3a2;
+      --color-match-wash: #173a30;
+      --color-review: #f0b65a;
+      --color-review-wash: #3a2e17;
+      --color-danger: #ff8a80;
+    }
+  }
+
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-paper);
+  }
+  /* Indic scripts need more vertical room for matras and conjuncts. */
+  :lang(hi),
+  :lang(bn),
+  :lang(kn) {
+    line-height: 1.7;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.15;
+    font-stretch: 92%;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-stamp);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .amount {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-stretch: 100%;
+  }
+
+  /* The quote slip: a torn-off bill with a perforated top edge. */
+  .slip {
+    position: relative;
+    background: var(--color-slip);
+    border-radius: 0 0 var(--radius-slip) var(--radius-slip);
+    box-shadow:
+      0 1px 0 var(--color-rule),
+      0 14px 30px -18px rgb(30 42 99 / 0.35);
+  }
+  .slip::before {
+    content: '';
+    position: absolute;
+    inset: -7px 0 auto 0;
+    height: 8px;
+    background: radial-gradient(circle at 6px 0, transparent 5px, var(--color-slip) 5.5px) 0 0 / 12px 8px repeat-x;
+  }
+  /* The carbon copy peeking out underneath the slip. */
+  .slip-carbon {
+    position: relative;
+  }
+  .slip-carbon::after {
+    content: '';
+    position: absolute;
+    inset: 10px -6px -8px 6px;
+    background: var(--color-carbon);
+    border-radius: var(--radius-slip);
+    z-index: -1;
+    transform: rotate(0.8deg);
+  }
+
+  .stamp {
+    font-family: var(--font-stamp);
+    color: var(--color-stamp);
+    border: 3px solid currentColor;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 2px var(--color-slip), inset 0 0 0 4px currentColor;
+    letter-spacing: 0.02em;
+    mix-blend-mode: multiply;
+  }
+  @media (prefers-color-scheme: dark) {
+    .stamp {
+      mix-blend-mode: normal;
+    }
+  }
+  .stamp-land {
+    animation: stamp-land 520ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+  }
+  @keyframes stamp-land {
+    0% {
+      opacity: 0;
+      transform: scale(1.9) rotate(-22deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.94) rotate(-9deg);
+    }
+    100% {
+      opacity: 0.92;
+      transform: scale(1) rotate(-11deg);
+    }
+  }
+
+  /* Evidence highlight: the words a line item was taken from. */
+  .evidence {
+    background: linear-gradient(transparent 58%, rgb(194 35 74 / 0.18) 58%);
+    border-radius: 2px;
+  }
 }
