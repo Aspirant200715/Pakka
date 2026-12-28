@@ -51,6 +51,7 @@ export function Share({ session, otherRole, joined }: { session: Session; otherR
       ) : (
         <>
           <p className="mt-1 text-ink-soft">{t('inviteBody')}</p>
+          <p className="mt-1 text-sm text-ink-faint">{t('tipShare')}</p>
           {link ? (
             <div className="mt-3 space-y-3">
               <input
