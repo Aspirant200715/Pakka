@@ -9,6 +9,7 @@ const SHOTS = process.env.PAKKA_SHOTS ?? 'test-results'
 const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
 
 test('two parties confirm the same frozen quote', async ({ browser }) => {
+  test.skip(!process.env.PAKKA_FAKE_AUDIO, 'needs a running backend with Sarvam and a fake microphone WAV')
   const customerCtx = await browser.newContext({ locale: 'bn-IN' })
   const customer = await customerCtx.newPage()
   await customer.addInitScript(() => localStorage.setItem('pakka.lang', 'bn-IN'))
