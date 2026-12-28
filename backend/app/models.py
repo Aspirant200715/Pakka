@@ -402,3 +402,13 @@ class AuditEvent(Base):
             name="fk_audit_events_actor",
         ),
     )
+
+
+class RateLimit(Base):
+    __tablename__ = "rate_limits"
+
+    bucket: Mapped[str] = mapped_column(String(200), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    __table_args__ = (CheckConstraint("count > 0", name="count"),)

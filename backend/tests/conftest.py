@@ -70,3 +70,41 @@ async def db(migrated_engine):
         sql = "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version'"
         tables = (await conn.execute(text(sql))).scalars()
         await conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+async def api(db, settings):
+    """HTTP client against the app on the migrated test database (tables truncated after each test)."""
+    app = create_app(settings)
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            yield c
+
+
+CONSENT = {"accepted": True, "version": "v1"}
+
+
+async def start_tx(api, role="customer", lang="bn-IN") -> dict:
+    r = await api.post(
+        "/api/v1/transactions", json={"owner_role": role, "owner_lang": lang, "consent": CONSENT}
+    )
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def bearer(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
+async def join(api, owner: dict, role="provider", lang="kn-IN") -> dict:
+    tx = owner["transaction_id"]
+    inv = await api.post(
+        f"/api/v1/transactions/{tx}/invites", json={"role": role}, headers=bearer(owner["owner_token"])
+    )
+    assert inv.status_code == 201, inv.text
+    r = await api.post(
+        "/api/v1/invites/exchange", json={"token": inv.json()["invite_token"], "preferred_lang": lang}
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
