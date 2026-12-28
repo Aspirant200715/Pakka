@@ -41,6 +41,7 @@ async def test_owner_deletion_purges_personal_data_and_revokes_everyone(api, db,
     for qv in (await db.scalars(select(QuoteVersion).where(QuoteVersion.tx_id == tx))).all():
         assert qv.canonical_json == {"purged": True} and qv.annotations is None and len(qv.sha256) == 64
     assert (await db.scalars(select(Readback).where(Readback.tx_id == tx))).all() == []
+    assert (await db.scalar(text("SELECT count(*) FROM idempotency"))) == 0
     assert all(
         e.meta == {} for e in (await db.scalars(select(AuditEvent).where(AuditEvent.tx_id == tx))).all()
     )

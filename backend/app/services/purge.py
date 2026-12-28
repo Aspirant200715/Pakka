@@ -39,6 +39,14 @@ async def purge_transaction(db: AsyncSession, tx_id: uuid.UUID) -> None:
         p,
     )
     await db.execute(text("UPDATE participants SET display_name = NULL WHERE transaction_id = :tx"), p)
+    # Stored idempotent responses can contain quote terms; drop them for this transaction's actors.
+    await db.execute(
+        text(
+            "DELETE FROM idempotency WHERE actor_id IN (SELECT 'cap:' || c.id::text FROM capabilities c "
+            "JOIN participants pt ON pt.id = c.participant_id WHERE pt.transaction_id = :tx)"
+        ),
+        p,
+    )
     await db.execute(
         text(
             "UPDATE jobs SET state = 'CANCELLED', result = NULL, lease_owner = NULL, lease_until = NULL "
