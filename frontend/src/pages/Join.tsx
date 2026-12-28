@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError, pakka, sessions } from '../api/pakka'
-import { Button, Check, Header, LangPicker, Notice } from '../components/ui'
+import { ActionBar, Button, Check, Header, LangPicker, Notice, ScreenHeader } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
 
@@ -46,25 +46,19 @@ export default function Join() {
   }
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <Header />
-      <main className="mx-auto max-w-xl px-4 pt-6 pb-16 sm:px-6">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 sm:px-6">
         {expired ? (
-          <>
-            <h1 className="text-3xl font-bold">{t('expiredTitle')}</h1>
-            <p className="mt-3 text-lg text-ink-soft">{t('expiredBody')}</p>
-          </>
+          <ScreenHeader title={t('expiredTitle')} body={t('expiredBody')} />
         ) : (
           <>
-            <h1 className="text-3xl font-bold">{t('joinTitle')}</h1>
-            <p className="mt-3 text-lg text-ink-soft">{t('joinBody')}</p>
-            <div className="mt-6">
-              <LangPicker value={lang} onChange={setLang} label={t('yourLanguage')} />
-            </div>
-            <section className="mt-8 rounded-[var(--radius-control)] bg-carbon px-4 py-4">
-              <h2 className="font-semibold">{t('consentTitle')}</h2>
-              <p className="mt-1 text-[0.95rem] text-ink-soft">{t('consentBody')}</p>
-              <div className="mt-3">
+            <ScreenHeader title={t('joinTitle')} body={t('joinBody')} />
+            <LangPicker value={lang} onChange={setLang} label={t('yourLanguage')} />
+            <section className="mt-10 max-w-[60ch]">
+              <h2 className="text-lg font-semibold">{t('consentTitle')}</h2>
+              <p className="mt-2 text-[0.95rem] text-ink-soft">{t('consentBody')}</p>
+              <div className="mt-4">
                 <Check checked={agreed} onChange={setAgreed}>
                   {t('consentAgree')}
                 </Check>
@@ -75,9 +69,12 @@ export default function Join() {
                 <Notice tone="error" title={error} />
               </div>
             )}
-            <Button className="mt-8 w-full sm:w-auto" disabled={!agreed} busy={busy} onClick={open}>
-              {t('joinCta')}
-            </Button>
+            <div className="flex-1" />
+            <ActionBar>
+              <Button className="w-full sm:w-auto sm:min-w-48" disabled={!agreed} busy={busy} onClick={open}>
+                {t('joinCta')}
+              </Button>
+            </ActionBar>
           </>
         )}
       </main>

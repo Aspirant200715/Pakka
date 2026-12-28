@@ -1,18 +1,12 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { Check as CheckIcon, Loader2 } from 'lucide-react'
+import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LANGS, useT, type Lang } from '../i18n'
 import { ThemeToggle } from './ThemeToggle'
 
 type Tone = 'primary' | 'secondary' | 'quiet' | 'danger'
 
-const tones: Record<Tone, string> = {
-  primary:
-    'bg-ink text-paper hover:bg-ink/90 active:translate-y-px disabled:bg-ink-faint disabled:text-paper shadow-[0_2px_0_0_rgb(0_0_0/0.18)]',
-  secondary: 'bg-slip text-ink ring-1 ring-inset ring-rule hover:ring-ink-soft active:translate-y-px',
-  quiet: 'text-ink-soft underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-ink',
-  danger: 'text-danger underline decoration-current/30 underline-offset-4 hover:decoration-current',
-}
-
+/** Press-down button. Shows a spinner and stays disabled while its request runs. */
 export function Button({
   tone = 'primary',
   busy = false,
@@ -20,27 +14,24 @@ export function Button({
   children,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; busy?: boolean }) {
-  const shape = tone === 'quiet' || tone === 'danger' ? 'px-1 py-1' : 'min-h-12 px-5 rounded-[var(--radius-control)]'
   return (
     <button
+      type="button"
       {...rest}
       disabled={rest.disabled || busy}
       aria-busy={busy || undefined}
-      className={`inline-flex items-center justify-center gap-2 font-semibold transition disabled:cursor-not-allowed ${shape} ${tones[tone]} ${className}`}
+      className={`btn btn-${tone} ${className}`}
     >
-      {busy && <Spinner small />}
+      {busy && <Loader2 aria-hidden className="size-4 animate-spin" />}
       {children}
     </button>
   )
 }
 
-export function Spinner({ small = false, label }: { small?: boolean; label?: string }) {
+export function Spinner({ label }: { label?: string }) {
   return (
-    <span role={label ? 'status' : undefined} className="inline-flex items-center gap-2">
-      <span
-        aria-hidden
-        className={`${small ? 'size-4 border-2' : 'size-6 border-[3px]'} animate-spin rounded-full border-current border-r-transparent`}
-      />
+    <span role={label ? 'status' : undefined} className="inline-flex items-center gap-3 text-ink-soft">
+      <Loader2 aria-hidden className="size-5 animate-spin" />
       {label && <span>{label}</span>}
     </span>
   )
@@ -48,14 +39,12 @@ export function Spinner({ small = false, label }: { small?: boolean; label?: str
 
 export function Wordmark({ to = '/' }: { to?: string }) {
   return (
-    <Link to={to} className="group inline-flex items-center gap-2 no-underline" aria-label="Pakka home">
+    <Link to={to} className="group inline-flex items-center gap-2 rounded-lg no-underline" aria-label="Pakka home">
       <span
         aria-hidden
-        className="grid size-8 place-items-center rounded-full border-2 border-stamp text-stamp transition group-hover:-rotate-12"
+        className="grid size-8 place-items-center rounded-full border-2 border-stamp text-stamp transition group-hover:-rotate-12 group-active:scale-90"
       >
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="3.2">
-          <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <CheckIcon className="size-4" strokeWidth={3.2} />
       </span>
       <span className="font-[family-name:var(--font-stamp)] text-2xl font-extrabold tracking-tight text-ink">Pakka</span>
     </Link>
@@ -64,12 +53,13 @@ export function Wordmark({ to = '/' }: { to?: string }) {
 
 export function LangPicker({ value, onChange, label }: { value: Lang; onChange: (l: Lang) => void; label?: string }) {
   return (
-    <label className="inline-flex items-center gap-2 text-sm text-ink-soft">
-      {label && <span>{label}</span>}
+    <label className="inline-flex items-center gap-3 text-sm text-ink-soft">
+      {label && <span className="font-medium">{label}</span>}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as Lang)}
-        className="min-h-10 rounded-[var(--radius-control)] bg-slip px-3 text-base font-medium text-ink ring-1 ring-inset ring-rule"
+        aria-label={label ? undefined : 'Language'}
+        className="field min-h-10 w-auto cursor-pointer pr-8 text-base font-medium"
       >
         {LANGS.map((l) => (
           <option key={l.code} value={l.code} lang={l.short}>
@@ -81,10 +71,10 @@ export function LangPicker({ value, onChange, label }: { value: Lang; onChange: 
   )
 }
 
-export function Header({ right }: { right?: ReactNode }) {
+export function Header({ right, wide = false }: { right?: ReactNode; wide?: boolean }) {
   const { lang, setLang } = useT()
   return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 pt-4 pb-2 sm:px-6">
+    <header className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
       <Wordmark />
       <div className="flex items-center gap-2 sm:gap-3">
         {right}
@@ -97,12 +87,13 @@ export function Header({ right }: { right?: ReactNode }) {
 
 type NoticeTone = 'info' | 'review' | 'error' | 'match'
 const noticeTones: Record<NoticeTone, string> = {
-  info: 'bg-carbon text-ink',
-  review: 'bg-review-wash text-ink [&_strong]:text-review',
-  error: 'bg-danger/10 text-ink [&_strong]:text-danger',
-  match: 'bg-match-wash text-ink [&_strong]:text-match',
+  info: 'border-ink-faint',
+  review: 'border-review bg-review-wash',
+  error: 'border-danger bg-danger-wash',
+  match: 'border-match bg-match-wash',
 }
 
+/** Inline message with a coloured rule, not a floating card. */
 export function Notice({
   tone = 'info',
   title,
@@ -115,60 +106,72 @@ export function Notice({
   action?: ReactNode
 }) {
   return (
-    <div
-      role={tone === 'error' ? 'alert' : 'status'}
-      className={`rounded-[var(--radius-control)] px-4 py-3 ${noticeTones[tone]}`}
-    >
-      {title && <strong className="block font-semibold">{title}</strong>}
-      {children && <div className="text-[0.95rem] text-ink-soft">{children}</div>}
-      {action && <div className="mt-2">{action}</div>}
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`border-l-4 py-3 pr-4 pl-4 ${noticeTones[tone]}`}>
+      {title && <p className="font-semibold">{title}</p>}
+      {children && <div className="mt-0.5 text-[0.95rem] text-ink-soft">{children}</div>}
+      {action && <div className="mt-3">{action}</div>}
     </div>
   )
 }
 
-export function Check({
-  checked,
-  onChange,
-  children,
-}: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  children: ReactNode
-}) {
+export function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-control)] py-1">
+    <label className="group flex cursor-pointer items-start gap-3 py-1">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 size-5 shrink-0 accent-[var(--color-ink)]"
+        className="peer sr-only"
       />
+      <span
+        aria-hidden
+        className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-slip text-on-brand shadow-[inset_0_0_0_1.5px_var(--color-ink-faint)] transition group-active:scale-90 peer-checked:bg-brand peer-checked:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand/50"
+      >
+        {checked && <CheckIcon className="size-4" strokeWidth={3} />}
+      </span>
       <span>{children}</span>
     </label>
   )
 }
 
-export function Choice({
+/** A selectable row in a list: radio semantics, divider layout, no card. */
+export function OptionRow({
   name,
   checked,
   onChange,
   title,
   hint,
+  icon,
 }: {
   name: string
   checked: boolean
   onChange: () => void
   title: string
   hint: string
+  icon?: ReactNode
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3 rounded-[var(--radius-control)] bg-slip px-4 py-3 ring-inset transition ${checked ? 'ring-2 ring-ink' : 'ring-1 ring-rule hover:ring-ink-soft'}`}
+      className={`flex cursor-pointer items-center gap-4 px-1 py-4 transition active:translate-y-px ${checked ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
     >
-      <input type="radio" name={name} checked={checked} onChange={onChange} className="mt-1.5 size-4 accent-[var(--color-ink)]" />
-      <span>
-        <span className="block font-semibold">{title}</span>
-        <span className="block text-[0.95rem] text-ink-soft">{hint}</span>
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="peer sr-only" />
+      {icon && (
+        <span
+          aria-hidden
+          className={`grid size-11 shrink-0 place-items-center rounded-full transition ${checked ? 'bg-brand text-on-brand' : 'bg-carbon text-ink-soft'}`}
+        >
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-ink">{title}</span>
+        <span className="block text-[0.95rem]">{hint}</span>
+      </span>
+      <span
+        aria-hidden
+        className={`grid size-6 shrink-0 place-items-center rounded-full transition peer-focus-visible:outline-3 peer-focus-visible:outline-brand/50 ${checked ? 'bg-brand text-on-brand' : 'shadow-[inset_0_0_0_1.5px_var(--color-ink-faint)]'}`}
+      >
+        {checked && <CheckIcon className="size-4" strokeWidth={3} />}
       </span>
     </label>
   )
@@ -190,8 +193,49 @@ export function Rupees({ paise, className = '' }: { paise: number; className?: s
 }
 
 export function formatInr(paise: number): string {
-  const rupees = Math.floor(paise / 100)
-  const rem = paise % 100
+  const rupees = Math.floor(Math.abs(paise) / 100)
+  const rem = Math.abs(paise) % 100
   const s = rupees.toLocaleString('en-IN')
-  return rem ? `${s}.${String(rem).padStart(2, '0')}` : s
+  return (paise < 0 ? '−' : '') + (rem ? `${s}.${String(rem).padStart(2, '0')}` : s)
+}
+
+/** Screen title block: a short step label, one concise heading, one line of help. */
+export function ScreenHeader({ step, title, body }: { step?: string; title: string; body?: string }) {
+  return (
+    <div className="mb-8">
+      {step && <p className="amount mb-2 text-sm font-semibold text-ink-faint">{step}</p>}
+      <h1 className="text-[2rem] font-bold sm:text-4xl">{title}</h1>
+      {body && <p className="mt-3 max-w-[52ch] text-lg text-ink-soft">{body}</p>}
+    </div>
+  )
+}
+
+/** Sticky bottom bar for the screen's main action; stays above the on-screen keyboard. */
+export function ActionBar({ children }: { children: ReactNode }) {
+  useKeyboardInset()
+  return (
+    <div className="action-bar">
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+    </div>
+  )
+}
+
+/** Sets --kb-inset to the on-screen keyboard height where the browser does not resize the page (iOS). */
+export function useKeyboardInset() {
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const update = () => {
+      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      document.documentElement.style.setProperty('--kb-inset', `${Math.round(inset)}px`)
+    }
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    update()
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+      document.documentElement.style.removeProperty('--kb-inset')
+    }
+  }, [])
 }

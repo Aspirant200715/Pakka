@@ -229,7 +229,8 @@ def in_script(text: str, lang: str) -> bool:
     lo, hi = SCRIPT_RANGES.get(lang, (0, 0))
     for ch in text:
         cp = ord(ch)
-        if cp < 0x0250 or not ch.isalpha() and not (0x0900 <= cp <= 0x0DFF):
+        # The danda and double danda (U+0964/5) are shared punctuation across Indic scripts.
+        if cp < 0x0250 or cp in (0x0964, 0x0965) or not ch.isalpha() and not (0x0900 <= cp <= 0x0DFF):
             continue
         if not lo <= cp <= hi:
             return False

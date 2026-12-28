@@ -1,3 +1,4 @@
+import { Check, Copy, Link2, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { pakka, type Role, type Session } from '../api/pakka'
 import { Button, Notice } from '../components/ui'
@@ -40,44 +41,47 @@ export function Share({ session, otherRole, joined }: { session: Session; otherR
   const message = link ? `${t('joinTitle')}: ${link}` : ''
 
   return (
-    <section aria-labelledby="share-title" className="rounded-[var(--radius-control)] bg-carbon px-4 py-4">
-      <h2 id="share-title" className="text-lg font-semibold">
+    <section aria-labelledby="share-title" className="border-t border-rule pt-8">
+      <h2 id="share-title" className="text-2xl font-bold">
         {t('inviteTitle')}
       </h2>
       {joined ? (
-        <p className="mt-1 text-match font-medium">
+        <p className="mt-2 inline-flex items-center gap-2 font-medium text-match">
+          <Check aria-hidden className="size-5" />
           {otherRole === 'provider' ? t('provider') : t('customer')}: {t('joined')}
         </p>
       ) : (
         <>
-          <p className="mt-1 text-ink-soft">{t('inviteBody')}</p>
-          <p className="mt-1 text-sm text-ink-faint">{t('tipShare')}</p>
+          <p className="mt-2 max-w-[56ch] text-ink-soft">{t('inviteBody')}</p>
           {link ? (
-            <div className="mt-3 space-y-3">
+            <div className="mt-5 space-y-4">
               <input
                 readOnly
                 value={link}
                 onFocus={(e) => e.target.select()}
                 aria-label={t('copyLink')}
-                className="w-full truncate rounded-lg bg-slip px-3 py-2 text-sm ring-1 ring-inset ring-rule"
+                className="field truncate text-sm"
               />
               <div className="flex flex-wrap gap-3">
                 <Button tone="secondary" onClick={copy}>
+                  {copied ? <Check aria-hidden className="size-4 text-match" /> : <Copy aria-hidden className="size-4" />}
                   {copied ? t('copied') : t('copyLink')}
                 </Button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(message)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center rounded-[var(--radius-control)] bg-match px-5 font-semibold text-paper no-underline hover:opacity-90"
+                  className="btn btn-secondary no-underline"
                 >
+                  <MessageCircle aria-hidden className="size-4" />
                   {t('shareWhatsapp')}
                 </a>
               </div>
               <p className="text-sm text-ink-soft">{t('linkExpires')}</p>
             </div>
           ) : (
-            <Button className="mt-3" busy={busy} onClick={create}>
+            <Button className="mt-5" busy={busy} onClick={create}>
+              <Link2 aria-hidden className="size-4" />
               {t('createLink')}
             </Button>
           )}

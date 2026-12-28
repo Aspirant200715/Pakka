@@ -1,14 +1,19 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Check, ChevronDown, CircleCheck, CirclePlus, Mic, Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Customer, Technician, VoiceBars } from '../components/Characters'
 import { QuoteSlip } from '../components/QuoteSlip'
 import { Header, Rupees, Stamp } from '../components/ui'
 import { LANGS, useT, type Lang } from '../i18n'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
+
+// One realistic sample repair used across the page.
+const SHOP = 'Sri Laptop Care, Jayanagar'
+const TECH = 'Ravi Kumar'
+const CUST = 'Meera Das'
 
 const SAMPLE: Record<Lang, { kb: string; svc: string; date: string; months: string; tax: string }> = {
   'en-IN': { kb: 'Keyboard replacement', svc: 'Service charge', date: '31 December', months: '3 months', tax: 'Included' },
@@ -19,124 +24,114 @@ const SAMPLE: Record<Lang, { kb: string; svc: string; date: string; months: stri
   'gu-IN': { kb: 'કીબોર્ડ બદલવું', svc: 'સર્વિસ ચાર્જ', date: '31 ડિસેમ્બર', months: '3 મહિના', tax: 'સામેલ છે' },
 }
 
-const SPOKEN = ['ಕೀಬೋರ್ಡ್', 'ಬದಲಾವಣೆಗೆ', '1500', 'ರೂಪಾಯಿ,', 'ಸರ್ವೀಸ್', 'ಚಾರ್ಜ್', '300.', 'ನಾಳೆ', 'ಕೊಡ್ತೀನಿ.']
-const EVIDENCE = new Set([0, 1, 2, 4, 5, 6])
+// What the technician says, in Kannada. Marked words are the evidence each line is tied to.
+const WORDS = ['ಕೀಬೋರ್ಡ್', 'ಬದಲಾವಣೆಗೆ', '1500', 'ರೂಪಾಯಿ,', 'ಸರ್ವೀಸ್', 'ಚಾರ್ಜ್', '300.', 'ಡಿಸೆಂಬರ್', '31ಕ್ಕೆ', 'ಕೊಡ್ತೀನಿ,', 'ಮೂರು', 'ತಿಂಗಳು', 'ವಾರಂಟಿ.']
+const EVIDENCE = new Set([0, 1, 2, 4, 5, 6, 7, 8, 10, 11, 12])
+const BARS = [0.35, 0.6, 0.9, 0.55, 1, 0.7, 0.4, 0.8, 0.5, 0.95, 0.6, 0.3, 0.7, 0.45]
+const SCENES = ['s1', 's2', 's3', 's4'] as const
 
-function CtaLink({ children }: { children: React.ReactNode }) {
+function StartLink({ className = '' }: { className?: string }) {
+  const { t } = useT()
   return (
-    <Link
-      to="/new"
-      className="group inline-flex min-h-13 items-center gap-3 rounded-[var(--radius-control)] bg-ink px-6 text-lg font-semibold text-paper no-underline shadow-[0_3px_0_0_rgb(0_0_0/0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_rgb(0_0_0/0.25)] active:translate-y-px active:shadow-none"
-    >
-      <svg viewBox="0 0 24 24" className="size-5 transition group-hover:scale-110" fill="currentColor" aria-hidden>
-        <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a.9.9 0 1 0-1.8 0 4.2 4.2 0 0 1-8.4 0 .9.9 0 1 0-1.8 0 6 6 0 0 0 5.1 5.93V20H8.6a.9.9 0 1 0 0 1.8h6.8a.9.9 0 1 0 0-1.8h-2.5v-2.57A6 6 0 0 0 18 11.5Z" />
-      </svg>
-      {children}
+    <Link to="/new" className={`btn btn-primary min-h-13 px-6 text-lg no-underline ${className}`}>
+      <Mic aria-hidden className="size-5" />
+      {t('start')}
     </Link>
   )
 }
 
-function Hero() {
-  const { t } = useT()
-  return (
-    <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-6 pb-20 sm:px-6 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-12 md:pt-14">
-      <div>
-        <p className="font-[family-name:var(--font-stamp)] text-xl font-semibold text-stamp">{t('tagline')}</p>
-        <h1 className="mt-3 text-[2.4rem] leading-[1.08] font-bold tracking-tight sm:text-[3.4rem]">{t('heroTitle')}</h1>
-        <p className="mt-5 max-w-[38ch] text-lg text-ink-soft sm:text-xl">{t('heroBody')}</p>
-        <div className="mt-8 flex flex-wrap items-center gap-5">
-          <CtaLink>{t('start')}</CtaLink>
-          <a href="#listen" className="font-medium text-ink-soft underline decoration-rule underline-offset-4 hover:text-ink">
-            {t('demoTitle')}
-          </a>
-        </div>
-        <ul className="mt-8 flex flex-wrap gap-2" aria-label="Languages">
-          {LANGS.map((l) => (
-            <li key={l.code} lang={l.short} className="chip">
-              {l.native}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="relative mx-auto w-full max-w-md">
-        <div className="grid grid-cols-2 items-end gap-4">
-          <figure className="relative">
-            <Technician talking className="w-full drop-shadow-sm" title={t('techName')} />
-            <figcaption className="mt-2 text-center text-sm text-ink-soft">{t('techName')}</figcaption>
-            <div className="absolute -top-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-slip px-3 py-1.5 shadow-sm ring-1 ring-rule">
-              <VoiceBars />
-            </div>
-          </figure>
-          <figure>
-            <Customer listening className="w-full drop-shadow-sm" title={t('custName')} />
-            <figcaption className="mt-2 text-center text-sm text-ink-soft">{t('custName')}</figcaption>
-          </figure>
-        </div>
-        <div className="relative mt-6 rotate-[-1.5deg]">
-          <QuoteSlip
-            heading={t('version', { n: 1 })}
-            lines={[
-              { key: 'l1', label: SAMPLE['en-IN'].kb, paise: 150000 },
-              { key: 'l2', label: SAMPLE['en-IN'].svc, paise: 30000 },
-            ]}
-            totalLabel={t('total')}
-            totalPaise={180000}
-            footer={<span>{t('sampleLabel')}</span>}
-            stamp={t('stampText')}
-          />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** Pinned, scroll-scrubbed story: spoken, written, heard in two languages, confirmed. */
-function Story() {
+/**
+ * Hero with a "portal": a phone-sized window that, on scroll, opens to fill the screen.
+ * Inside it a pinned, scrubbed story plays: spoken, written down, heard in every language, confirmed.
+ * Under reduced motion the same content renders as a plain static section.
+ */
+function PortalHero() {
   const { t } = useT()
   const root = useRef<HTMLElement>(null)
-  const steps = [
-    [t('s1Title'), t('s1Body')],
-    [t('s2Title'), t('s2Body')],
-    [t('s3Title'), t('s3Body')],
-    [t('s4Title'), t('s4Body')],
-  ]
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.set('.st-text', { autoAlpha: 0, y: 24 })
-        gsap.set('.st-text-0', { autoAlpha: 1, y: 0 })
-        gsap.set(['.st-transcript', '.st-slip', '.st-bn', '.st-stamp', '.st-tick'], { autoAlpha: 0 })
-        gsap.set('.st-word', { opacity: 0.12 })
-        gsap.set('.st-line', { y: 28, autoAlpha: 0 })
+        const section = root.current!
+        const q = gsap.utils.selector(section)
+        const frame = q('[data-frame]')[0] as HTMLElement
+        const preview = q('[data-preview]')[0] as HTMLElement
+        const rect = () => {
+          const s = section.getBoundingClientRect()
+          const f = frame.getBoundingClientRect()
+          return { top: f.top - s.top, left: f.left - s.left, right: s.right - f.right, bottom: s.bottom - f.bottom, w: f.width, h: f.height }
+        }
+        const place = () => {
+          const r = rect()
+          gsap.set(preview, { top: r.top, left: r.left, width: r.w, height: r.h })
+        }
+        const clip = () => {
+          const r = rect()
+          return `inset(${r.top}px ${r.right}px ${r.bottom}px ${r.left}px round 28px)`
+        }
+
+        place()
+        gsap.set(q('[data-portal]'), { autoAlpha: 1 })
+        gsap.set(q('[data-main]'), { autoAlpha: 0 })
+        gsap.set(q('[data-caption]'), { autoAlpha: 0, y: 24 })
+        gsap.set(q('[data-word]'), { autoAlpha: 0.12 })
+        gsap.set(q('[data-mark]'), { scaleX: 0 })
+        gsap.set(q('[data-line]'), { autoAlpha: 0, y: 14 })
+        gsap.set(q('[data-layer]:not([data-layer="0"])'), { autoAlpha: 0, y: 10 })
+        gsap.set(q('[data-tick]'), { scale: 0 })
+        gsap.set(q('[data-stamp]'), { autoAlpha: 0, scale: 1.9, rotate: -24 })
 
         const tl = gsap.timeline({
           defaults: { ease: 'power2.out' },
-          scrollTrigger: { trigger: root.current, start: 'top top', end: '+=320%', scrub: 0.6, pin: true },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '+=420%',
+            pin: true,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            onRefresh: place,
+          },
         })
-        tl.to('.st-bars', { scale: 1.25, duration: 0.6 })
-          .to('.st-text-0', { autoAlpha: 0, y: -24, duration: 0.4 }, '+=0.3')
-          .to('.st-text-1', { autoAlpha: 1, y: 0, duration: 0.4 })
-          .to('.st-transcript', { autoAlpha: 1, duration: 0.3 }, '<')
-          .to('.st-word', { opacity: 1, stagger: 0.08, duration: 0.2 })
-          .to('.st-slip', { autoAlpha: 1, duration: 0.3 })
-          .to('.st-line', { y: 0, autoAlpha: 1, stagger: 0.15, duration: 0.4 })
-          .to('.st-text-1', { autoAlpha: 0, y: -24, duration: 0.4 }, '+=0.2')
-          .to('.st-text-2', { autoAlpha: 1, y: 0, duration: 0.4 })
-          .to('.story .char-phones', { opacity: 1, y: 0, duration: 0.4 }, '<')
-          .to('.st-kn', { autoAlpha: 0, duration: 0.3 })
-          .to('.st-bn', { autoAlpha: 1, duration: 0.3 }, '<')
-          .to('.st-text-2', { autoAlpha: 0, y: -24, duration: 0.4 }, '+=0.3')
-          .to('.st-text-3', { autoAlpha: 1, y: 0, duration: 0.4 })
-          .to('.st-tick', { autoAlpha: 1, scale: 1, stagger: 0.25, duration: 0.3 })
-          .fromTo(
-            '.st-stamp',
-            { autoAlpha: 0, scale: 2, rotate: -26 },
-            { autoAlpha: 1, scale: 1, rotate: -11, duration: 0.5, ease: 'back.out(2.2)' },
+
+        tl.fromTo(q('[data-portal]'), { clipPath: clip }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', ease: 'power2.inOut', duration: 1.2 }, 0)
+          .to(q('[data-copy]'), { autoAlpha: 0, y: -48, duration: 0.6 }, 0)
+          .to(preview, { autoAlpha: 0, scale: 1.12, duration: 0.5 }, 0.55)
+          .to(q('[data-main]'), { autoAlpha: 1, duration: 0.5 }, 0.9)
+
+          // 1. The technician says the price.
+          .to(q('[data-caption="0"]'), { autoAlpha: 1, y: 0, duration: 0.4 }, 1.3)
+          .to(q('[data-word]'), { autoAlpha: 1, stagger: 0.09, duration: 0.2 }, 1.4)
+          .fromTo(q('[data-bar]'), { scaleY: 0.3 }, { scaleY: 1, stagger: { each: 0.05, yoyo: true, repeat: 3 }, duration: 0.18 }, 1.4)
+
+          // 2. Pakka writes it down, tied to the words.
+          .to(q('[data-caption="0"]'), { autoAlpha: 0, y: -24, duration: 0.3 }, 3)
+          .to(q('[data-caption="1"]'), { autoAlpha: 1, y: 0, duration: 0.4 }, 3.1)
+          .to(q('[data-mark]'), { scaleX: 1, stagger: 0.06, duration: 0.25 }, 3.2)
+          .to(q('[data-line]'), { autoAlpha: 1, y: 0, stagger: 0.15, duration: 0.35 }, 3.5)
+
+        // 3. Each person hears it in their language: the labels change, the numbers never do.
+        tl.to(q('[data-caption="1"]'), { autoAlpha: 0, y: -24, duration: 0.3 }, 4.8).to(
+          q('[data-caption="2"]'),
+          { autoAlpha: 1, y: 0, duration: 0.4 },
+          4.9,
+        )
+        for (let i = 1; i < LANGS.length; i++) {
+          const at = 5 + (i - 1) * 0.45
+          tl.to(q(`[data-layer="${i - 1}"]`), { autoAlpha: 0, y: -10, duration: 0.2 }, at).to(
+            q(`[data-layer="${i}"]`),
+            { autoAlpha: 1, y: 0, duration: 0.2 },
+            at + 0.1,
           )
-          .to({}, { duration: 0.4 })
+        }
+
+        // 4. Both confirm the same version.
+        tl.to(q('[data-caption="2"]'), { autoAlpha: 0, y: -24, duration: 0.3 }, 7.4)
+          .to(q('[data-caption="3"]'), { autoAlpha: 1, y: 0, duration: 0.4 }, 7.5)
+          .to(q('[data-tick]'), { scale: 1, stagger: 0.35, duration: 0.3, ease: 'back.out(2.5)' }, 7.7)
+          .to(q('[data-stamp]'), { autoAlpha: 0.92, scale: 1, rotate: -11, duration: 0.35, ease: 'back.out(1.6)' }, 8.5)
+          .to({}, { duration: 0.8 })
       })
       return () => mm.revert()
     },
@@ -144,70 +139,141 @@ function Story() {
   )
 
   return (
-    <section ref={root} aria-label={t('howTitle')} className="story relative overflow-hidden border-y border-rule bg-slip/50">
-      <div className="mx-auto grid min-h-svh max-w-6xl content-center gap-10 px-4 py-10 sm:px-6 md:grid-cols-[1fr_1.25fr] md:items-center md:gap-12">
-        <div className="relative order-2 min-h-48 md:order-1 md:min-h-64">
-          {steps.map(([title, body], i) => (
-            <div key={title} className={`st-text st-text-${i} absolute inset-x-0 top-0 md:top-1/2 md:-translate-y-1/2`}>
-              <p className="amount text-sm font-semibold text-stamp">{i + 1} / 4</p>
-              <h2 className="mt-1 text-3xl font-bold sm:text-4xl">{title}</h2>
-              <p className="mt-3 max-w-[42ch] text-lg text-ink-soft">{body}</p>
+    <section ref={root} aria-label={t('howTitle')} className="relative h-[100svh] min-h-[640px] overflow-hidden motion-reduce:h-auto">
+      {/* The first screen: headline and the closed portal. */}
+      <div className="flex h-full flex-col motion-reduce:h-auto">
+        <Header wide />
+        <div className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-6 px-4 pb-6 sm:gap-8 sm:pb-10 sm:px-6 md:grid-cols-[1.2fr_0.8fr] md:gap-16 motion-reduce:py-12">
+          <div data-copy>
+            <p className="font-[family-name:var(--font-stamp)] text-xl font-semibold text-stamp">{t('tagline')}</p>
+            <h1 className="mt-2 max-w-[16ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem]">{t('heroTitle')}</h1>
+            <p className="mt-4 max-w-[42ch] text-ink-soft sm:mt-5 sm:text-xl">{t('heroBody')}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-8">
+              <StartLink />
+              <a href="#listen" className="btn btn-quiet">
+                {t('demoTitle')}
+              </a>
             </div>
-          ))}
+          </div>
+          <div
+            data-frame
+            aria-hidden
+            className="mx-auto aspect-[1.618/1] w-full max-w-md rounded-[28px] bg-stage md:aspect-[1/1.618] md:h-[min(66svh,600px)] md:w-auto md:max-w-none motion-reduce:hidden"
+          />
+        </div>
+        <p className="hidden items-center justify-center gap-2 pb-6 text-sm font-medium text-ink-faint sm:flex motion-reduce:hidden">
+          <ChevronDown aria-hidden className="size-4" />
+          {t('scrollHint')}
+        </p>
+      </div>
+
+      {/* The portal stage. Clipped to the frame at first; opens to the full screen on scroll. */}
+      <div
+        data-portal
+        className="invisible absolute inset-0 bg-stage text-on-stage motion-reduce:visible motion-reduce:static motion-reduce:py-20"
+      >
+        {/* What shows through the closed portal: a recording in progress. */}
+        <div data-preview aria-hidden className="absolute flex flex-col items-center justify-center gap-3 p-4 text-center md:gap-6 md:p-6 motion-reduce:hidden">
+          <p className="text-sm text-on-stage-soft">{SHOP}</p>
+          <span className="grid size-14 place-items-center rounded-full bg-stamp text-white md:size-20">
+            <Mic className="size-7 md:size-9" />
+          </span>
+          <span className="flex h-10 items-center gap-1">
+            {BARS.map((h, i) => (
+              <span key={i} className="w-1 rounded-full bg-on-stage" style={{ height: `${h * 100}%` }} />
+            ))}
+          </span>
+          <p className="amount font-semibold">
+            {t('recording')} 0:12
+          </p>
         </div>
 
-        <div className="order-1 md:order-2">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-[8rem_1fr_8rem] md:items-start md:gap-4">
-            <div className="flex items-center gap-3 md:col-start-1 md:row-start-1 md:flex-col">
-              <Technician talking className="w-16 shrink-0 md:w-full" title={t('techName')} />
-              <span className="st-bars inline-block origin-center">
-                <VoiceBars />
-              </span>
-              <span aria-hidden className="st-tick inline-grid size-7 scale-50 place-items-center rounded-full bg-match text-paper">
-                ✓
-              </span>
-            </div>
-            <div className="flex items-center justify-end gap-3 md:col-start-3 md:row-start-1 md:flex-col md:justify-start">
-              <span aria-hidden className="st-tick order-first inline-grid size-7 scale-50 place-items-center rounded-full bg-match text-paper md:order-last">
-                ✓
-              </span>
-              <Customer className="w-16 shrink-0 md:w-full" title={t('custName')} />
-            </div>
-            <div className="col-span-2 space-y-3 md:col-span-1 md:col-start-2 md:row-start-1">
-              <p className="st-transcript rounded-2xl rounded-tl-sm bg-carbon px-3 py-2 text-[0.95rem] leading-relaxed" lang="kn">
-                {SPOKEN.map((w, i) => (
-                  <span key={i} className={`st-word ${EVIDENCE.has(i) ? 'evidence' : ''}`}>
-                    {w}{' '}
+        <div data-main className="mx-auto grid h-full w-full max-w-6xl content-center items-center gap-6 px-4 sm:px-6 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
+          <ol className="grid motion-reduce:gap-8">
+            {SCENES.map((k, i) => (
+              <li key={k} data-caption={i} className="[grid-area:1/1] motion-reduce:[grid-area:auto]">
+                <p className="amount text-sm font-semibold text-on-stage-soft">{i + 1} / 4</p>
+                <h2 className="mt-2 text-[1.75rem] font-bold sm:text-[2.6rem]">{t(`${k}Title`)}</h2>
+                <p className="mt-3 max-w-[38ch] text-on-stage-soft sm:text-lg">{t(`${k}Body`)}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mx-auto w-full max-w-md space-y-4">
+            <figure className="rounded-2xl bg-on-stage/[0.07] px-4 py-3 ring-1 ring-on-stage/10">
+              <figcaption className="flex items-center gap-3 text-sm text-on-stage-soft">
+                <span className="flex h-5 items-center gap-0.5" aria-hidden>
+                  {BARS.slice(0, 8).map((h, i) => (
+                    <span key={i} data-bar className="w-0.5 origin-center rounded-full bg-stamp" style={{ height: `${h * 100}%` }} />
+                  ))}
+                </span>
+                {TECH}, {t('provider')}
+              </figcaption>
+              <blockquote lang="kn" className="mt-1.5 text-[1.05rem] leading-relaxed sm:text-lg">
+                {WORDS.map((w, i) => (
+                  <span key={i} data-word className="relative mr-[0.3em] inline-block">
+                    {EVIDENCE.has(i) && (
+                      <span data-mark aria-hidden className="absolute inset-x-0 bottom-[0.15em] h-[0.42em] origin-left rounded-sm bg-stamp/50" />
+                    )}
+                    <span className="relative">{w}</span>
                   </span>
                 ))}
-              </p>
-              <div className="st-slip slip relative rounded-b-md px-4 pt-5 pb-4">
-                {(
-                  [
-                    ['ಕೀಬೋರ್ಡ್ ಬದಲಾವಣೆ', SAMPLE['bn-IN'].kb, 150000],
-                    ['ಸರ್ವೀಸ್ ಚಾರ್ಜ್', SAMPLE['bn-IN'].svc, 30000],
-                  ] as const
-                ).map(([kn, bn, paise]) => (
-                  <div key={kn} className="st-line flex items-baseline justify-between gap-3 border-b border-rule/70 py-2">
-                    <span className="relative min-w-0 font-medium">
-                      <span className="st-kn" lang="kn">
-                        {kn}
+              </blockquote>
+              <p className="mt-1 text-sm text-on-stage-soft">{t('spokenGloss')}</p>
+            </figure>
+
+            <div className="slip-carbon isolate">
+              <article className="slip px-5 pt-5 pb-4 text-ink ring-1 ring-on-stage/10 sm:px-6">
+                <div className="flex items-baseline justify-between gap-3 border-b border-dashed border-rule pb-2.5">
+                  <h3 className="font-semibold">{SHOP}</h3>
+                  <span className="grid text-right text-sm font-semibold text-ink-soft">
+                    {LANGS.map((l, i) => (
+                      <span key={l.code} data-layer={i} lang={l.short} aria-hidden={i > 0} className={`[grid-area:1/1] ${i > 0 ? 'motion-reduce:hidden' : ''}`}>
+                        {l.native}
                       </span>
-                      <span className="st-bn absolute inset-0 whitespace-nowrap" lang="bn">
-                        {bn}
+                    ))}
+                  </span>
+                </div>
+                <ul className="divide-y divide-rule">
+                  {(['kb', 'svc'] as const).map((key, row) => (
+                    <li key={key} data-line className="flex items-baseline justify-between gap-4 py-2.5">
+                      <span className="grid min-w-0 font-medium">
+                        {LANGS.map((l, i) => (
+                          <span key={l.code} data-layer={i} lang={l.short} aria-hidden={i > 0} className={`[grid-area:1/1] ${i > 0 ? 'motion-reduce:hidden' : ''}`}>
+                            {SAMPLE[l.code][key]}
+                          </span>
+                        ))}
                       </span>
-                    </span>
-                    <Rupees paise={paise} className="font-semibold" />
-                  </div>
-                ))}
-                <div className="st-line flex items-baseline justify-between pt-2">
+                      <Rupees paise={row === 0 ? 150000 : 30000} className="shrink-0 font-semibold" />
+                    </li>
+                  ))}
+                </ul>
+                <div data-line className="flex items-baseline justify-between border-t-2 border-ink pt-2.5">
                   <span className="font-semibold">{t('total')}</span>
                   <Rupees paise={180000} className="text-2xl font-bold" />
                 </div>
-                <div className="st-stamp pointer-events-none absolute -bottom-7 -left-3">
+                <ul className="mt-4 grid grid-cols-2 gap-3 border-t border-dashed border-rule pt-3 text-sm">
+                  {[
+                    [CUST, t('customer')],
+                    [TECH, t('provider')],
+                  ].map(([name, role]) => (
+                    <li key={name} className="flex items-center gap-2">
+                      <span className="relative grid size-6 shrink-0 place-items-center rounded-full border-2 border-dashed border-ink-faint">
+                        <span data-tick className="absolute inset-[-2px] grid place-items-center rounded-full bg-match text-slip">
+                          <Check aria-hidden className="size-3.5" strokeWidth={3.5} />
+                        </span>
+                      </span>
+                      <span className="min-w-0 leading-tight">
+                        <span className="block font-semibold">{name}</span>
+                        <span className="text-ink-soft">{role}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div data-stamp className="pointer-events-none absolute top-[42%] right-[28%]">
                   <Stamp text={t('stampText')} />
                 </div>
-              </div>
+              </article>
             </div>
           </div>
         </div>
@@ -216,8 +282,8 @@ function Story() {
   )
 }
 
-/** Real Sarvam voices, pre-recorded, with a live waveform drawn from the audio itself. */
-function VoiceDemo() {
+/** The same quote read aloud in each language, with a live waveform drawn from the audio. */
+function Listen() {
   const { t, lang } = useT()
   const [demoLang, setDemoLang] = useState<Lang>(lang)
   const [playing, setPlaying] = useState(false)
@@ -273,42 +339,34 @@ function VoiceDemo() {
   }
 
   return (
-    <section id="listen" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6">
-      <div className="grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-center">
+    <section id="listen" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-[72px] sm:px-6 md:py-[120px]">
+      <div className="grid gap-12 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-16">
         <div>
-          <h2 className="text-3xl font-bold sm:text-4xl">{t('demoTitle')}</h2>
+          <h2 className="text-[2rem] font-bold sm:text-[2.6rem]">{t('demoTitle')}</h2>
           <p className="mt-3 max-w-[40ch] text-lg text-ink-soft">{t('demoBody')}</p>
-          <div role="tablist" aria-label={t('yourLanguage')} className="mt-6 inline-flex flex-wrap gap-1 rounded-full bg-carbon p-1">
+          <div role="group" aria-label={t('yourLanguage')} className="mt-8 flex flex-wrap gap-2">
             {LANGS.map((l) => (
               <button
                 key={l.code}
-                role="tab"
-                aria-selected={demoLang === l.code}
+                type="button"
+                aria-pressed={demoLang === l.code}
                 lang={l.short}
                 onClick={() => setDemoLang(l.code)}
-                className={`min-h-10 rounded-full px-4 font-semibold transition ${demoLang === l.code ? 'bg-ink text-paper shadow-sm' : 'text-ink-soft hover:text-ink'}`}
+                className={`btn min-h-11 px-4 ${demoLang === l.code ? 'btn-primary' : 'btn-secondary'}`}
               >
                 {l.native}
               </button>
             ))}
           </div>
-          <div className="mt-6 flex items-center gap-4">
+          <div className="mt-8 flex items-center gap-5">
             <button
               type="button"
               onClick={toggle}
               aria-label={playing ? t('pause') : t('play')}
-              className="grid size-16 shrink-0 place-items-center rounded-full bg-stamp text-white shadow-[0_8px_24px_-8px_var(--color-stamp)] transition hover:scale-105 active:scale-95"
+              aria-pressed={playing}
+              className="grid size-16 shrink-0 place-items-center rounded-full bg-stamp text-white shadow-[0_5px_0_0_color-mix(in_srgb,var(--color-stamp)_55%,black)] transition-[transform,box-shadow] duration-75 active:translate-y-[5px] active:shadow-none"
             >
-              {playing ? (
-                <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden>
-                  <rect x="6" y="5" width="4" height="14" rx="1" />
-                  <rect x="14" y="5" width="4" height="14" rx="1" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" className="ml-1 size-7" fill="currentColor" aria-hidden>
-                  <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
-                </svg>
-              )}
+              {playing ? <Pause aria-hidden className="size-7" fill="currentColor" /> : <Play aria-hidden className="ml-1 size-7" fill="currentColor" />}
             </button>
             <canvas ref={canvas} width={320} height={56} className="h-14 w-full max-w-xs" aria-hidden />
           </div>
@@ -323,10 +381,10 @@ function VoiceDemo() {
         </div>
         <div lang={demoLang.slice(0, 2)}>
           <QuoteSlip
-            heading={t('version', { n: 1 })}
+            heading={SHOP}
             lines={[
-              { key: 'l1', label: s.kb, original: demoLang === 'en-IN' ? undefined : 'Keyboard replacement', paise: 150000 },
-              { key: 'l2', label: s.svc, original: demoLang === 'en-IN' ? undefined : 'Service charge', paise: 30000 },
+              { key: 'l1', label: s.kb, original: demoLang === 'en-IN' ? undefined : SAMPLE['en-IN'].kb, paise: 150000 },
+              { key: 'l2', label: s.svc, original: demoLang === 'en-IN' ? undefined : SAMPLE['en-IN'].svc, paise: 30000 },
             ]}
             totalLabel={t('total')}
             totalPaise={180000}
@@ -343,21 +401,18 @@ function VoiceDemo() {
   )
 }
 
-function BillPreview() {
+/** The final bill, photographed, lined up against the confirmed quote. */
+function BillShowcase() {
   const { t } = useT()
   const root = useRef<HTMLElement>(null)
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.bill-row', {
-          x: -24,
-          autoAlpha: 0,
-          stagger: 0.15,
-          duration: 0.5,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: root.current, start: 'top 70%', once: true },
-        })
+        const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top 65%', once: true } })
+        tl.from('[data-photo]', { autoAlpha: 0, y: 32, rotate: -4, duration: 0.6, ease: 'power3.out' })
+          .from('[data-row]', { autoAlpha: 0, x: -20, stagger: 0.18, duration: 0.4, ease: 'power2.out' }, '-=0.2')
+          .from('[data-sum]', { autoAlpha: 0, y: 12, duration: 0.4 }, '-=0.1')
       })
       return () => mm.revert()
     },
@@ -369,39 +424,58 @@ function BillPreview() {
     [t('billCleaning'), 40000, false],
   ]
   return (
-    <section ref={root} className="border-t border-rule bg-slip/50">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 md:grid-cols-[1fr_1.1fr] md:items-center">
+    <section ref={root} className="border-y border-rule bg-slip">
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-[72px] sm:px-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16 md:py-[120px]">
+        <figure data-photo className="mx-auto w-full max-w-[300px] rotate-[-2deg]">
+          <img
+            src="/images/bill-sri-laptop-care.jpg"
+            alt={t('billPhotoAlt')}
+            width={600}
+            height={971}
+            loading="lazy"
+            className="aspect-[1/1.618] w-full rounded-[var(--radius-slip)] object-cover shadow-[0_24px_48px_-28px_rgb(21_27_54/0.55)]"
+          />
+        </figure>
         <div>
-          <h2 className="text-3xl font-bold sm:text-4xl">{t('billTitle')}</h2>
-          <p className="mt-3 max-w-[44ch] text-lg text-ink-soft">{t('billBody')}</p>
-        </div>
-        <div className="slip-carbon isolate">
-          <div className="slip px-5 pt-6 pb-5">
-            <ul className="divide-y divide-rule/70">
-              {rows.map(([label, paise, same]) => (
-                <li key={label} className="bill-row flex items-center justify-between gap-3 py-3">
-                  <span className="min-w-0">
-                    <span className="block font-medium">{label}</span>
-                    <span className={`mt-0.5 inline-flex items-center gap-1.5 text-sm font-semibold ${same ? 'text-match' : 'text-review'}`}>
-                      <span aria-hidden className={`size-2 rounded-full ${same ? 'bg-match' : 'bg-review'}`} />
+          <h2 className="text-[2rem] font-bold sm:text-[2.6rem]">{t('billTitle')}</h2>
+          <p className="mt-3 max-w-[46ch] text-lg text-ink-soft">{t('billBody')}</p>
+          <ul className="mt-8 divide-y divide-rule border-y border-rule">
+            {rows.map(([label, paise, same]) => {
+              const Icon = same ? CircleCheck : CirclePlus
+              return (
+                <li key={label} data-row className="flex items-center gap-3 py-4">
+                  <Icon aria-hidden className={`size-5 shrink-0 ${same ? 'text-match' : 'text-review'}`} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{label}</span>
+                    <span className={`text-sm font-medium ${same ? 'text-match' : 'text-review'}`}>
                       {same ? t('billSame') : t('billExtra')}
                     </span>
                   </span>
-                  <Rupees paise={paise} className={`font-semibold ${same ? '' : 'text-review'}`} />
+                  <Rupees paise={paise} className="font-semibold" />
                 </li>
-              ))}
-            </ul>
-            <div className="mt-2 grid grid-cols-2 gap-3 border-t-2 border-ink pt-3">
-              <div>
-                <p className="text-sm text-ink-soft">{t('version', { n: 1 })}</p>
+              )
+            })}
+          </ul>
+          <dl data-sum className="mt-6 grid grid-cols-3 gap-4">
+            <div>
+              <dt className="text-sm text-ink-soft">{t('agreedTotal')}</dt>
+              <dd>
                 <Rupees paise={180000} className="text-xl font-bold" />
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-ink-soft">{t('billTitle')}</p>
-                <Rupees paise={220000} className="text-xl font-bold text-review" />
-              </div>
+              </dd>
             </div>
-          </div>
+            <div>
+              <dt className="text-sm text-ink-soft">{t('billedTotal')}</dt>
+              <dd>
+                <Rupees paise={220000} className="text-xl font-bold" />
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm text-ink-soft">{t('difference')}</dt>
+              <dd className="text-review">
+                <span className="amount text-xl font-bold">+₹400</span>
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>
@@ -410,52 +484,34 @@ function BillPreview() {
 
 export default function Home() {
   const { t } = useT()
-  const steps = [t('how1'), t('how2'), t('how3'), t('how4')]
   return (
     <div className="min-h-dvh overflow-x-clip">
-      <Header />
       <main>
-        <Hero />
-        <Story />
-        <VoiceDemo />
-        <BillPreview />
-        <section className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2">
-          <div>
-            <h2 className="text-2xl font-bold">{t('howTitle')}</h2>
-            <ol className="mt-6 space-y-5">
-              {steps.map((s, i) => (
-                <li key={s} className="flex gap-4">
-                  <span aria-hidden className="amount grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink font-semibold">
-                    {i + 1}
-                  </span>
-                  <span className="pt-1 text-lg">{s}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold">{t('limitsTitle')}</h2>
-            <p className="mt-6 max-w-[52ch] text-lg text-ink-soft">{t('limits')}</p>
-          </div>
+        <PortalHero />
+        <Listen />
+        <BillShowcase />
+        <section className="mx-auto max-w-6xl px-4 py-[72px] sm:px-6 md:py-[120px]">
+          <h2 className="text-[1.75rem] font-bold">{t('limitsTitle')}</h2>
+          <p className="mt-4 max-w-[60ch] text-lg text-ink-soft">{t('limits')}</p>
         </section>
-        <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-          <div className="relative overflow-hidden rounded-[28px] bg-ink px-6 py-12 text-paper sm:px-12">
-            <h2 className="max-w-[20ch] text-3xl font-bold sm:text-4xl">{t('ctaTitle')}</h2>
-            <p className="mt-3 max-w-[44ch] text-lg opacity-80">{t('ctaBody')}</p>
+        <section className="bg-stage text-on-stage">
+          <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-[72px] sm:px-6 md:flex-row md:items-end md:justify-between md:py-[120px]">
+            <div>
+              <h2 className="max-w-[18ch] text-[2rem] font-bold sm:text-[2.6rem]">{t('ctaTitle')}</h2>
+              <p className="mt-3 max-w-[44ch] text-lg text-on-stage-soft">{t('ctaBody')}</p>
+            </div>
             <Link
               to="/new"
-              className="mt-8 inline-flex min-h-13 items-center rounded-[var(--radius-control)] bg-paper px-6 text-lg font-semibold text-ink no-underline shadow-[0_3px_0_0_rgb(0_0_0/0.25)] transition hover:-translate-y-0.5 active:translate-y-px"
+              className="btn min-h-13 bg-on-stage px-6 text-lg text-stage no-underline shadow-[0_4px_0_0_var(--color-on-stage-soft)] active:translate-y-1 active:shadow-none"
             >
+              <Mic aria-hidden className="size-5" />
               {t('start')}
             </Link>
-            <span aria-hidden className="absolute -right-6 -bottom-8 rotate-[-14deg] rounded-full border-4 border-stamp/40 px-8 py-3 font-[family-name:var(--font-stamp)] text-5xl font-extrabold text-stamp/40">
-              {t('stampText')}
-            </span>
           </div>
         </section>
       </main>
-      <footer className="border-t border-rule">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-ink-soft sm:px-6">
+      <footer className="bg-stage text-on-stage-soft">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-on-stage/10 px-4 py-6 text-sm sm:px-6">
           <span>{t('footer')}</span>
           <span>Speech, translation and reading by Sarvam AI</span>
         </div>

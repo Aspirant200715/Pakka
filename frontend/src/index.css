@@ -1,20 +1,32 @@
 @import 'tailwindcss';
 
-/* Pakka tokens: a shop's duplicate bill book. White slip, carbon-blue copy, ball-pen ink, stamp-pad red. */
+/*
+ * Pakka v2 tokens. Calm, professional, one colour system:
+ * cool paper, ink-blue text and actions, stamp red reserved for the confirmation stamp,
+ * green for "same as agreed", amber for "check this". No gradients.
+ * Spacing follows Tailwind's 4px scale; sections use 72px / 120px rhythm.
+ */
 @theme {
-  --color-paper: #f7f8f5;
+  --color-paper: #f5f6f9;
   --color-slip: #ffffff;
-  --color-carbon: #e6edf7;
-  --color-ink: #1e2a63;
-  --color-ink-soft: #4a5587;
-  --color-ink-faint: #8790b5;
-  --color-rule: #d5dbea;
+  --color-carbon: #e9edf6;
+  --color-ink: #151b36;
+  --color-ink-soft: #4c5373;
+  --color-ink-faint: #8a90ab;
+  --color-rule: #e1e4ee;
+  --color-brand: #1f2b66;
+  --color-brand-press: #111a47;
+  --color-on-brand: #ffffff;
   --color-stamp: #c2234a;
-  --color-match: #1f7a50;
-  --color-match-wash: #e3f2ea;
-  --color-review: #a86a12;
-  --color-review-wash: #fbf0dc;
+  --color-match: #1d7a4f;
+  --color-match-wash: #e4f3eb;
+  --color-review: #9a6110;
+  --color-review-wash: #fbf1de;
   --color-danger: #b3261e;
+  --color-danger-wash: #fbe9e7;
+  --color-stage: #151b36;
+  --color-on-stage: #eef0f8;
+  --color-on-stage-soft: #a9b0cc;
 
   --font-sans: 'Anek Latin', 'Anek Devanagari', 'Anek Bangla', 'Anek Kannada', 'Anek Telugu', 'Anek Gujarati', system-ui,
     sans-serif;
@@ -28,39 +40,48 @@
   :root {
     color-scheme: light;
   }
-  /* Dark: explicit choice, or system preference when the viewer has not picked light. */
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-paper: #10152b;
-    --color-slip: #1a2142;
-    --color-carbon: #232c55;
-    --color-ink: #e8ebf7;
-    --color-ink-soft: #b3bbdc;
-    --color-ink-faint: #7f88b0;
-    --color-rule: #2f3968;
+    --color-paper: #0d1120;
+    --color-slip: #151a2e;
+    --color-carbon: #1e2440;
+    --color-ink: #e9ecf6;
+    --color-ink-soft: #aab1cc;
+    --color-ink-faint: #737a99;
+    --color-rule: #262d4a;
+    --color-brand: #dfe5ff;
+    --color-brand-press: #9aa6dd;
+    --color-on-brand: #0d1120;
     --color-stamp: #ff7896;
     --color-match: #6fd3a2;
-    --color-match-wash: #173a30;
+    --color-match-wash: #14342a;
     --color-review: #f0b65a;
-    --color-review-wash: #3a2e17;
+    --color-review-wash: #382a12;
     --color-danger: #ff8a80;
+    --color-danger-wash: #3a1714;
+    --color-stage: #1a2140;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) {
       color-scheme: dark;
-      --color-paper: #10152b;
-      --color-slip: #1a2142;
-      --color-carbon: #232c55;
-      --color-ink: #e8ebf7;
-      --color-ink-soft: #b3bbdc;
-      --color-ink-faint: #7f88b0;
-      --color-rule: #2f3968;
+      --color-paper: #0d1120;
+      --color-slip: #151a2e;
+      --color-carbon: #1e2440;
+      --color-ink: #e9ecf6;
+      --color-ink-soft: #aab1cc;
+      --color-ink-faint: #737a99;
+      --color-rule: #262d4a;
+      --color-brand: #dfe5ff;
+      --color-brand-press: #9aa6dd;
+      --color-on-brand: #0d1120;
       --color-stamp: #ff7896;
       --color-match: #6fd3a2;
-      --color-match-wash: #173a30;
+      --color-match-wash: #14342a;
       --color-review: #f0b65a;
-      --color-review-wash: #3a2e17;
+      --color-review-wash: #382a12;
       --color-danger: #ff8a80;
+      --color-danger-wash: #3a1714;
+      --color-stage: #1a2140;
     }
   }
 
@@ -69,7 +90,7 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 17px;
-    line-height: 1.5;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -78,7 +99,6 @@
     min-height: 100dvh;
     background: var(--color-paper);
   }
-  /* Indic scripts need more vertical room for matras and conjuncts. */
   :lang(hi),
   :lang(bn),
   :lang(kn),
@@ -86,27 +106,36 @@
   :lang(gu) {
     line-height: 1.7;
   }
+  :is(h1, h2, h3):is(:lang(hi), :lang(bn), :lang(kn), :lang(te), :lang(gu)) {
+    line-height: 1.3;
+  }
   h1,
   h2,
   h3 {
-    line-height: 1.15;
+    line-height: 1.12;
     font-stretch: 92%;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
   p {
     text-wrap: pretty;
   }
+  ::selection {
+    background: color-mix(in srgb, var(--color-brand) 22%, transparent);
+  }
   :focus-visible {
-    outline: 3px solid var(--color-stamp);
+    outline: 3px solid color-mix(in srgb, var(--color-brand) 55%, transparent);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
@@ -117,14 +146,116 @@
     font-stretch: 100%;
   }
 
-  /* The quote slip: a torn-off bill with a perforated top edge. */
+  /* Press-down buttons: a solid base that sinks on press. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    line-height: 1;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 80ms ease,
+      box-shadow 80ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.45;
+    transform: none !important;
+  }
+  .btn-primary {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+    box-shadow: 0 4px 0 0 var(--color-brand-press);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-primary[aria-pressed='true'] {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 0 var(--color-brand-press);
+  }
+  .btn-secondary {
+    background: var(--color-slip);
+    color: var(--color-ink);
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-rule),
+      0 3px 0 0 var(--color-rule);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-ink-faint),
+      0 3px 0 0 var(--color-ink-faint);
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink-faint);
+  }
+  .btn-danger {
+    background: var(--color-danger);
+    color: #fff;
+    box-shadow: 0 4px 0 0 color-mix(in srgb, var(--color-danger) 60%, black);
+  }
+  .btn-danger:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
+  }
+  .btn-quiet {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    color: var(--color-ink-soft);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule);
+    text-underline-offset: 5px;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    color: var(--color-ink);
+    text-decoration-color: currentColor;
+  }
+  .btn-quiet:active:not(:disabled) {
+    transform: translateY(1px);
+    color: var(--color-ink);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 0.875rem;
+    border-radius: 10px;
+    background: var(--color-slip);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-rule);
+    transition: box-shadow 120ms ease;
+  }
+  .field:hover {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink-faint);
+  }
+  .field:focus,
+  .field:focus-within {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-brand);
+  }
+  .field[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 2px var(--color-danger);
+  }
+
+  /* The quote and the bill are real objects: torn-off slips with a carbon copy. */
   .slip {
     position: relative;
     background: var(--color-slip);
     border-radius: 0 0 var(--radius-slip) var(--radius-slip);
     box-shadow:
       0 1px 0 var(--color-rule),
-      0 14px 30px -18px rgb(30 42 99 / 0.35);
+      0 18px 40px -24px rgb(21 27 54 / 0.35);
   }
   .slip::before {
     content: '';
@@ -133,7 +264,6 @@
     height: 8px;
     background: radial-gradient(circle at 6px 0, transparent 5px, var(--color-slip) 5.5px) 0 0 / 12px 8px repeat-x;
   }
-  /* The carbon copy peeking out underneath the slip. */
   .slip-carbon {
     position: relative;
   }
@@ -152,17 +282,10 @@
     color: var(--color-stamp);
     border: 3px solid currentColor;
     border-radius: 999px;
-    box-shadow: inset 0 0 0 2px var(--color-slip), inset 0 0 0 4px currentColor;
+    box-shadow:
+      inset 0 0 0 2px var(--color-slip),
+      inset 0 0 0 4px currentColor;
     letter-spacing: 0.02em;
-    mix-blend-mode: multiply;
-  }
-  :root[data-theme='dark'] .stamp {
-    mix-blend-mode: normal;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .stamp {
-      mix-blend-mode: normal;
-    }
   }
   .stamp-land {
     animation: stamp-land 520ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
@@ -182,41 +305,14 @@
     }
   }
 
-  /* Evidence highlight: the words a line item was taken from. */
   .evidence {
-    background: linear-gradient(transparent 55%, color-mix(in srgb, var(--color-stamp) 26%, transparent) 55%);
+    background: linear-gradient(transparent 55%, color-mix(in srgb, var(--color-stamp) 24%, transparent) 55%);
     box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-stamp) 55%, transparent);
     border-radius: 2px;
     padding: 0 1px;
   }
-}
 
-@layer components {
-  /* Characters: a talking mouth and headphones that slide on. */
-  .char-talk {
-    animation: talk 0.32s ease-in-out infinite alternate;
-  }
-  @keyframes talk {
-    from {
-      transform: scaleY(0.6);
-    }
-    to {
-      transform: scaleY(1.6);
-    }
-  }
-  .char-phones {
-    opacity: 0;
-    transform: translateY(-14px);
-    transition:
-      opacity 400ms ease,
-      transform 400ms cubic-bezier(0.2, 0.9, 0.25, 1.2);
-  }
-  .char-phones.is-on {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Voice waveform bars. */
+  /* Voice waveform bars (decorative, paused under reduced motion). */
   .voice-bars {
     display: inline-flex;
     align-items: center;
@@ -227,7 +323,7 @@
     width: 4px;
     height: 30%;
     border-radius: 2px;
-    background: var(--color-stamp);
+    background: currentColor;
   }
   .voice-bars.is-active > span {
     animation: wave 0.9s ease-in-out infinite;
@@ -242,15 +338,14 @@
     }
   }
 
-  /* Language chips in the hero. */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.25rem;
-    padding: 0 0.85rem;
-    border-radius: 999px;
-    background: var(--color-slip);
-    box-shadow: inset 0 0 0 1px var(--color-rule);
-    font-weight: 600;
+  /* Keeps the main action reachable above the on-screen keyboard (see useKeyboardInset). */
+  .action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    padding: 0.875rem 0 calc(0.875rem + env(safe-area-inset-bottom) + var(--kb-inset, 0px));
+    background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--color-rule);
   }
 }

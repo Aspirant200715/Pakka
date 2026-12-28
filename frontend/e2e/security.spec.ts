@@ -35,6 +35,13 @@ async function mockApi(page: Page, overrides: Record<string, unknown> = {}) {
             evidence: [{ evidence_id: 'e1', start: 0, end: 10, quote: XSS }], provenance: { source: 'ai' }, review: [XSS] }],
         },
       })
+    if (path === `/transactions/${TX}/verification`)
+      return json({
+        version_id: null, approved_version_id: null, bill_id: null, comparison_id: null, complete_count: 1, overall_status: 'PENDING',
+        checkpoints: ['captured', 'evidenced', 'confirmed', 'compared', 'resolved'].map((id, i) => ({ id, label: id, status: i ? 'PENDING' : 'COMPLETE', reason: '' })),
+      })
+    if (path === `/transactions/${TX}/bills`) return json({ bills: [] })
+    if (path === `/transactions/${TX}/comparisons`) return json({ comparisons: [] })
     if (path === `/transactions/${TX}/evidence`)
       return json({ evidence: [{ id: 'e1', kind: 'text', language: 'en-IN', source_text: XSS, created_at: '2026-12-29T00:00:00Z' }] })
     return json({ code: 'NOT_FOUND', message: 'Not found', request_id: null, retryable: false }, 404)
