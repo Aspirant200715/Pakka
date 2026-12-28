@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Page background: soft colour glows under a doodle wallpaper of microphones, bills, phones, stamps and script letters
- * (public/bg/doodles.svg, used as a mask so it takes the theme's ink colour).
+ * Page background: soft colour glows under the pressed-in handwriting a bill book keeps from the copy above it
+ * (public/bg/impressions.svg, used as a mask so it takes the theme's colours).
  * It drifts slowly with scroll and leans a little toward the pointer. Static under reduced motion.
  */
 export function Backdrop() {
@@ -38,7 +38,7 @@ export function Backdrop() {
   return (
     <div ref={root} aria-hidden className="pointer-events-none fixed inset-0 -z-10">
       <div className="glow absolute inset-x-0 -top-0 -bottom-32" />
-      <div className="doodles absolute inset-0" />
+      <div className="impressions absolute inset-0" />
     </div>
   )
 }
