@@ -128,8 +128,19 @@ async def run_job(
             await jobs.fail(db, job_id, owner, e.code, unknown=e.outcome_unknown)
         log.warning("job_failed", extra={"job_id": str(job_id), "kind": job.kind, "code": e.code})
         return
+    except Exception:
+        # A paid call may have run before our own code failed: unknown outcome, explicit retry only.
+        log.exception("job_crashed", extra={"job_id": str(job_id), "kind": job.kind})
+        async with sessionmaker() as db:
+            await jobs.fail(db, job_id, owner, "INTERNAL_ERROR", unknown=True)
+        return
 
-    async with sessionmaker() as db:
-        if await jobs.succeed(db, job_id, owner, result):
-            await handler.apply(db, await db.get(Job, job_id), result)
-        await db.commit()
+    try:
+        async with sessionmaker() as db:
+            if await jobs.succeed(db, job_id, owner, result):
+                await handler.apply(db, await db.get(Job, job_id), result)
+            await db.commit()
+    except Exception:
+        log.exception("job_apply_failed", extra={"job_id": str(job_id), "kind": job.kind})
+        async with sessionmaker() as db:
+            await jobs.fail(db, job_id, owner, "INTERNAL_ERROR", unknown=True)

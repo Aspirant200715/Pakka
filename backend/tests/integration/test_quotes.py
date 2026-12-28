@@ -186,3 +186,19 @@ async def test_extraction_waits_for_transcript(api, db):
         headers=bearer(owner["owner_token"]),
     )
     assert r.status_code == 409 and r.json()["code"] == "TRANSCRIPT_PENDING"
+
+
+async def test_unexpected_crash_does_not_leave_job_running(api):
+    class Broken(FakeLLM):
+        async def chat_json(self, *a, **k):
+            raise RuntimeError("bug")
+
+    owner = await start_tx(api)
+    api._transport.app.state.sarvam = Broken()
+    ev = await typed(api, owner)
+    tx, h = owner["transaction_id"], bearer(owner["owner_token"])
+    job_id = (
+        await api.post(f"{API}/transactions/{tx}/extractions", json={"evidence_id": ev}, headers=h)
+    ).json()["job_id"]
+    job = (await api.get(f"{API}/jobs/{job_id}", headers=h)).json()
+    assert job["state"] == "UNKNOWN_SUBMISSION" and job["error_code"] == "INTERNAL_ERROR"
