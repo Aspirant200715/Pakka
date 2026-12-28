@@ -127,6 +127,8 @@ async def update_me(
     _check_lang(request, body.preferred_lang)
     me = await db.get(Participant, actor.participant_id)
     me.preferred_lang = body.preferred_lang
+    # The other person's screen shows each side's language, so tell it live.
+    await notify(db, actor.tx_id, "participant_updated", role=me.role)
     await db.commit()
     return MeView(role=me.role, scope=actor.scope, preferred_lang=me.preferred_lang)
 
