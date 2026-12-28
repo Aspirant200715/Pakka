@@ -132,6 +132,7 @@ class Participant(Base):
     __table_args__ = (
         UniqueConstraint("transaction_id", "role"),
         # Targets for composite FKs from approvals/evidence.
+        UniqueConstraint("transaction_id", "id"),
         UniqueConstraint("transaction_id", "id", "role"),
         CheckConstraint(_in("role", ROLES), name="role"),
         CheckConstraint("preferred_lang ~ '^[a-z]{2}-IN$'", name="preferred_lang"),
@@ -163,7 +164,7 @@ class Evidence(Base):
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     tx_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transactions.id"), nullable=False, index=True)
-    participant_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("participants.id"))
+    participant_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     kind: Mapped[str] = mapped_column(String(16), nullable=False)
     mime: Mapped[str] = mapped_column(String(100), nullable=False)
     language: Mapped[str | None] = mapped_column(String(8))
@@ -183,6 +184,11 @@ class Evidence(Base):
         CheckConstraint(f"bytes IS NULL OR octet_length(bytes) <= {MAX_EVIDENCE_BYTES}", name="bytes_cap"),
         # Recorded audio and bill photos are only processed with an explicit consent reference.
         CheckConstraint("kind = 'text' OR consent_ref IS NOT NULL", name="media_consent"),
+        ForeignKeyConstraint(
+            ["tx_id", "participant_id"],
+            ["participants.transaction_id", "participants.id"],
+            name="fk_evidence_participant",
+        ),
     )
 
 
@@ -198,7 +204,7 @@ class QuoteVersion(Base):
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     reason: Mapped[str | None] = mapped_column(String(500))
     state: Mapped[str] = mapped_column(String(32), nullable=False, server_default="PROPOSED")
-    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("participants.id"), nullable=False)
+    created_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     created_at: Mapped[datetime] = _created_at()
 
     __table_args__ = (
@@ -212,6 +218,11 @@ class QuoteVersion(Base):
             ["tx_id", "parent_id"],
             ["quote_versions.tx_id", "quote_versions.id"],
             name="fk_quote_versions_parent",
+        ),
+        ForeignKeyConstraint(
+            ["tx_id", "created_by"],
+            ["participants.transaction_id", "participants.id"],
+            name="fk_quote_versions_created_by",
         ),
         # Exactly one current proposal per transaction, enforced by the database.
         Index(
@@ -374,7 +385,7 @@ class AuditEvent(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     tx_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transactions.id"), nullable=False, index=True)
-    actor_participant_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("participants.id"))
+    actor_participant_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     role: Mapped[str | None] = mapped_column(String(16))
     event_type: Mapped[str] = mapped_column(String(64), nullable=False)
     version_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
@@ -383,4 +394,11 @@ class AuditEvent(Base):
     meta: Mapped[dict] = mapped_column("metadata", JSONB, nullable=False, server_default=text("'{}'::jsonb"))
     created_at: Mapped[datetime] = _created_at()
 
-    __table_args__ = (CheckConstraint(f"role IS NULL OR {_in('role', ROLES)}", name="role"),)
+    __table_args__ = (
+        CheckConstraint(f"role IS NULL OR {_in('role', ROLES)}", name="role"),
+        ForeignKeyConstraint(
+            ["tx_id", "actor_participant_id"],
+            ["participants.transaction_id", "participants.id"],
+            name="fk_audit_events_actor",
+        ),
+    )

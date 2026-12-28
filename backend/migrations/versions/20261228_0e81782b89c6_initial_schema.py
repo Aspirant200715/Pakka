@@ -2,7 +2,7 @@
 
 Revision ID: 0e81782b89c6
 Revises:
-Create Date: 2026-12-28 23:33:36.098565
+Create Date: 2026-12-28 23:40:50.846253
 """
 
 from collections.abc import Sequence
@@ -73,6 +73,7 @@ def upgrade() -> None:
         sa.UniqueConstraint(
             "transaction_id", "id", "role", name=op.f("uq_participants_transaction_id_id_role")
         ),
+        sa.UniqueConstraint("transaction_id", "id", name=op.f("uq_participants_transaction_id_id")),
         sa.UniqueConstraint("transaction_id", "role", name=op.f("uq_participants_transaction_id_role")),
     )
     op.create_table(
@@ -95,9 +96,9 @@ def upgrade() -> None:
             "role IS NULL OR role IN ('customer', 'provider')", name=op.f("ck_audit_events_role")
         ),
         sa.ForeignKeyConstraint(
-            ["actor_participant_id"],
-            ["participants.id"],
-            name=op.f("fk_audit_events_actor_participant_id_participants"),
+            ["tx_id", "actor_participant_id"],
+            ["participants.transaction_id", "participants.id"],
+            name="fk_audit_events_actor",
         ),
         sa.ForeignKeyConstraint(
             ["tx_id"], ["transactions.id"], name=op.f("fk_audit_events_tx_id_transactions")
@@ -151,7 +152,9 @@ def upgrade() -> None:
             "bytes IS NULL OR octet_length(bytes) <= 8388608", name=op.f("ck_evidence_bytes_cap")
         ),
         sa.ForeignKeyConstraint(
-            ["participant_id"], ["participants.id"], name=op.f("fk_evidence_participant_id_participants")
+            ["tx_id", "participant_id"],
+            ["participants.transaction_id", "participants.id"],
+            name="fk_evidence_participant",
         ),
         sa.ForeignKeyConstraint(["tx_id"], ["transactions.id"], name=op.f("fk_evidence_tx_id_transactions")),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_evidence")),
@@ -179,7 +182,9 @@ def upgrade() -> None:
         sa.CheckConstraint("serializer_version > 0", name=op.f("ck_quote_versions_serializer_version")),
         sa.CheckConstraint("version_no > 0", name=op.f("ck_quote_versions_version_no")),
         sa.ForeignKeyConstraint(
-            ["created_by"], ["participants.id"], name=op.f("fk_quote_versions_created_by_participants")
+            ["tx_id", "created_by"],
+            ["participants.transaction_id", "participants.id"],
+            name="fk_quote_versions_created_by",
         ),
         sa.ForeignKeyConstraint(
             ["tx_id", "parent_id"],

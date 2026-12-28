@@ -257,3 +257,31 @@ async def test_transition_event_key_is_unique(db):
     db.add(AuditEvent(tx_id=tx.id, event_type="confirmed", event_key=key))
     await db.commit()
     await assert_rejected(db, AuditEvent(tx_id=tx.id, event_type="confirmed", event_key=key))
+
+
+async def test_evidence_uploader_must_belong_to_same_transaction(db):
+    tx, _, _ = await make_tx(db)
+    _, other_cust, _ = await make_tx(db)
+    await db.commit()
+    await assert_rejected(
+        db,
+        Evidence(
+            tx_id=tx.id, participant_id=other_cust.id, kind="text", mime="text/plain", sha256=h(), byte_size=1
+        ),
+    )
+
+
+async def test_version_author_must_belong_to_same_transaction(db):
+    tx, _, _ = await make_tx(db)
+    _, other_cust, _ = await make_tx(db)
+    await db.commit()
+    with pytest.raises(IntegrityError):
+        await make_version(db, tx, other_cust)
+    await db.rollback()
+
+
+async def test_audit_actor_must_belong_to_same_transaction(db):
+    tx, _, _ = await make_tx(db)
+    _, other_cust, _ = await make_tx(db)
+    await db.commit()
+    await assert_rejected(db, AuditEvent(tx_id=tx.id, actor_participant_id=other_cust.id, event_type="x"))
