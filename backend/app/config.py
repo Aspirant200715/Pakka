@@ -26,7 +26,8 @@ class Settings(BaseSettings):
     sarvam_base_url: str = "https://api.sarvam.ai"
     sarvam_stt_model: str = "saaras:v4"
     sarvam_llm_model: str = "sarvam-105b"
-    sarvam_llm_reasoning: str | None = "low"  # "low" | "medium" | "high" | None (off)
+    # Off by default: live test (29 Dec) showed reasoning "low" + json_schema returned empty extractions.
+    sarvam_llm_reasoning: str | None = None
     sarvam_translate_model: str = "mayura:v1"
     sarvam_tts_model: str = "bulbul:v4-flash"
     sarvam_decision_model: str = "sarvam-prism"

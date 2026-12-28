@@ -21,7 +21,7 @@ from app.services.media import (
     sniff_audio,
     wav_seconds,
 )
-from app.services.stt import run_stt
+from app.services.runner import run_job
 
 router = APIRouter(tags=["evidence"])
 
@@ -151,7 +151,7 @@ async def add_evidence(
     sarvam = request.app.state.sarvam
     if sarvam is None:
         raise ApiError(503, "SARVAM_NOT_CONFIGURED", "Speech service is not configured.", retryable=True)
-    background.add_task(run_stt, request.app.state.sessionmaker, sarvam, job.id)
+    background.add_task(run_job, request.app.state.sessionmaker, sarvam, job.id)
     return EvidenceOut(evidence_id=ev.id, kind="audio", job_id=job.id, source_text=None)
 
 
@@ -164,9 +164,9 @@ async def get_job(
 ):
     job = await _visible_job(db, job_id, actor)
     # Client polling also drives recovery: a queued job left behind by a restart is picked up here.
-    if job.state == "QUEUED" and job.kind == "stt" and request.app.state.sarvam is not None:
+    if job.state == "QUEUED" and request.app.state.sarvam is not None:
         await db.commit()
-        await run_stt(request.app.state.sessionmaker, request.app.state.sarvam, job_id)
+        await run_job(request.app.state.sessionmaker, request.app.state.sarvam, job_id)
         db.expire_all()
         job = await _visible_job(db, job_id, actor)
     elif job.state == "RUNNING":

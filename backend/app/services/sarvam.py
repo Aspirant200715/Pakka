@@ -249,13 +249,19 @@ class SarvamClient:
     # ---- chat completions: POST /v2/chat/completions -------------------------------------
 
     async def chat_json(
-        self, messages: list[dict], *, schema_name: str, schema: dict, max_tokens: int = 4096
+        self,
+        messages: list[dict],
+        *,
+        schema_name: str,
+        schema: dict,
+        max_tokens: int = 2048,
+        temperature: float = 0,
     ) -> dict:
         """Structured output only; the caller validates the result with Pydantic."""
         payload: dict[str, Any] = {
             "model": self.settings.sarvam_llm_model,
             "messages": messages,
-            "temperature": 0.2,
+            "temperature": temperature,
             "max_tokens": max_tokens,
             "reasoning_effort": self.settings.sarvam_llm_reasoning,
             "response_format": {
