@@ -3,7 +3,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -121,8 +121,14 @@ async def get_readback_audio(
                 "Could not generate audio right now.",
                 retryable=e.retryable,
             ) from e
-        r = await db.get(Readback, readback_id)
-        if r.audio is None:
-            r.audio = speech.audio
-            await db.commit()
+        # Conditional write: a concurrent request that finished first keeps its audio.
+        await db.execute(
+            update(Readback)
+            .where(Readback.id == readback_id, Readback.audio.is_(None))
+            .values(audio=speech.audio)
+        )
+        await db.commit()
+        r = await db.scalar(
+            select(Readback).where(Readback.id == readback_id).execution_options(populate_existing=True)
+        )
     return Response(r.audio, media_type="audio/wav", headers={"Cache-Control": "private, max-age=3600"})
