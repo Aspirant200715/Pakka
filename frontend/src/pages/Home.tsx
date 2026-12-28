@@ -40,6 +40,128 @@ function StartLink({ className = '' }: { className?: string }) {
   )
 }
 
+/** A face from the drawn cast, cropped to a circle. */
+function Avatar({ name }: { name: string }) {
+  return (
+    <span aria-hidden className="block size-8 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-rule">
+      <img src={`/people/${name}.svg`} alt="" width={850} height={1200} className="w-full origin-top scale-[1.45] object-cover" />
+    </span>
+  )
+}
+
+// Five people at five counters. Amounts stay as numbers; only the words change language.
+const CAST = [
+  { face: 'ravi', name: 'Ravi Kumar', role: 'castLaptop', city: 'Bengaluru', lang: 'kn', item: 'ಕೀಬೋರ್ಡ್ ಬದಲಾವಣೆ', paise: 150000 },
+  { face: 'meera', name: 'Meera Das', role: 'customer', city: 'Bengaluru', lang: 'bn', item: 'কীবোর্ড বদল', paise: 150000 },
+  { face: 'harpreet', name: 'Harpreet Singh', role: 'castAc', city: 'Delhi', lang: 'hi', item: 'गैस रीफ़िल', paise: 250000 },
+  { face: 'lakshmi', name: 'Lakshmi Reddy', role: 'customer', city: 'Hyderabad', lang: 'te', item: 'వాషింగ్ మెషిన్ మోటార్', paise: 320000 },
+  { face: 'imran', name: 'Imran Shaikh', role: 'castMobile', city: 'Ahmedabad', lang: 'gu', item: 'સ્ક્રીન બદલવી', paise: 480000 },
+] as const
+
+/** Price line in every language, sliding sideways as the page scrolls. The number never changes. */
+function Ticker() {
+  const root = useRef<HTMLDivElement>(null)
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '[data-track]',
+          { xPercent: 0 },
+          { xPercent: -50, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: 0.4 } },
+        )
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+  const items = [...LANGS, ...LANGS]
+  return (
+    <div ref={root} aria-hidden className="overflow-hidden border-y border-rule bg-slip py-6">
+      <div data-track className="flex w-max gap-14 pl-4">
+        {items.map((l, i) => (
+          <span key={i} lang={l.short} className="flex items-baseline gap-4 whitespace-nowrap text-[1.75rem] font-semibold text-ink-soft sm:text-[2.4rem]">
+            <Rupees paise={150000} className="font-bold text-ink" />
+            {SAMPLE[l.code].kb}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** The people Pakka is for. Scrolls sideways while pinned on wide screens; swipes on phones. */
+function Cast() {
+  const { t } = useT()
+  const root = useRef<HTMLElement>(null)
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        const track = root.current!.querySelector<HTMLElement>('[data-cast-track]')!
+        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 48)
+        gsap.to(track, {
+          x: () => -distance(),
+          ease: 'none',
+          scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.5, invalidateOnRefresh: true },
+        })
+        gsap.from('[data-cast-card]', {
+          y: 60,
+          autoAlpha: 0,
+          stagger: 0.1,
+          duration: 0.6,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: root.current, start: 'top 75%', once: true },
+        })
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+  return (
+    <section ref={root} className="overflow-hidden py-[72px] md:flex md:min-h-[100svh] md:flex-col md:justify-center md:py-16">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <h2 className="max-w-[20ch] text-[2rem] font-bold sm:text-[2.6rem]">{t('castTitle')}</h2>
+        <p className="mt-3 max-w-[52ch] text-lg text-ink-soft">{t('castBody')}</p>
+      </div>
+      <ul
+        data-cast-track
+        className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6 md:w-max md:snap-none md:overflow-visible md:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]"
+      >
+        {CAST.map((c) => (
+          <li
+            key={c.name}
+            data-cast-card
+            className="group w-[78vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[20px] bg-slip ring-1 ring-rule transition-shadow hover:shadow-[0_24px_48px_-28px_rgb(21_27_54/0.45)] md:w-[300px]"
+          >
+            <div className="aspect-[1.618/1] overflow-hidden bg-carbon">
+              <img
+                src={`/people/${c.face}.svg`}
+                alt=""
+                width={850}
+                height={1200}
+                loading="lazy"
+                className="mx-auto h-[150%] w-auto translate-y-[6%] transition-transform duration-500 group-hover:-translate-y-[2%]"
+              />
+            </div>
+            <div className="p-5">
+              <p className="font-semibold">{c.name}</p>
+              <p className="text-sm text-ink-soft">
+                {t(c.role)}, {c.city}
+              </p>
+              <p lang={c.lang} className="mt-4 flex items-baseline justify-between gap-3 border-t border-dashed border-rule pt-3">
+                <span className="min-w-0 truncate">{c.item}</span>
+                <Rupees paise={c.paise} className="shrink-0 font-bold" />
+              </p>
+              <p className="mt-1 text-sm font-medium text-ink-faint">{LANGS.find((l) => l.short === c.lang)?.native}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /**
  * Hero with a "portal": a phone-sized window that, on scroll, opens to fill the screen.
  * Inside it a pinned, scrubbed story plays: spoken, written down, heard in every language, confirmed.
@@ -95,7 +217,49 @@ function PortalHero() {
           },
         })
 
-        tl.fromTo(q('[data-portal]'), { clipPath: clip }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', ease: 'power2.inOut', duration: 1.2 }, 0)
+        // One load sequence: headline rises, people step in, Ravi starts talking.
+        const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
+        intro
+          .from(q('[data-hword]'), { yPercent: 110, duration: 0.7, stagger: 0.05 })
+          .from(q('[data-rise]'), { y: 80, autoAlpha: 0, duration: 0.8, stagger: 0.15 }, 0.2)
+          .from(q('[data-bubble]'), { scale: 0.6, autoAlpha: 0, transformOrigin: '0% 100%', duration: 0.45, ease: 'back.out(2)' }, 0.8)
+
+        // While the first screen is visible, the bubble cycles through languages and the phone listens.
+        const say = gsap.timeline({ repeat: -1, paused: true })
+        gsap.set(q('[data-say]:not([data-say="0"])'), { autoAlpha: 0, y: 8 })
+        LANGS.forEach((_, i) => {
+          const next = (i + 1) % LANGS.length
+          say.to(q(`[data-say="${i}"]`), { autoAlpha: 0, y: -8, duration: 0.25 }, i * 1.8 + 1.5).to(
+            q(`[data-say="${next}"]`),
+            { autoAlpha: 1, y: 0, duration: 0.25 },
+            i * 1.8 + 1.6,
+          )
+        })
+        const bars = gsap.to(q('[data-live-bar]'), {
+          scaleY: 0.25,
+          duration: 0.35,
+          ease: 'sine.inOut',
+          stagger: { each: 0.06, yoyo: true, repeat: -1 },
+          paused: true,
+        })
+        ScrollTrigger.create({
+          start: -1,
+          end: () => window.innerHeight * 0.4,
+          onToggle: (self) => {
+            if (self.isActive) {
+              say.play()
+              bars.play()
+            } else {
+              say.pause()
+              bars.pause()
+            }
+          },
+        })
+
+        tl.to(q('[data-person="left"]'), { xPercent: -80, autoAlpha: 0, duration: 0.5 }, 0)
+          .to(q('[data-person="right"]'), { xPercent: 80, autoAlpha: 0, duration: 0.5 }, 0)
+          .to(q('[data-bubble]'), { y: -30, autoAlpha: 0, duration: 0.3 }, 0)
+          .fromTo(q('[data-portal]'), { clipPath: clip }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', ease: 'power2.inOut', duration: 1.2 }, 0)
           .to(q('[data-copy]'), { autoAlpha: 0, y: -48, duration: 0.6 }, 0)
           .to(preview, { autoAlpha: 0, scale: 1.12, duration: 0.5 }, 0.55)
           .to(q('[data-main]'), { autoAlpha: 1, duration: 0.5 }, 0.9)
@@ -146,7 +310,17 @@ function PortalHero() {
         <div className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-6 px-4 pb-6 sm:gap-8 sm:pb-10 sm:px-6 md:grid-cols-[1.2fr_0.8fr] md:gap-16 motion-reduce:py-12">
           <div data-copy>
             <p className="font-[family-name:var(--font-stamp)] text-xl font-semibold text-stamp">{t('tagline')}</p>
-            <h1 className="mt-2 max-w-[16ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem]">{t('heroTitle')}</h1>
+            <h1 className="mt-2 max-w-[16ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem]">
+              {t('heroTitle')
+                .split(' ')
+                .map((w, i) => (
+                  <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                    <span data-hword className="inline-block">
+                      {w}&nbsp;
+                    </span>
+                  </span>
+                ))}
+            </h1>
             <p className="mt-4 max-w-[42ch] text-ink-soft sm:mt-5 sm:text-xl">{t('heroBody')}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-8">
               <StartLink />
@@ -155,11 +329,30 @@ function PortalHero() {
               </a>
             </div>
           </div>
-          <div
-            data-frame
-            aria-hidden
-            className="mx-auto aspect-[1.618/1] w-full max-w-md rounded-[28px] bg-stage md:aspect-[1/1.618] md:h-[min(66svh,600px)] md:w-auto md:max-w-none motion-reduce:hidden"
-          />
+          <div aria-hidden className="relative mx-auto w-[78%] max-w-sm md:w-auto md:max-w-none motion-reduce:hidden">
+            <div
+              data-frame
+              className="aspect-[1.618/1] w-full rounded-[28px] bg-stage md:aspect-[1/1.618] md:h-[min(62svh,560px)] md:w-auto"
+            />
+            {/* Ravi quotes, Meera listens. Drawn people in front of the phone. */}
+            <span data-person="left" className="pointer-events-none absolute -bottom-2 -left-[22%] z-20 block w-[38%] md:-left-[62%] md:w-[72%]">
+              <img data-rise src="/people/ravi.svg" alt="" width={850} height={1200} className="w-full" />
+            </span>
+            <span data-person="right" className="pointer-events-none absolute -right-[22%] -bottom-2 z-20 block w-[38%] md:-right-[40%] md:w-[60%]">
+              <img data-rise src="/people/meera.svg" alt="" width={850} height={1200} className="w-full" />
+            </span>
+            <span
+              data-bubble
+              className="absolute top-3 left-[10%] z-30 grid rounded-2xl rounded-bl-sm bg-slip px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_12px_28px_-14px_rgb(21_27_54/0.5)] ring-1 ring-rule md:top-[12%] md:-left-[58%] md:text-base"
+            >
+              {LANGS.map((l, i) => (
+                <span key={l.code} data-say={i} lang={l.short} className="flex items-baseline gap-2 whitespace-nowrap [grid-area:1/1]">
+                  {SAMPLE[l.code].kb}
+                  <Rupees paise={150000} />
+                </span>
+              ))}
+            </span>
+          </div>
         </div>
         <p className="hidden items-center justify-center gap-2 pb-6 text-sm font-medium text-ink-faint sm:flex motion-reduce:hidden">
           <ChevronDown aria-hidden className="size-4" />
@@ -174,13 +367,13 @@ function PortalHero() {
       >
         {/* What shows through the closed portal: a recording in progress. */}
         <div data-preview aria-hidden className="absolute flex flex-col items-center justify-center gap-3 p-4 text-center md:gap-6 md:p-6 motion-reduce:hidden">
-          <p className="text-sm text-on-stage-soft">{SHOP}</p>
-          <span className="grid size-14 place-items-center rounded-full bg-stamp text-white md:size-20">
+          <p className="hidden text-sm text-on-stage-soft md:block">{SHOP}</p>
+          <span className="mt-6 grid size-14 md:mt-0 place-items-center rounded-full bg-stamp text-white md:size-20">
             <Mic className="size-7 md:size-9" />
           </span>
           <span className="flex h-10 items-center gap-1">
             {BARS.map((h, i) => (
-              <span key={i} className="w-1 rounded-full bg-on-stage" style={{ height: `${h * 100}%` }} />
+              <span key={i} data-live-bar className="w-1 origin-center rounded-full bg-on-stage" style={{ height: `${h * 100}%` }} />
             ))}
           </span>
           <p className="amount font-semibold">
@@ -207,6 +400,7 @@ function PortalHero() {
                     <span key={i} data-bar className="w-0.5 origin-center rounded-full bg-stamp" style={{ height: `${h * 100}%` }} />
                   ))}
                 </span>
+                <Avatar name="ravi" />
                 {TECH}, {t('provider')}
               </figcaption>
               <blockquote lang="kn" className="mt-1.5 text-[1.05rem] leading-relaxed sm:text-lg">
@@ -254,15 +448,16 @@ function PortalHero() {
                 </div>
                 <ul className="mt-4 grid grid-cols-2 gap-3 border-t border-dashed border-rule pt-3 text-sm">
                   {[
-                    [CUST, t('customer')],
-                    [TECH, t('provider')],
-                  ].map(([name, role]) => (
+                    [CUST, t('customer'), 'meera'],
+                    [TECH, t('provider'), 'ravi'],
+                  ].map(([name, role, face]) => (
                     <li key={name} className="flex items-center gap-2">
                       <span className="relative grid size-6 shrink-0 place-items-center rounded-full border-2 border-dashed border-ink-faint">
                         <span data-tick className="absolute inset-[-2px] grid place-items-center rounded-full bg-match text-slip">
                           <Check aria-hidden className="size-3.5" strokeWidth={3.5} />
                         </span>
                       </span>
+                      <Avatar name={face} />
                       <span className="min-w-0 leading-tight">
                         <span className="block font-semibold">{name}</span>
                         <span className="text-ink-soft">{role}</span>
@@ -488,6 +683,8 @@ export default function Home() {
     <div className="min-h-dvh overflow-x-clip">
       <main>
         <PortalHero />
+        <Ticker />
+        <Cast />
         <Listen />
         <BillShowcase />
         <section className="mx-auto max-w-6xl px-4 py-[72px] sm:px-6 md:py-[120px]">

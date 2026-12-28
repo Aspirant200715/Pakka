@@ -157,6 +157,11 @@ const en = {
   tipDraft: 'Tip: tap a line to see the words it came from. Start typing a part name for suggestions.',
   tipShare: 'Tip: the other person can be next to you. Show them this screen or send the link.',
   trySample: 'Try a sample',
+  castTitle: 'Every counter, every language',
+  castBody: 'Technicians and customers speak the language they think in. Pakka keeps the numbers the same for both.',
+  castLaptop: 'Laptop technician',
+  castAc: 'AC mechanic',
+  castMobile: 'Mobile repair',
   billPhotoAlt: 'Photo of a handwritten final bill from Sri Laptop Care with three lines and a total of 2,200 rupees',
   spokenGloss: 'Keyboard replacement 1500 rupees, service charge 300. Ready by 31 December, three months warranty.',
   scrollHint: 'Scroll to watch a quote become pakka',
@@ -409,6 +414,11 @@ const hi: Partial<Dict> = {
   reviseCta: 'कोटेशन अपडेट करें',
   askAboutBill: 'अंतर के बारे में पूछिए',
   billQuestion: 'बिल हमारे द्वारा पुष्टि किए गए मूल्य से भिन्न है। परिवर्तन क्या हैं, कृपया बताइए।',
+  castTitle: 'हर काउंटर, हर भाषा',
+  castBody: 'तकनीशियन और ग्राहक जिस भाषा में सोचते हैं, उसी भाषा में बात करते हैं। Pakka दोनों के लिए संख्याएँ समान रखता है।',
+  castLaptop: 'लैपटॉप तकनीशियन',
+  castAc: 'ए.सी. मैकेनिक',
+  castMobile: 'मोबाइल रिपेयर',
 }
 
 const bn: Partial<Dict> = {
@@ -605,6 +615,11 @@ const bn: Partial<Dict> = {
   spokenGloss: 'কীবোর্ড প্রতিস্থাপন 1500 টাকা, পরিষেবা চার্জ 300। 31শে ডিসেম্বর নাগাদ প্রস্তুত, তিন মাসের ওয়ারেন্টি।',
   waitingQuoteBody: 'অন্য ব্যক্তি এখনও এটি প্রস্তুত করছেন। এই পেইজটি নিজের মতো আপডেট হয়।',
   workingBody: 'কিছুক্ষণ সময় লাগবে। আপনি এই পর্দায় থেকে থাকতে পারেন।',
+  castTitle: 'প্রতিটি কাউন্টার, প্রতিটি ভাষা',
+  castBody: 'প্রযুক্তিবিদ এবং গ্রাহকরা যে ভাষায় চিন্তা করেন সেই ভাষায় কথা বলেন। Pakka দুজনের জন্যই সংখ্যাগুলিকে একই রাখে।',
+  castLaptop: 'ল্যাপটপ টেকনিশিয়ান',
+  castAc: 'এসি মেকানিক',
+  castMobile: 'মোবাইল মেরামত',
 }
 
 const kn: Partial<Dict> = {
@@ -801,6 +816,11 @@ const kn: Partial<Dict> = {
   reviseCta: 'ಕೊಟೇಶನ್ ಅನ್ನು ನವೀಕರಿಸಿ',
   askAboutBill: 'ವ್ಯತ್ಯಾಸದ ಬಗ್ಗೆ ವಿಚಾರಿಸಿ',
   billQuestion: 'ನಾವು ದೃಢಪಡಿಸಿದ ಕೊಟೇಶನ್‌ಗಿಂತ ಈ ಬಿಲ್ ಭಿನ್ನವಾಗಿದೆ. ಬದಲಾವಣೆಗಳನ್ನು ವಿವರಿಸುತ್ತೀರಾ?',
+  castTitle: 'ಪ್ರತಿಯೊಂದು ಕೌಂಟರ್, ಪ್ರತಿಯೊಂದು ಭಾಷೆ',
+  castBody: 'ತಂತ್ರಜ್ಞರು ಮತ್ತು ಗ್ರಾಹಕರು ತಾವು ಯೋಚಿಸುವ ಭಾಷೆಯಲ್ಲಿಯೇ ಮಾತನಾಡುತ್ತಾರೆ. Pakka ಇಬ್ಬರಿಗೂ ಸಂಖ್ಯೆಗಳನ್ನು ಒಂದೇ ಆಗಿ ಇಡುತ್ತದೆ.',
+  castLaptop: 'ಲ್ಯಾಪ್ಟಾಪ್ ತಂತ್ರಜ್ಞ',
+  castAc: 'ಏರ್ ಕಂಡಿಷನರ್ ತಂತ್ರಜ್ಞ',
+  castMobile: 'ಮೊಬೈಲ್ ದುರಸ್ತಿ',
 }
 
 const te: Partial<Dict> = {
@@ -999,6 +1019,11 @@ const te: Partial<Dict> = {
   reviseCta: 'కోట్ నవీకరించండి',
   askAboutBill: 'తేడా గురించి అడగండి',
   billQuestion: 'మేము ధృవీకరించిన కోట్కు ఈ బిల్లు భిన్నంగా ఉంటుంది. మార్పులు ఏమిటో వివరించండి.',
+  castTitle: 'ప్రతి కౌంటర్, ప్రతి భాష',
+  castBody: 'సాంకేతిక నిపుణులు మరియు వినియోగదారులు వారు ఆలోచించే భాషలో మాట్లాడతారు. Pakka ఇద్దరికీ సంఖ్యలను ఒకేలా ఉంచుతుంది.',
+  castLaptop: 'ల్యాప్టాప్ టెక్నీషియన్',
+  castAc: 'ఎయిర్ కండీషనర్ మెకానిక్',
+  castMobile: 'మొబైల్ మరమ్మత్తు',
 }
 
 const gu: Partial<Dict> = {
@@ -1197,6 +1222,11 @@ const gu: Partial<Dict> = {
   askAboutBill: 'તફાવત વિશે પૂછો',
   billQuestion: 'બિલ અમારા ક્વોટેશનથી અલગ છે. ફેરફારો સમજાવશો.',
   statusMatched: 'સંમત થયા મુજબ',
+  castTitle: 'દરેક કાઉન્ટર, દરેક ભાષા',
+  castBody: 'ટેક્નિશિયન અને ગ્રાહકો જે ભાષામાં વિચારે છે તે ભાષામાં વાત કરે છે. Pakka બંને માટે સંખ્યાઓને સમાન રાખે છે.',
+  castLaptop: 'લેપટોપ ટેકનિશિયન',
+  castAc: 'એર કન્ડીશનીંગ મિકેનિક',
+  castMobile: 'મોબાઈલ સમારકામ',
 }
 
 const DICTS: Record<Lang, Partial<Dict>> = { 'en-IN': en, 'hi-IN': hi, 'bn-IN': bn, 'kn-IN': kn, 'te-IN': te, 'gu-IN': gu }
