@@ -200,6 +200,8 @@ class QuoteVersion(Base):
     version_no: Mapped[int] = mapped_column(Integer, nullable=False)
     parent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     canonical_json: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    # Evidence, provenance and review notes behind the terms; not part of the hashed agreement.
+    annotations: Mapped[dict | None] = mapped_column(JSONB)
     serializer_version: Mapped[int] = mapped_column(Integer, nullable=False)
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     reason: Mapped[str | None] = mapped_column(String(500))

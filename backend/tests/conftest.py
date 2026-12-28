@@ -108,3 +108,65 @@ async def join(api, owner: dict, role="provider", lang="kn-IN") -> dict:
     )
     assert r.status_code == 200, r.text
     return r.json()
+
+
+QUOTE_TEXT = "keyboard replacement 1500, service 300, kal delivery, 3 months warranty, GST included"
+
+
+def draft_body(evidence_id: str, *, service_paise: int = 30000) -> dict:
+    return {
+        "items": [
+            {
+                "id": "l1",
+                "label": "keyboard replacement",
+                "quantity": 1,
+                "unit_paise": 150000,
+                "line_paise": 150000,
+                "evidence": [
+                    {"evidence_id": evidence_id, "start": 0, "end": 25, "quote": "keyboard replacement 1500"}
+                ],
+            },
+            {
+                "id": "l2",
+                "label": "service",
+                "quantity": 1,
+                "unit_paise": service_paise,
+                "line_paise": service_paise,
+                "evidence": [{"evidence_id": evidence_id, "start": 27, "end": 38, "quote": "service 300"}],
+            },
+        ],
+        "tax_paise": 0,
+        "tax_inclusive": True,
+        "warranty": {"value": 3, "unit": "months"},
+        "delivery": {"due_date": "2026-12-31", "source_phrase": "kal", "needs_confirmation": False},
+    }
+
+
+async def make_draft(api, owner: dict, **kw) -> dict:
+    tx, h = owner["transaction_id"], bearer(owner["owner_token"])
+    ev = (
+        await api.post(
+            f"/api/v1/transactions/{tx}/evidence", data={"kind": "text", "text": QUOTE_TEXT}, headers=h
+        )
+    ).json()["evidence_id"]
+    cur = (await api.get(f"/api/v1/transactions/{tx}", headers=h)).json()
+    lock = await api.get(f"/api/v1/transactions/{tx}/draft", headers=h)
+    lock_version = lock.json()["lock_version"] if lock.status_code == 200 else 0
+    r = await api.post(
+        f"/api/v1/transactions/{tx}/draft",
+        json={"draft": draft_body(ev, **kw), "expected_lock_version": lock_version},
+        headers=h,
+    )
+    assert r.status_code == 200, r.text
+    assert cur["id"] == tx
+    return r.json()
+
+
+async def propose(api, owner: dict, expected=None, key: str | None = None, **body):
+    import uuid as _uuid
+
+    return await api.post(
+        f"/api/v1/transactions/{owner['transaction_id']}/versions",
+        json={"expected_current_version_id": expected, **body},
+        headers={**bearer(owner["owner_token"]), "Idempotency-Key": key or _uuid.uuid4().hex},
+    )
