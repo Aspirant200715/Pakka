@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pakka, type Session } from '../api/pakka'
 import { Button, Check, Notice, Spinner } from '../components/ui'
+import { LiveWave } from '../components/LiveWave'
 import { useErrorText, useJob } from '../hooks'
 import { useT } from '../i18n'
 
@@ -27,6 +28,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
   const [sttJob, setSttJob] = useState<string | null>(null)
   const [extractJob, setExtractJob] = useState<string | null>(null)
   const recorder = useRef<MediaRecorder | null>(null)
+  const [liveStream, setLiveStream] = useState<MediaStream | null>(null)
   const timer = useRef<number | null>(null)
   const audioUrl = useMemo(() => (blob ? URL.createObjectURL(blob) : null), [blob])
   useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl) }, [audioUrl])
@@ -54,13 +56,15 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
     setError(null)
     setBlob(null)
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      setLiveStream(stream)
       const mime = pickMime()
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
       const chunks: Blob[] = []
       rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
       rec.onstop = () => {
         stream.getTracks().forEach((tr) => tr.stop())
+        setLiveStream(null)
         setBlob(new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }))
         setRecording(false)
         if (timer.current) clearInterval(timer.current)
@@ -165,6 +169,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
       {mode === 'record' ? (
         <div className="mt-4">
           <p className="text-ink-soft">{t('recordHint')}</p>
+          <p className="mt-1 text-sm text-ink-faint">{t('tipCapture')}</p>
           <div className="mt-6 flex flex-col items-center gap-4 rounded-[var(--radius-control)] bg-slip px-4 py-8 ring-1 ring-rule">
             <RecordButton
               recording={recording}
@@ -173,6 +178,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
               onStop={() => recorder.current?.stop()}
               labels={{ start: blob ? t('recordAgain') : t('record'), stop: t('stop'), recording: t('recording') }}
             />
+            {recording && <LiveWave stream={liveStream} />}
             {audioUrl && !recording && <audio controls src={audioUrl} className="w-full max-w-sm" />}
           </div>
           {blob && !recording && (
@@ -203,9 +209,16 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
             placeholder={t('typePlaceholder')}
             className="mt-2 w-full rounded-[var(--radius-control)] bg-slip px-4 py-3 text-lg ring-1 ring-inset ring-rule placeholder:text-ink-faint focus:ring-2 focus:ring-ink focus:outline-none"
           />
-          <Button disabled={text.trim().length < 3} busy={busy} onClick={submitText} className="mt-4 w-full sm:w-auto">
-            {t('saveTyped')}
-          </Button>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button disabled={text.trim().length < 3} busy={busy} onClick={submitText} className="w-full sm:w-auto">
+              {t('saveTyped')}
+            </Button>
+            {!text && (
+              <Button tone="secondary" onClick={() => setText(t('typePlaceholder'))}>
+                {t('trySample')}
+              </Button>
+            )}
+          </div>
           {canRecord && (
             <Button tone="quiet" className="mt-4 block" onClick={() => setMode('record')}>
               {t('record')}

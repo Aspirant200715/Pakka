@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, newKey, pakka, type Draft, type Evidence, type Item, type Session, type Version } from '../api/pakka'
 import { Button, Check, Notice, Rupees, Spinner, formatInr } from '../components/ui'
+import { SuggestInput } from '../components/SuggestInput'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
 
@@ -129,6 +130,7 @@ export function DraftEditor({
           {t('draftTitle')}
         </h2>
         <p className="mt-1 text-ink-soft">{t('draftBody')}</p>
+        <p className="mt-2 text-sm text-ink-faint">{t('tipDraft')}</p>
       </div>
 
       {evidence.filter((e) => e.source_text).map((e) => (
@@ -152,12 +154,11 @@ export function DraftEditor({
                 onMouseEnter={() => setFocus(r.id)}
               >
                 <div className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2 sm:grid-cols-[1fr_4.5rem_7.5rem_2.5rem] sm:gap-3">
-                  <input
-                    aria-label={t('item')}
+                  <SuggestInput
+                    label={t('item')}
                     value={r.label}
-                    maxLength={120}
-                    onChange={(e) => updateRow(r.id, { label: e.target.value })}
-                    className="col-span-2 min-h-11 rounded-lg bg-paper px-3 font-medium ring-1 ring-inset ring-rule focus:ring-2 focus:ring-ink focus:outline-none sm:col-span-1"
+                    onChange={(v) => updateRow(r.id, { label: v })}
+                    className="col-span-2 sm:col-span-1"
                   />
                   <button
                     type="button"
