@@ -32,6 +32,7 @@ from app.schemas import (
     TransactionView,
     UpdateMeIn,
 )
+from app.services.purge import purge_transaction
 
 router = APIRouter(tags=["transactions"])
 
@@ -245,3 +246,15 @@ async def exchange_invite(
     await notify(db, tx.id, "participant_joined", role=participant.role)
     await db.commit()
     return ExchangeOut(transaction_id=tx.id, role=participant.role, session_token=token, expires_at=expires)
+
+
+@router.delete("/transactions/{tx_id}")
+async def delete_transaction(
+    tx_id: uuid.UUID, actor: Actor = Depends(tx_owner), db: AsyncSession = Depends(get_session)
+) -> dict:
+    """Revoke every link and remove recordings, transcripts, bills and notes. Cannot be undone."""
+    await db.get(Transaction, tx_id, with_for_update=True)  # parent lock first
+    await notify(db, tx_id, "transaction_deleted")
+    await purge_transaction(db, tx_id)
+    await db.commit()
+    return {"id": str(tx_id), "state": "DELETED"}

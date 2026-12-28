@@ -79,3 +79,35 @@ class RequestContextMiddleware:
                     "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
                 },
             )
+
+
+API_HEADERS = [
+    (b"x-content-type-options", b"nosniff"),
+    (b"referrer-policy", b"no-referrer"),
+    (b"x-frame-options", b"DENY"),
+    (b"content-security-policy", b"default-src 'none'; frame-ancestors 'none'"),
+    (b"cross-origin-resource-policy", b"same-site"),
+    (b"cache-control", b"no-store"),  # responses can carry one-time secrets and personal data
+]
+
+
+class SecurityHeadersMiddleware:
+    def __init__(self, app: ASGIApp, hsts: bool) -> None:
+        self.app = app
+        self.extra = API_HEADERS + (
+            [(b"strict-transport-security", b"max-age=63072000; includeSubDomains")] if hsts else []
+        )
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_wrapper(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = message.setdefault("headers", [])
+                present = {k.lower() for k, _ in headers}
+                headers.extend((k, v) for k, v in self.extra if k not in present)
+            await send(message)
+
+        await self.app(scope, receive, send_wrapper)

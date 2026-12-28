@@ -98,6 +98,7 @@ async def upload_bill(
     if mime == "application/pdf" and pdf_pages(data) > MAX_PDF_PAGES:
         raise ApiError(413, "TOO_MANY_PAGES", "PDF bills can have at most 3 pages.")
 
+    tx = await db.get(Transaction, tx_id, with_for_update=True)  # parent lock first
     version = await db.get(QuoteVersion, approved_version_id)
     if version is None or version.tx_id != tx_id:
         raise ApiError(404, "NOT_FOUND", "Quote version not found.")
@@ -106,7 +107,6 @@ async def upload_bill(
             409, "VERSION_NOT_APPROVED", "Compare bills only against a quote both of you confirmed."
         )
 
-    tx = await db.get(Transaction, tx_id, with_for_update=True)
     digest = hashlib.sha256(data).hexdigest()
     ev = Evidence(
         tx_id=tx_id,
