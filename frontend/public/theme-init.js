@@ -2,4 +2,6 @@
 try {
   var t = localStorage.getItem('pakka.theme')
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
-} catch (e) {}
+} catch {
+  // storage blocked: fall back to the device theme
+}
