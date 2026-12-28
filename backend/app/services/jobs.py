@@ -62,7 +62,7 @@ async def succeed(db: AsyncSession, job_id: uuid.UUID, owner: str, result: dict)
         text(
             "UPDATE jobs SET state = 'SUCCEEDED', result = CAST(:result AS jsonb), lease_owner = NULL, "
             "lease_until = NULL, updated_at = now() "
-            "WHERE id = :id AND lease_owner = :owner AND state = 'RUNNING' RETURNING id"
+            "WHERE id = :id AND lease_owner = :owner AND state IN ('RUNNING', 'SUBMITTED') RETURNING id"
         ),
         {"id": job_id, "owner": owner, "result": _json(result)},
     )
@@ -73,7 +73,7 @@ async def fail(db: AsyncSession, job_id: uuid.UUID, owner: str, code: str, *, un
     await db.execute(
         text(
             "UPDATE jobs SET state = :state, error_code = :code, lease_owner = NULL, lease_until = NULL, "
-            "updated_at = now() WHERE id = :id AND lease_owner = :owner AND state = 'RUNNING'"
+            "updated_at = now() WHERE id = :id AND lease_owner = :owner AND state IN ('RUNNING', 'SUBMITTED')"
         ),
         {
             "id": job_id,
@@ -100,3 +100,43 @@ async def requeue(db: AsyncSession, job_id: uuid.UUID, tx_id: uuid.UUID) -> bool
 
 def _json(value: dict) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+async def mark_submitted(db: AsyncSession, job_id: uuid.UUID, owner: str, provider_job_id: str) -> bool:
+    """Record the provider's job id the moment it is known, so a restart can resume, not resubmit."""
+    done = await db.scalar(
+        text(
+            "UPDATE jobs SET state = 'SUBMITTED', provider_job_id = :pid, lease_until = :until, "
+            "next_poll_at = now(), updated_at = now() "
+            "WHERE id = :id AND lease_owner = :owner AND state = 'RUNNING' RETURNING id"
+        ),
+        {"id": job_id, "owner": owner, "pid": provider_job_id[:200], "until": datetime.now(UTC) + LEASE},
+    )
+    await db.commit()
+    return done is not None
+
+
+async def claim_poll(db: AsyncSession, job_id: uuid.UUID, owner: str) -> bool:
+    """Take over polling a SUBMITTED job whose lease is free or expired (e.g. after a restart)."""
+    done = await db.scalar(
+        text(
+            "UPDATE jobs SET lease_owner = :owner, lease_until = :until, updated_at = now() "
+            "WHERE id = :id AND state = 'SUBMITTED' "
+            "AND (lease_until IS NULL OR lease_until < now()) RETURNING id"
+        ),
+        {"id": job_id, "owner": owner, "until": datetime.now(UTC) + LEASE},
+    )
+    await db.commit()
+    return done is not None
+
+
+async def renew(db: AsyncSession, job_id: uuid.UUID, owner: str) -> bool:
+    done = await db.scalar(
+        text(
+            "UPDATE jobs SET lease_until = :until, next_poll_at = now(), updated_at = now() "
+            "WHERE id = :id AND lease_owner = :owner AND state = 'SUBMITTED' RETURNING id"
+        ),
+        {"id": job_id, "owner": owner, "until": datetime.now(UTC) + LEASE},
+    )
+    await db.commit()
+    return done is not None
