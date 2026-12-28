@@ -144,13 +144,6 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
           {file ? t('billChooseAgain') : t('billChoose')}
         </Button>
       </div>
-      {file && (
-        <div className="mt-6">
-          <Check checked={consent} onChange={setConsent}>
-            {t('billConsent')}
-          </Check>
-        </div>
-      )}
       {error && (
         <div className="mt-6">
           <Notice tone="error" title={error} />
@@ -159,6 +152,11 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
       <div className="flex-1" />
       {file && (
         <ActionBar>
+          <div className="w-full">
+            <Check checked={consent} onChange={setConsent}>
+              {t('billConsent')}
+            </Check>
+          </div>
           <Button className="w-full sm:w-auto sm:min-w-48" disabled={!consent} busy={busy} onClick={upload}>
             <FileUp aria-hidden className="size-4" />
             {t('billUpload')}

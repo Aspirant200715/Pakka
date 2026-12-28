@@ -1,3 +1,4 @@
+import { Circle, CircleAlert, CircleCheck } from 'lucide-react'
 import type { Verification } from '../api/pakka'
 import { useT } from '../i18n'
 
@@ -29,5 +30,25 @@ export function Progress({ v }: { v: Verification | null }) {
         ))}
       </ol>
     </nav>
+  )
+}
+
+/** The same five checkpoints as a vertical list, for the desktop side panel. */
+export function StepList({ v }: { v: Verification | null }) {
+  const { t } = useT()
+  const statuses = v?.checkpoints.map((c) => c.status) ?? Array(5).fill('PENDING')
+  return (
+    <ol className="space-y-3">
+      {statuses.map((s, i) => {
+        const Icon = s === 'COMPLETE' ? CircleCheck : s === 'NEEDS_REVIEW' || s === 'STALE' ? CircleAlert : Circle
+        const tone = s === 'COMPLETE' ? 'text-match' : s === 'NEEDS_REVIEW' || s === 'STALE' ? 'text-review' : 'text-ink-faint'
+        return (
+          <li key={KEYS[i]} className="flex items-center gap-3">
+            <Icon aria-hidden className={`size-5 shrink-0 ${tone}`} />
+            <span className={s === 'COMPLETE' ? 'font-medium' : 'text-ink-soft'}>{t(KEYS[i])}</span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

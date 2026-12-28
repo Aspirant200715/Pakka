@@ -1,7 +1,7 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, Check, ChevronDown, CircleCheck, CirclePlus, Gavel, IdCard, Mic, Pause, Play, Scale, Wallet } from 'lucide-react'
+import { ArrowRight, Check, CircleCheck, CirclePlus, Gavel, IdCard, Mic, Pause, Play, Plus, Scale, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { QuoteSlip } from '../components/QuoteSlip'
@@ -432,8 +432,7 @@ function PortalHero() {
         <Header wide />
         <div className="mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-6 px-4 pb-6 sm:gap-8 sm:pb-10 sm:px-6 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-24 xl:gap-32 motion-reduce:py-12">
           <div data-copy>
-            <p className="font-[family-name:var(--font-stamp)] text-xl font-semibold text-stamp">{t('tagline')}</p>
-            <h1 className="mt-2 max-w-[16ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem] xl:text-[4rem]">
+            <h1 className="max-w-[14ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem] xl:text-[4rem]">
               {t('heroTitle')
                 .split(' ')
                 .map((w, i) => (
@@ -448,9 +447,10 @@ function PortalHero() {
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-8">
               <StartLink />
               <a href="#listen" className="btn btn-quiet">
-                {t('demoTitle')}
+                {t('heroListen')}
               </a>
             </div>
+            <p className="mt-5 text-sm text-ink-faint">{t('heroFine')}</p>
           </div>
           <div aria-hidden className="relative mx-auto w-[78%] max-w-sm md:w-auto md:max-w-none motion-reduce:hidden">
             <div
@@ -477,10 +477,6 @@ function PortalHero() {
             </span>
           </div>
         </div>
-        <p className="hidden items-center justify-center gap-2 pb-6 text-sm font-medium text-ink-faint sm:flex motion-reduce:hidden">
-          <ChevronDown aria-hidden className="size-4" />
-          {t('scrollHint')}
-        </p>
       </div>
 
       {/* The portal stage. Clipped to the frame at first; opens to the full screen on scroll. */}
@@ -800,6 +796,30 @@ function BillShowcase() {
   )
 }
 
+/** Short answers to what people ask at the counter. Native disclosure, one open at a time is not enforced. */
+function Faq() {
+  const { t } = useT()
+  const items = [1, 2, 3, 4, 5] as const
+  return (
+    <section className="mx-auto max-w-7xl px-4 pb-[72px] sm:px-6 md:pb-[120px]">
+      <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+        <h2 className="text-[1.75rem] font-bold sm:text-[2.2rem]">{t('faqTitle')}</h2>
+        <div className="divide-y divide-rule border-y border-rule">
+          {items.map((n) => (
+            <details key={n} className="group py-1">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold transition-colors hover:text-ink-soft [&::-webkit-details-marker]:hidden">
+                {t(`faq${n}q`)}
+                <Plus aria-hidden className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-45" />
+              </summary>
+              <p className="max-w-[60ch] pb-5 text-ink-soft">{t(`faq${n}a`)}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   const { t } = useT()
   return (
@@ -833,6 +853,7 @@ export default function Home() {
           </ul>
           <p className="mt-8 max-w-[52ch] text-ink-soft">{t('limitNote')}</p>
         </section>
+        <Faq />
         <section className="bg-stage text-on-stage">
           <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 px-4 py-[72px] sm:px-6 md:flex-row md:items-end md:justify-between md:py-[120px]">
             <div>
@@ -851,7 +872,9 @@ export default function Home() {
       </main>
       <footer className="bg-stage text-on-stage-soft">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-on-stage/10 px-4 py-6 text-sm sm:px-6">
-          <span>{t('footer')}</span>
+          <span>
+            <span className="font-semibold text-on-stage">{t('tagline')}</span> {t('footer')}
+          </span>
           <span>Speech, translation and reading by Sarvam AI</span>
         </div>
       </footer>

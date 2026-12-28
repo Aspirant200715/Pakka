@@ -15,11 +15,12 @@ import { Button, Header, Notice, ScreenHeader, Spinner } from '../components/ui'
 import { BillCheck } from '../features/BillCheck'
 import { Capture } from '../features/Capture'
 import { DraftEditor } from '../features/DraftEditor'
-import { Progress } from '../features/Progress'
+import { Progress, StepList } from '../features/Progress'
+import { Face } from '../components/StepArt'
 import { Proposal } from '../features/Proposal'
 import { Share } from '../features/Share'
 import { useErrorText } from '../hooks'
-import { useT } from '../i18n'
+import { LANGS, useT } from '../i18n'
 import { RealtimeProvider, useRealtime } from '../realtime'
 
 export default function Workspace() {
@@ -33,13 +34,57 @@ export default function Workspace() {
   )
 }
 
-function Shell({ children, top }: { children: ReactNode; top?: ReactNode }) {
+function Shell({ children, top, aside }: { children: ReactNode; top?: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header />
-      {top}
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-8 pb-10 sm:px-6">{children}</main>
+      <Header wide={!!aside} />
+      <div className={aside ? 'lg:hidden' : ''}>{top}</div>
+      <div
+        className={`mx-auto flex w-full flex-1 px-4 sm:px-6 ${aside ? 'max-w-3xl lg:grid lg:max-w-7xl lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16' : 'max-w-3xl'}`}
+      >
+        <main className="flex min-w-0 flex-1 flex-col pt-8 pb-10">{children}</main>
+        {aside && (
+          <aside className="hidden lg:block">
+            <div className="sticky top-6 space-y-8 pt-8">{aside}</div>
+          </aside>
+        )}
+      </div>
     </div>
+  )
+}
+
+/** Desktop side panel: where the quote is, and who is on it. Always in view. */
+function SidePanel({ tx, verification, session }: { tx: TransactionView; verification: Verification; session: Session }) {
+  const { t } = useT()
+  const native = (code?: string) => LANGS.find((l) => l.code === code)?.native ?? ''
+  const people = (['provider', 'customer'] as const).map((role) => ({ role, p: tx.participants.find((x) => x.role === role) }))
+  return (
+    <>
+      <section className="rounded-[20px] bg-slip/80 p-5 ring-1 ring-rule backdrop-blur">
+        <h2 className="mb-4 text-sm font-semibold text-ink-soft">{t('stepsDone', { n: verification.complete_count })}</h2>
+        <StepList v={verification} />
+      </section>
+      <section className="rounded-[20px] bg-slip/80 p-5 ring-1 ring-rule backdrop-blur">
+        <ul className="space-y-4">
+          {people.map(({ role, p }) => (
+            <li key={role} className="flex items-center gap-3">
+              <span className="scale-75 origin-left">
+                <Face role={role} done={!!p?.joined} />
+              </span>
+              <span className="-ml-3 min-w-0">
+                <span className="block font-semibold">
+                  {role === 'provider' ? t('provider') : t('customer')}
+                  {role === session.role && <span className="font-normal text-ink-faint"> ({t('you')})</span>}
+                </span>
+                <span lang={p?.preferred_lang.slice(0, 2)} className="text-sm text-ink-soft">
+                  {p ? native(p.preferred_lang) : t('waiting')}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   )
 }
 
@@ -160,20 +205,32 @@ function WorkspaceInner({ session }: { session: Session }) {
   }
 
   return (
-    <Shell top={<Progress v={verification} />}>
+    <Shell
+      top={<Progress v={verification} />}
+      aside={
+        <>
+          <SidePanel tx={tx} verification={verification} session={session} />
+          {isOwner && <DeleteTransaction session={session} compact />}
+        </>
+      }
+    >
       {error && (
         <div className="mb-6">
           <Notice tone="error" title={error} />
         </div>
       )}
       <div className="flex-1">{screen}</div>
-      {isOwner && <DeleteTransaction session={session} />}
+      {isOwner && (
+        <div className="lg:hidden">
+          <DeleteTransaction session={session} />
+        </div>
+      )}
     </Shell>
   )
 }
 
 /** Two-step delete: the first press asks, the second deletes. No browser dialogs. */
-function DeleteTransaction({ session }: { session: Session }) {
+function DeleteTransaction({ session, compact = false }: { session: Session; compact?: boolean }) {
   const { t } = useT()
   const navigate = useNavigate()
   const errorText = useErrorText()
@@ -193,7 +250,7 @@ function DeleteTransaction({ session }: { session: Session }) {
   }
 
   return (
-    <section className="mt-20 border-t border-rule pt-6">
+    <section className={compact ? '' : 'mt-20 border-t border-rule pt-6'}>
       {!asking ? (
         <Button tone="quiet" onClick={() => setAsking(true)} className="text-danger">
           <Trash2 aria-hidden className="size-4" />

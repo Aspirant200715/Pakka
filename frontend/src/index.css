@@ -310,6 +310,15 @@
     padding: 0 1px;
   }
 
+  /* Soft colour glows so the page is not one flat colour: rose top right, amber left, sage bottom. */
+  .glow {
+    background:
+      radial-gradient(42rem 32rem at 88% 4%, color-mix(in srgb, var(--color-stamp) 13%, transparent), transparent 70%),
+      radial-gradient(36rem 30rem at 4% 38%, color-mix(in srgb, var(--color-review) 11%, transparent), transparent 70%),
+      radial-gradient(44rem 30rem at 55% 108%, color-mix(in srgb, var(--color-match) 11%, transparent), transparent 70%);
+    transform: translateY(var(--gy, 0px));
+  }
+
   /* Doodle wallpaper: the tile is a mask, so the pattern is drawn in the ink colour at low strength. */
   .doodles {
     background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);

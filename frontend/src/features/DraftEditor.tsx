@@ -305,11 +305,6 @@ export function DraftEditor({
                 <li key={i}>{issueText(i)}</li>
               ))}
             </ul>
-            <div className="mt-3 text-ink">
-              <Check checked={ack} onChange={setAck}>
-                {t('acknowledge')}
-              </Check>
-            </div>
           </Notice>
         </div>
       )}
@@ -321,6 +316,13 @@ export function DraftEditor({
 
       <div className="flex-1" />
       <ActionBar>
+        {!dirty && draft.issues.length > 0 && (
+          <div className="w-full">
+            <Check checked={ack} onChange={setAck}>
+              {t('acknowledge')}
+            </Check>
+          </div>
+        )}
         <Button
           className="w-full sm:w-auto sm:min-w-56"
           busy={proposing}

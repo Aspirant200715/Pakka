@@ -16,7 +16,7 @@ export function Person({ role, className = '' }: { role: Role; className?: strin
   )
 }
 
-function Face({ role, done = false }: { role: Role; done?: boolean }) {
+export function Face({ role, done = false }: { role: Role; done?: boolean }) {
   return (
     <span className="relative block size-16 shrink-0">
       <span className="block size-16 overflow-hidden rounded-full bg-white ring-2 ring-rule">

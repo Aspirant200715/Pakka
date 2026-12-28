@@ -59,11 +59,6 @@ export default function Join() {
             <section className="mt-10 max-w-[60ch]">
               <h2 className="text-lg font-semibold">{t('consentTitle')}</h2>
               <p className="mt-2 text-[0.95rem] text-ink-soft">{t('consentBody')}</p>
-              <div className="mt-4">
-                <Check checked={agreed} onChange={setAgreed}>
-                  {t('consentAgree')}
-                </Check>
-              </div>
             </section>
             {error && (
               <div className="mt-6">
@@ -72,6 +67,11 @@ export default function Join() {
             )}
             <div className="flex-1" />
             <ActionBar>
+              <div className="w-full">
+                <Check checked={agreed} onChange={setAgreed}>
+                  {t('consentAgree')}
+                </Check>
+              </div>
               <Button className="w-full sm:w-auto sm:min-w-48" disabled={!agreed} busy={busy} onClick={open}>
                 {t('joinCta')}
               </Button>

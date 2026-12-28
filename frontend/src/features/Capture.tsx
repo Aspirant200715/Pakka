@@ -205,13 +205,15 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
             <div className="h-16 w-full max-w-sm text-stamp">{recording && <LiveWave stream={liveStream} />}</div>
             {audioUrl && !recording && <audio controls src={audioUrl} className="w-full max-w-sm" />}
           </div>
-          {blob && !recording && (
-            <Check checked={consent} onChange={setConsent}>
-              {t('recordConsent')}
-            </Check>
-          )}
           <div className="flex-1" />
           <ActionBar>
+            {blob && !recording && (
+              <div className="w-full">
+                <Check checked={consent} onChange={setConsent}>
+                  {t('recordConsent')}
+                </Check>
+              </div>
+            )}
             {blob && !recording && (
               <Button className="w-full sm:w-auto sm:min-w-48" disabled={!consent} busy={busy} onClick={submitAudio}>
                 {t('upload')}

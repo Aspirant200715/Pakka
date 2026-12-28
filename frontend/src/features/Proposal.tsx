@@ -2,7 +2,7 @@ import { Check as CheckIcon, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { newKey, pakka, type Lang, type Readback, type Role, type Session, type Version } from '../api/pakka'
 import { ConfirmArt } from '../components/StepArt'
-import { Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
+import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useRealtime } from '../realtime'
 import { useT } from '../i18n'
@@ -190,22 +190,9 @@ export function Proposal({
         <Notice tone="match">{t('confirmedBody', { n: version.version_no, d: version.sha256.slice(0, 12) })}</Notice>
       ) : (
         !mine && version.is_current && (
-          <div className="space-y-4 border-t border-rule pt-8">
-            <h2 className="text-2xl font-bold">{t('confirmTitle')}</h2>
-            <p className="text-ink-soft">{t('confirmBody', { n: version.version_no })}</p>
-            <Check checked={checked} onChange={setChecked}>
-              {t('confirmCheck')}
-            </Check>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button disabled={!checked} busy={busy} onClick={confirm}>
-                {t('confirm')}
-              </Button>
-              <Button tone="quiet" onClick={() => setAsking((a) => !a)}>
-                {t('requestChange')}
-              </Button>
-            </div>
+          <>
             {asking && (
-              <div className="space-y-3">
+              <div className="space-y-3 border-t border-rule pt-6">
                 <label htmlFor="reason" className="font-semibold">
                   {t('changeReason')}
                 </label>
@@ -222,7 +209,21 @@ export function Proposal({
                 </Button>
               </div>
             )}
-          </div>
+            {/* Everything needed to confirm stays on screen. */}
+            <ActionBar>
+              <div className="w-full">
+                <Check checked={checked} onChange={setChecked}>
+                  {t('confirmCheck')}
+                </Check>
+              </div>
+              <Button className="flex-1 sm:min-w-48 sm:flex-none" disabled={!checked} busy={busy} onClick={confirm}>
+                {t('confirm')}
+              </Button>
+              <Button tone="quiet" onClick={() => setAsking((a) => !a)}>
+                {t('requestChange')}
+              </Button>
+            </ActionBar>
+          </>
         )
       )}
       {sent && <Notice tone="info" title={t('requestSent')} />}
