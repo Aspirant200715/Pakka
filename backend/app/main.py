@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -21,7 +22,8 @@ from app.api import (
 from app.config import Settings, get_settings
 from app.db import build_engine
 from app.errors import install_error_handlers
-from app.log import RequestContextMiddleware, configure_logging
+from app.log import RequestContextMiddleware, SecurityHeadersMiddleware, configure_logging
+from app.services.purge import retention_loop
 from app.services.sarvam import SarvamClient
 
 API_PREFIX = "/api/v1"
@@ -37,7 +39,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.sarvam = SarvamClient(settings) if settings.sarvam_api_key else None
         app.state.hub = realtime.Hub(settings)
         app.state.hub.start()
+        retention = (
+            asyncio.create_task(retention_loop(app.state.sessionmaker, settings))
+            if app.state.sessionmaker is not None and settings.app_env != "test"
+            else None
+        )
         yield
+        if retention is not None:
+            retention.cancel()
         await app.state.hub.stop()
         if app.state.sarvam is not None:
             await app.state.sarvam.aclose()
@@ -66,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         expose_headers=["X-Request-ID", "Retry-After"],
         max_age=600,
     )
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.app_env == "production")
     app.add_middleware(RequestContextMiddleware)
 
     app.include_router(health.router)

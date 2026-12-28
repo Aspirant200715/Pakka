@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     sarvam_max_concurrency: int = 3
     sarvam_max_retries: int = 2
 
+    # Retention: raw recordings and bill images, then whole transactions.
+    retention_media_days: int = 7
+    retention_record_days: int = 30
+
     @property
     def origins(self) -> list[str]:
         return [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
