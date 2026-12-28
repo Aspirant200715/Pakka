@@ -175,3 +175,16 @@ async def test_transaction_creation_is_rate_limited(api):
     last = await api.post(f"{API}/transactions", json=body)
     assert last.status_code == 429 and int(last.headers["retry-after"]) >= 1
     assert last.json()["retryable"] is True
+
+
+async def test_expired_session_is_not_shown_as_joined(api, db):
+    owner = await start_tx(api)
+    provider = await join(api, owner)
+    await db.execute(
+        update(Capability)
+        .where(Capability.token_hash == hashlib.sha256(provider["session_token"].encode()).hexdigest())
+        .values(expires_at=datetime.now(UTC) - timedelta(seconds=1))
+    )
+    await db.commit()
+    r = await api.get(f"{API}/transactions/{owner['transaction_id']}", headers=bearer(owner["owner_token"]))
+    assert {p["role"]: p["joined"] for p in r.json()["participants"]} == {"customer": True, "provider": False}

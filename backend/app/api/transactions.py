@@ -89,6 +89,7 @@ async def get_transaction(
                     Capability.participant_id.in_([p.id for p in participants]),
                     Capability.scope.in_(("owner", "participant")),
                     Capability.revoked_at.is_(None),
+                    Capability.expires_at > now(),
                 )
             )
         ).all()
