@@ -86,6 +86,7 @@
   }
 
   html {
+    overflow-x: clip;
     background-color: var(--color-paper);
     /* Fine paper grain; a tiny inline noise tile. */
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -311,6 +312,16 @@
     padding: 0 1px;
   }
 
+  /* Doodle wallpaper: the tile is a mask, so the pattern is drawn in the ink colour at low strength. */
+  .doodles {
+    background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    mask-image: url('/bg/doodles.svg');
+    mask-size: 360px 360px;
+    mask-repeat: repeat;
+    mask-position: var(--dx, 0px) var(--dy, 0px);
+    transition: mask-position 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
   /* Voice waveform bars (decorative, paused under reduced motion). */
   .voice-bars {
     display: inline-flex;
@@ -342,9 +353,16 @@
     position: sticky;
     bottom: 0;
     z-index: 30;
-    padding: 0.875rem 0 calc(0.875rem + env(safe-area-inset-bottom) + var(--kb-inset, 0px));
-    background: color-mix(in srgb, var(--color-paper) 92%, transparent);
-    backdrop-filter: blur(8px);
-    border-top: 1px solid var(--color-rule);
+    padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom) + var(--kb-inset, 0px));
+  }
+  /* The bar's surface spans the full screen width so it never reads as a box inside the column. */
+  .action-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    background: color-mix(in srgb, var(--color-paper) 82%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid color-mix(in srgb, var(--color-rule) 70%, transparent);
   }
 }
