@@ -414,3 +414,30 @@ class RateLimit(Base):
     count: Mapped[int] = mapped_column(Integer, nullable=False)
 
     __table_args__ = (CheckConstraint("count > 0", name="count"),)
+
+
+class Readback(Base):
+    """Cached display artifact: what a participant was shown and heard for a frozen version."""
+
+    __tablename__ = "readbacks"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tx_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    lang: Mapped[str] = mapped_column(String(8), nullable=False)
+    labels: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    audio: Mapped[bytes | None] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (
+        UniqueConstraint("version_id", "lang"),
+        CheckConstraint(_sha256("sha256"), name="sha256"),
+        CheckConstraint("lang ~ '^[a-z]{2}-IN$'", name="lang"),
+        ForeignKeyConstraint(
+            ["tx_id", "version_id"],
+            ["quote_versions.tx_id", "quote_versions.id"],
+            name="fk_readbacks_version",
+        ),
+    )
