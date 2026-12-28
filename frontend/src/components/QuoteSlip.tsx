@@ -72,7 +72,7 @@ export function QuoteSlip({
         {children}
         {footer && <div className="mt-4 border-t border-dashed border-rule pt-3 text-sm text-ink-faint">{footer}</div>}
         {stamp && (
-          <div className="pointer-events-none absolute right-4 bottom-14 sm:right-8">
+          <div className="pointer-events-none absolute right-3 bottom-1 sm:right-6">
             <Stamp text={stamp} animate={stampAnimate} />
           </div>
         )}
