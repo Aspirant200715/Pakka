@@ -22,9 +22,34 @@ class Settings(BaseSettings):
     db_pool_size: int = 5
     db_max_overflow: int = 2
 
+    # Sarvam (server only). Model ids and limits are configurable; defaults verified against docs.sarvam.ai.
+    sarvam_base_url: str = "https://api.sarvam.ai"
+    sarvam_stt_model: str = "saaras:v4"
+    sarvam_llm_model: str = "sarvam-105b"
+    sarvam_llm_reasoning: str | None = "low"  # "low" | "medium" | "high" | None (off)
+    sarvam_translate_model: str = "mayura:v1"
+    sarvam_tts_model: str = "bulbul:v4-flash"
+    sarvam_decision_model: str = "sarvam-prism"
+    # language -> Bulbul v4-flash speaker; "numbers"/"customer" personas read amounts clearly.
+    sarvam_tts_speakers: dict[str, str] = {
+        "en-IN": "ishita_en_numbers",
+        "hi-IN": "ishita_hi_numbers",
+        "kn-IN": "sahana_kn_customer",
+        "bn-IN": "roopa_bn_conversational",
+    }
+    supported_languages: str = "en-IN,hi-IN,kn-IN,bn-IN"
+    sarvam_connect_timeout_s: float = 5.0
+    sarvam_read_timeout_s: float = 45.0
+    sarvam_max_concurrency: int = 3
+    sarvam_max_retries: int = 2
+
     @property
     def origins(self) -> list[str]:
         return [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
+
+    @property
+    def languages(self) -> list[str]:
+        return [lang.strip() for lang in self.supported_languages.split(",") if lang.strip()]
 
     def missing_required(self) -> list[str]:
         """Names (never values) of absent or unsafe settings."""
