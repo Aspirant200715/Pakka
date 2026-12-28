@@ -156,7 +156,12 @@ async def run_compare(
             tx_id=actor.tx_id,
             approved_version_id=version.id,
             bill_id=bill.id,
-            results={**result, "mapping": mapping, "unresolved": sorted(unresolved)},
+            results={
+                **result,
+                "mapping": mapping,
+                "unresolved": sorted(unresolved),
+                "bill_sha": _sha(reviewed),
+            },
             approved_total_paise=result["approved_total_paise"],
             billed_total_paise=result["billed_total_paise"],
             delta_paise=result["delta_paise"],
