@@ -15,7 +15,7 @@ test('two parties confirm the same frozen quote', async ({ browser }) => {
 
   await customer.goto('/')
   await shot(customer, '01-landing-bn')
-  await customer.getByRole('link', { name: 'কোটেশন শুরু করুন' }).click()
+  await customer.getByRole('link', { name: 'কোটেশন শুরু করুন' }).first().click()
   await customer.getByText('আমি গ্রাহক').click()
   await customer.getByText('আমি বুঝেছি এবং রাজি').click()
   await shot(customer, '02-start')

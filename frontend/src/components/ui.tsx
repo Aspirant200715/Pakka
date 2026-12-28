@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LANGS, useT, type Lang } from '../i18n'
+import { ThemeToggle } from './ThemeToggle'
 
 type Tone = 'primary' | 'secondary' | 'quiet' | 'danger'
 
@@ -85,9 +86,10 @@ export function Header({ right }: { right?: ReactNode }) {
   return (
     <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 pt-4 pb-2 sm:px-6">
       <Wordmark />
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         {right}
         <LangPicker value={lang} onChange={setLang} />
+        <ThemeToggle />
       </div>
     </header>
   )
