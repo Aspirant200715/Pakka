@@ -63,7 +63,6 @@ async def run_ocr(sm: async_sessionmaker[AsyncSession], sarvam: SarvamClient, jo
             provider_id = job.provider_job_id
         else:
             return
-        job = await db.get(Job, job_id)
         await db.commit()
 
     if provider_id is None:
