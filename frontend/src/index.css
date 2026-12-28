@@ -16,7 +16,8 @@
   --color-review-wash: #fbf0dc;
   --color-danger: #b3261e;
 
-  --font-sans: 'Anek Latin', 'Anek Devanagari', 'Anek Bangla', 'Anek Kannada', system-ui, sans-serif;
+  --font-sans: 'Anek Latin', 'Anek Devanagari', 'Anek Bangla', 'Anek Kannada', 'Anek Telugu', 'Anek Gujarati', system-ui,
+    sans-serif;
   --font-stamp: 'Baloo 2', 'Anek Latin', sans-serif;
 
   --radius-slip: 6px;
@@ -80,7 +81,9 @@
   /* Indic scripts need more vertical room for matras and conjuncts. */
   :lang(hi),
   :lang(bn),
-  :lang(kn) {
+  :lang(kn),
+  :lang(te),
+  :lang(gu) {
     line-height: 1.7;
   }
   h1,
