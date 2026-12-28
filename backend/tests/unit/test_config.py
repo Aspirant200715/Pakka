@@ -16,10 +16,15 @@ def test_normalize_database_url(raw, expected):
     assert normalize_database_url(raw) == (expected, {})
 
 
-def test_sslmode_becomes_asyncpg_ssl_arg():
-    url, args = normalize_database_url("postgres://u:p@h/db?sslmode=require")
-    assert url == "postgresql+asyncpg://u:p@h/db"
-    assert args == {"ssl": "require"}
+@pytest.mark.parametrize("mode", ["allow", "prefer", "require", "verify-full"])
+def test_sslmode_becomes_asyncpg_ssl_arg(mode):
+    url, args = normalize_database_url(f"postgres://u:p@h/db?sslmode={mode}&x=1")
+    assert url == "postgresql+asyncpg://u:p@h/db?x=1"
+    assert args == {"ssl": mode}
+
+
+def test_sslmode_disable_sets_no_ssl_arg():
+    assert normalize_database_url("postgres://u:p@h/db?sslmode=disable")[1] == {}
 
 
 def test_rejects_non_postgres_url():

@@ -74,3 +74,20 @@ async def test_cors_preflight_allows_only_configured_origin(client):
         headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"},
     )
     assert "access-control-allow-origin" not in bad.headers
+
+
+async def test_unhandled_error_hides_stack_from_client(caplog):
+    app = create_app(make_settings())
+
+    @app.get("/boom")
+    async def boom():
+        raise RuntimeError("secret detail")
+
+    # Starlette re-raises after the 500 is sent; a real server just logs it.
+    transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+        r = await c.get("/boom")
+    assert r.status_code == 500
+    assert r.json()["code"] == "INTERNAL_ERROR"
+    assert "secret detail" not in r.text
+    assert any(rec.exc_info for rec in caplog.records if rec.getMessage() == "unhandled_error")

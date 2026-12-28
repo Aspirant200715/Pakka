@@ -25,7 +25,8 @@ class JsonFormatter(logging.Formatter):
             if k not in _RESERVED and not k.startswith("_"):
                 data[k] = "[redacted]" if _REDACT.search(k) else v
         if record.exc_info and record.levelno >= logging.ERROR:
-            data["error_type"] = record.exc_info[0].__name__ if record.exc_info[0] else None
+            # Server logs only; the client response never includes a stack trace.
+            data["traceback"] = self.formatException(record.exc_info)
         return json.dumps(data, default=str, ensure_ascii=False)
 
 

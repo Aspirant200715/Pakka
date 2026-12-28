@@ -69,7 +69,8 @@ def normalize_database_url(url: str) -> tuple[str, dict]:
     connect_args: dict = {}
     sslmode = query.pop("sslmode", None)
     if sslmode and sslmode != "disable":
-        connect_args["ssl"] = "require" if sslmode in ("require", "prefer", "allow") else sslmode
+        # asyncpg accepts libpq mode names (allow, prefer, require, verify-ca, verify-full) as-is.
+        connect_args["ssl"] = sslmode
     return urlunsplit((scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)), connect_args
 
 
