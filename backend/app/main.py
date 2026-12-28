@@ -5,7 +5,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app import realtime
-from app.api import approvals, bills, compare, evidence, health, quotes, readback, transactions, versions
+from app.api import (
+    approvals,
+    bills,
+    compare,
+    evidence,
+    health,
+    quotes,
+    readback,
+    revise,
+    transactions,
+    verification,
+    versions,
+)
 from app.config import Settings, get_settings
 from app.db import build_engine
 from app.errors import install_error_handlers
@@ -65,6 +77,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(approvals.router, prefix=API_PREFIX)
     app.include_router(bills.router, prefix=API_PREFIX)
     app.include_router(compare.router, prefix=API_PREFIX)
+    app.include_router(verification.router, prefix=API_PREFIX)
+    app.include_router(revise.router, prefix=API_PREFIX)
     app.include_router(realtime.router, prefix=API_PREFIX)
     return app
 
