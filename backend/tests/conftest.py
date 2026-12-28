@@ -170,3 +170,42 @@ async def propose(api, owner: dict, expected=None, key: str | None = None, **bod
         json={"expected_current_version_id": expected, **body},
         headers={**bearer(owner["owner_token"]), "Idempotency-Key": key or _uuid.uuid4().hex},
     )
+
+
+class NoopVoice:
+    """Sarvam stand-in for read-back: no translation, fake audio."""
+
+    async def aclose(self):
+        pass
+
+    async def translate(self, text, *, source, target):
+        return text
+
+    async def speak(self, text, *, language, speaker=None):
+        from app.services.sarvam import Speech
+
+        return Speech(audio=b"RIFFfakeWAVE", mime="audio/wav", request_id=None)
+
+
+async def seen(api, token: str, version_id: str) -> str:
+    """Open the read-back like the UI does and return the shown-content hash."""
+    r = await api.get(f"/api/v1/versions/{version_id}/readback", headers=bearer(token))
+    assert r.status_code == 200, r.text
+    return r.json()["sha256"]
+
+
+async def approve(api, token: str, version: dict, key: str | None = None, **over):
+    import uuid as _uuid
+
+    body = {
+        "digest": version["sha256"],
+        "shown_content_hash": await seen(api, token, version["id"]),
+        "confirm": True,
+        "consent_version": "v1",
+        **over,
+    }
+    return await api.post(
+        f"/api/v1/versions/{version['id']}/approvals",
+        json=body,
+        headers={**bearer(token), "Idempotency-Key": key or _uuid.uuid4().hex},
+    )
