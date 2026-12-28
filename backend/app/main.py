@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api import evidence, health, transactions
+from app.api import evidence, health, quotes, transactions
 from app.config import Settings, get_settings
 from app.db import build_engine
 from app.errors import install_error_handlers
@@ -55,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(transactions.router, prefix=API_PREFIX)
     app.include_router(evidence.router, prefix=API_PREFIX)
+    app.include_router(quotes.router, prefix=API_PREFIX)
     return app
 
 
