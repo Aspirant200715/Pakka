@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -35,6 +36,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        if missing := settings.missing_required():
+            # Names only, never values: tells the operator why /health/ready returns 503.
+            logging.getLogger("pakka.startup").warning("not ready, missing config: %s", ", ".join(missing))
         # One shared HTTP client for all Sarvam calls; absent key leaves it unset and readiness fails.
         app.state.sarvam = SarvamClient(settings) if settings.sarvam_api_key else None
         app.state.hub = realtime.Hub(settings)
