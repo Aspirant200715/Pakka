@@ -89,48 +89,48 @@ confirmed version keeps its state, so the history of what was agreed is never re
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h4>🔒 Same version, provably</h4>
+      <h4>Same version, provably</h4>
       Each quote version is serialised canonically and hashed with SHA-256. A confirmation stores the digest and
       a hash of what was on screen, so nobody can confirm one thing and be shown another.
     </td>
     <td width="50%" valign="top">
-      <h4>🔑 No accounts, no passwords</h4>
+      <h4>No accounts, no passwords</h4>
       Each person gets a random capability token for one transaction. Invite links are single-use and the token
       travels after the <code>#</code>, so it never reaches server logs.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <h4>🗑️ Short retention</h4>
+      <h4>Short retention</h4>
       Recordings and bill photos are deleted after 7 days, whole transactions after 30. Either person can delete
       the transaction at any time, which revokes both links.
     </td>
     <td valign="top">
-      <h4>🛡️ Locked-down web app</h4>
+      <h4>Locked-down web app</h4>
       Strict Content-Security-Policy, CORS limited to the production site, no third-party scripts, microphone
       only on this site, rate limits on every costly action.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <h4>🧾 Evidence, not accusations</h4>
+      <h4>Evidence, not accusations</h4>
       Every extracted price points to the words it came from. A bill difference is shown as “a question, not
       proof of wrongdoing”.
     </td>
     <td valign="top">
-      <h4>🤐 Nothing private in logs</h4>
+      <h4>Nothing private in logs</h4>
       Logs carry request ids, paths, status and timing. Transcripts, amounts, names and keys are never logged.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <h4>🧾 Receipts anyone can check</h4>
+      <h4>Receipts anyone can check</h4>
       The signed part of a receipt holds no names or amounts, only scope, version, digests and time, signed with
       a separate key and key id. The public check uses an opaque id, compares in constant time and says VALID,
       MISMATCH, REVOKED or UNKNOWN. Deleting the transaction revokes it.
     </td>
     <td valign="top">
-      <h4>🗣️ Understanding, not just a tap</h4>
+      <h4>Understanding, not just a tap</h4>
       The customer says the total back before confirming. A vague or different answer is never accepted; after
       two misses a joint review is recorded as exactly that, not as a pass.
     </td>
