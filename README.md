@@ -17,6 +17,7 @@ and checked against the final bill.
 **[Watch the demo](#demo-video)** ·
 **[Try it with samples](#try-it-in-two-minutes)** ·
 **[How it works](#how-it-works)** ·
+**[See it in action](#see-it-in-action)** ·
 **[Architecture](#architecture)**
 
 Built by **Soham Gangopadhyay** for the **Sarvam year-end hackathon** (December 2026).
@@ -100,35 +101,71 @@ flowchart LR
 
 ---
 
+## See it in action
+
+Recorded on the live site.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/gifs/record.gif" alt="The technician starts a quote, uses a sample recording, checks the extracted lines and creates a share link" width="300" /><br />
+      <b>Record, check and share</b><br />
+      A spoken quote becomes priced lines with their evidence, then a link for the customer.
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/gifs/bill.gif" alt="The technician adds a bill photo, matches its lines and sees an extra ₹400 charge flagged" width="300" /><br />
+      <b>Check the final bill</b><br />
+      The bill photo is read and compared. The extra ₹400 line is flagged.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/gifs/confirm.gif" alt="Two phones side by side: the customer opens the link, switches to Kannada and confirms; the technician confirms and both see Confirmed by both" width="612" /><br />
+      <b>Two phones, two languages, one version</b><br />
+      Left: the technician in English. Right: the customer switches to Kannada and confirms. Both screens update
+      the moment the second person confirms.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/gifs/home.gif" alt="The Pakka home page: the hero, then scrolling through the story of a quote" width="640" /><br />
+      <b>The home page</b><br />
+      The story of one repair, told as you scroll.
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Screenshots
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="docs/screenshots/capture-what-to-say.png" alt="Record screen" /><br /><b>Record the quote</b><br /><sub>One big button and a short guide to what to say.</sub></td>
-    <td width="33%" align="center"><img src="docs/screenshots/tour-capture.png" alt="First-visit tour" /><br /><b>First-visit tour</b><br /><sub>Shown once per screen, replayable from the help button.</sub></td>
-    <td width="33%" align="center"><img src="docs/screenshots/draft-evidence.png" alt="Check the quote with evidence" /><br /><b>Every line has evidence</b><br /><sub>The words each price came from are underlined.</sub></td>
+    <td width="33%" align="center"><img src="docs/screenshots/capture-what-to-say.png" alt="Record screen" /><br /><b>Record the quote</b><br />One big button and a short guide to what to say.</td>
+    <td width="33%" align="center"><img src="docs/screenshots/tour-capture.png" alt="First-visit tour" /><br /><b>First-visit tour</b><br />Shown once per screen, replayable from the help button.</td>
+    <td width="33%" align="center"><img src="docs/screenshots/draft-evidence.png" alt="Check the quote with evidence" /><br /><b>Every line has evidence</b><br />The words each price came from are underlined.</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/share-link.png" alt="Share link" /><br /><b>Freeze and share</b><br /><sub>One link for the other person, no account needed.</sub></td>
-    <td align="center"><img src="docs/screenshots/confirmed-both.png" alt="Confirmed by both" /><br /><b>Confirmed by both</b><br /><sub>Same version, same digest, two languages.</sub></td>
-    <td align="center"><img src="docs/screenshots/bill-match-lines.png" alt="Match the lines" /><br /><b>Match the bill</b><br /><sub>Suggested pairs from exact names and Sarvam Prism.</sub></td>
+    <td align="center"><img src="docs/screenshots/share-link.png" alt="Share link" /><br /><b>Freeze and share</b><br />One link for the other person, no account needed.</td>
+    <td align="center"><img src="docs/screenshots/confirmed-both.png" alt="Confirmed by both" /><br /><b>Confirmed by both</b><br />Same version, same digest, two languages.</td>
+    <td align="center"><img src="docs/screenshots/bill-match-lines.png" alt="Match the lines" /><br /><b>Match the bill</b><br />Suggested pairs from exact names and Sarvam Prism.</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/bill-result-extra.png" alt="The bill is different" /><br /><b>The bill is different</b><br /><sub>An extra ₹400 line is flagged as a question, not an accusation.</sub></td>
-    <td align="center"><img src="docs/screenshots/bill-result-matches.png" alt="The bill matches" /><br /><b>The bill matches</b><br /><sub>₹1,800 agreed, ₹1,800 billed.</sub></td>
-    <td align="center"><img src="docs/screenshots/landing-mobile-dark.png" alt="Home page in dark mode" /><br /><b>Dark mode</b><br /><sub>Follows the phone, or switch by hand.</sub></td>
+    <td align="center"><img src="docs/screenshots/bill-result-extra.png" alt="The bill is different" /><br /><b>The bill is different</b><br />An extra ₹400 line is flagged as a question, not an accusation.</td>
+    <td align="center"><img src="docs/screenshots/bill-result-matches.png" alt="The bill matches" /><br /><b>The bill matches</b><br />₹1,800 agreed, ₹1,800 billed.</td>
+    <td align="center"><img src="docs/screenshots/landing-mobile-dark.png" alt="Home page in dark mode" /><br /><b>Dark mode</b><br />Follows the phone, or switch by hand.</td>
   </tr>
 </table>
 
 <p align="center">
   <img src="docs/screenshots/readback-kannada-desktop.png" alt="Read-back in Kannada on desktop, with the step list and both people in a side panel" width="900" /><br />
-  <sub><b>Read-back in Kannada on a laptop.</b> The customer's phone shows the quote in Kannada while the technician uses English. The side panel shows the five steps and who has confirmed.</sub>
+  <b>Read-back in Kannada on a laptop.</b> The customer's phone shows the quote in Kannada while the technician uses English. The side panel shows the five steps and who has confirmed.
 </p>
 
 <p align="center">
   <img src="docs/screenshots/start-desktop.png" alt="Start a quote on desktop" width="440" />
   <img src="docs/screenshots/landing-samples-desktop.png" alt="Samples section of the home page" width="440" /><br />
-  <sub><b>Start a quote</b> (left) and <b>the samples section</b> (right): six spoken quotes and two bill photos to test the full flow.</sub>
+  <b>Start a quote</b> (left) and <b>the samples section</b> (right): six spoken quotes and two bill photos to test the full flow.
 </p>
 
 ---
