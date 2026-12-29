@@ -38,6 +38,22 @@ whole flow on the live app on two phones, one in Kannada and one in Bengali: spo
 say it back, bill check, version 2 and the QR receipt check. The story scenes use AI-generated images and Sarvam Bulbul voices; the
 app demo is a real screen recording of the live site.
 
+## At a glance
+
+| | |
+|---|---|
+| **Track** | Open Initiative, Sarvam Year-End Hackathon 2026 |
+| **Who it is for** | Independent repair technicians and their customers, starting in Bengaluru |
+| **Languages** | English, Hindi, Bengali, Kannada, Telugu, Gujarati (interface, read-back and voice) |
+| **Sarvam models** | Saaras v4, Sarvam 105B, Mayura, Bulbul v4, Document AI, Prism. No other AI provider |
+| **Live** | [pakka-sarvam.vercel.app](https://pakka-sarvam.vercel.app) on Vercel, API and PostgreSQL on Render |
+| **Measured** | Quotes 25/25 from text and 23/25 from speech, bills 3/3, Prism 10/12 with no wrong pre-fill ([report](docs/evaluation/README.md)) |
+| **Tested** | 275 backend, 22 frontend and 6 browser tests, plus full flows against production |
+
+**What to look for:** AI only proposes. Every price points to the words it came from, a date like “by Friday” stays a
+suggestion until a person confirms it, amounts are parsed and compared in paise by plain code, and both people confirm the
+same SHA-256 version after the customer says the total back. Nothing is final until both agree.
+
 ## The problem
 
 Most repair work in India is agreed by voice, often between people who do not share a first language. Nothing is
@@ -141,6 +157,18 @@ bugs, now fixed. [Full report](docs/evaluation/README.md).
 - **Nothing private in logs** or in the public receipt check.
 
 Details: [docs/architecture.md](docs/architecture.md).
+
+## Where to look in the code
+
+| What | File |
+|---|---|
+| Every Sarvam call (Saaras, 105B, Mayura, Bulbul, Document AI, Prism) | [`backend/app/services/sarvam.py`](backend/app/services/sarvam.py) |
+| Speech to priced lines, with evidence spans | [`backend/app/services/extraction.py`](backend/app/services/extraction.py) |
+| Canonical quote and SHA-256 digest | [`backend/app/domain/canonical.py`](backend/app/domain/canonical.py) |
+| Read-back in six languages (amounts never translated) | [`backend/app/domain/readback.py`](backend/app/domain/readback.py) |
+| Say it back (teach-back) | [`backend/app/domain/teachback.py`](backend/app/domain/teachback.py) |
+| Bill matching and comparison in paise | [`backend/app/domain/compare.py`](backend/app/domain/compare.py) |
+| Signed receipt and public check | [`backend/app/domain/receipt.py`](backend/app/domain/receipt.py) |
 
 ## Run it locally
 
