@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, Check, Download, CircleCheck, CirclePlus, Gavel, IdCard, Mic, Pause, Play, Plus, Scale, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { ProblemStory } from '../components/ProblemStory'
 import { QuoteSlip } from '../components/QuoteSlip'
 import { Header, Rupees, Stamp } from '../components/ui'
 import { LANGS, useT, type Lang } from '../i18n'
@@ -910,6 +911,7 @@ export default function Home() {
       <main>
         <PortalHero />
         <Ticker />
+        <ProblemStory />
         <Phones />
         <Cast />
         <Listen />
