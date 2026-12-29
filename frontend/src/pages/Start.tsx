@@ -2,7 +2,7 @@ import { UserRound, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { pakka, sessions, type Role } from '../api/pakka'
-import { RolesArt } from '../components/StepArt'
+import { IntroPanel, RolesArt } from '../components/StepArt'
 import { ActionBar, Button, Check, Header, LangPicker, Notice, OptionRow, ScreenHeader } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -32,9 +32,11 @@ export default function Start() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 sm:px-6">
-        <ScreenHeader title={t('start')} body={t('whoAreYou')} art={<RolesArt selected={role} />} />
+      <Header wide />
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-16 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:pb-10">
+        <IntroPanel />
+        <main className="flex w-full flex-col pt-6 lg:pt-10">
+        <ScreenHeader title={t('start')} body={t('whoAreYou')} art={<RolesArt selected={role} />} artOnlySmall />
 
         <fieldset className="divide-y divide-rule border-y border-rule">
           <legend className="sr-only">{t('whoAreYou')}</legend>
@@ -82,7 +84,8 @@ export default function Start() {
             {t('continue')}
           </Button>
         </ActionBar>
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

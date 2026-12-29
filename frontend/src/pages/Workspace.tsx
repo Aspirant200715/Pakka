@@ -44,7 +44,7 @@ function Shell({ children, top, aside }: { children: ReactNode; top?: ReactNode;
       >
         <main className="flex min-w-0 flex-1 flex-col pt-8 pb-10">{children}</main>
         {aside && (
-          <aside className="hidden lg:block">
+          <aside className="relative z-40 hidden lg:block">
             <div className="sticky top-6 space-y-8 pt-8">{aside}</div>
           </aside>
         )}
@@ -191,10 +191,9 @@ function WorkspaceInner({ session }: { session: Session }) {
     )
   } else if (tx.current_version_id) {
     screen = (
-      <div className="space-y-12">
-        <Proposal session={session} versionId={tx.current_version_id} otherLang={other?.preferred_lang ?? null} onChanged={refresh} />
+      <Proposal session={session} versionId={tx.current_version_id} otherLang={other?.preferred_lang ?? null} onChanged={refresh}>
         {isOwner && <Share session={session} otherRole={otherRole} joined={!!other?.joined} />}
-      </div>
+      </Proposal>
     )
   } else if (!isOwner) {
     screen = <ScreenHeader title={t('waitingQuoteTitle')} body={t('waitingQuoteBody')} />

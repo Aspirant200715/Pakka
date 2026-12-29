@@ -1,5 +1,5 @@
 import { Check as CheckIcon, Play } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { newKey, pakka, type Lang, type Readback, type Role, type Session, type Version } from '../api/pakka'
 import { ConfirmArt } from '../components/StepArt'
 import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
@@ -18,11 +18,14 @@ export function Proposal({
   versionId,
   otherLang,
   onChanged,
+  children,
 }: {
   session: Session
   versionId: string
   otherLang: Lang | null
   onChanged: () => void
+  /** Shown after the quote and before the confirm bar, so the sticky bar never covers it. */
+  children?: ReactNode
 }) {
   const { t, lang } = useT()
   const errorText = useErrorText()
@@ -186,6 +189,7 @@ export function Proposal({
         />
       </ul>
 
+      {children}
       {confirmed ? (
         <Notice tone="match">{t('confirmedBody', { n: version.version_no, d: version.sha256.slice(0, 12) })}</Notice>
       ) : (

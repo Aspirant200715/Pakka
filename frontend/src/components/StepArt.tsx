@@ -1,6 +1,6 @@
-import { ArrowRight, Check, FileText, MessageCircle, Mic, ReceiptText, ScanLine, Smartphone } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Check, FileText, Languages, MessageCircle, Mic, ReceiptText, ScanLine, Smartphone } from 'lucide-react'
 import type { Role } from '../api/pakka'
-import { LANGS, type Lang } from '../i18n'
+import { LANGS, useT, type Lang } from '../i18n'
 import { Rupees } from './ui'
 
 /** Drawn figure for a role: the technician is Ravi, the customer is Meera. */
@@ -190,5 +190,33 @@ export function BillArt() {
         ))}
       </span>
     </div>
+  )
+}
+
+/** Large-screen intro panel beside the Start and Join forms: both people and the three steps in brief. */
+export function IntroPanel() {
+  const { t } = useT()
+  const points = [
+    [Mic, t('point1')],
+    [Languages, t('point2')],
+    [BadgeCheck, t('point3')],
+  ] as const
+  return (
+    <aside aria-hidden className="sticky top-6 hidden h-fit flex-col gap-12 overflow-hidden rounded-[28px] bg-stage p-10 lg:mt-10 lg:flex">
+      <div className="flex items-end justify-center gap-6">
+        <Person role="provider" className="h-64 w-auto" />
+        <Person role="customer" className="h-64 w-auto" />
+      </div>
+      <ul className="space-y-5">
+        {points.map(([Icon, text]) => (
+          <li key={text} className="flex items-center gap-4 text-lg font-medium text-on-stage">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-slip text-brand shadow-sm">
+              <Icon className="size-5" />
+            </span>
+            {text}
+          </li>
+        ))}
+      </ul>
+    </aside>
   )
 }

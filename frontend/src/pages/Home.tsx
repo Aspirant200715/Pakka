@@ -62,9 +62,9 @@ const CAST = [
 function Phone({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <figure data-phone className="w-[220px] shrink-0 snap-center sm:w-[240px]">
-      <div className="aspect-[1/2] rounded-[36px] bg-stage p-2.5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] ring-1 ring-on-stage/15">
+      <div className="aspect-[1/2] rounded-[36px] bg-bezel p-2.5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.45)]">
         <div className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-paper text-ink">
-          <span aria-hidden className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-stage/80" />
+          <span aria-hidden className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-bezel/80" />
           {children}
         </div>
       </div>
@@ -455,7 +455,7 @@ function PortalHero() {
           <div aria-hidden className="relative mx-auto w-[78%] max-w-sm md:w-auto md:max-w-none motion-reduce:hidden">
             <div
               data-frame
-              className="aspect-[1.618/1] w-full rounded-[28px] bg-stage ring-1 ring-on-stage/10 md:aspect-[1/1.618] md:h-[min(62svh,560px)] md:w-auto xl:h-[min(66svh,620px)]"
+              className="aspect-[1.618/1] w-full rounded-[28px] bg-stage shadow-[0_0_0_8px_var(--color-bezel),0_40px_80px_-40px_rgb(0_0_0/0.5)] md:aspect-[1/1.618] md:shadow-[0_0_0_12px_var(--color-bezel),0_40px_80px_-40px_rgb(0_0_0/0.5)] md:h-[min(62svh,560px)] md:w-auto xl:h-[min(66svh,620px)]"
             />
             {/* Ravi quotes, Meera listens. Drawn people in front of the phone. */}
             <span data-person="left" className="pointer-events-none absolute -bottom-2 -left-[22%] z-20 block w-[38%] md:-left-[46%] md:w-[64%]">
@@ -512,7 +512,7 @@ function PortalHero() {
           </ol>
 
           <div className="mx-auto w-full max-w-md space-y-4">
-            <figure className="rounded-2xl bg-on-stage/[0.07] px-4 py-3 ring-1 ring-on-stage/10">
+            <figure className="rounded-2xl bg-slip/85 px-4 py-3 ring-1 ring-rule">
               <figcaption className="flex items-center gap-3 text-sm text-on-stage-soft">
                 <span className="flex h-5 items-center gap-0.5" aria-hidden>
                   {BARS.slice(0, 8).map((h, i) => (
@@ -862,7 +862,7 @@ export default function Home() {
             </div>
             <Link
               to="/new"
-              className="btn min-h-13 bg-on-stage px-6 text-lg text-stage no-underline shadow-[0_4px_0_0_var(--color-on-stage-soft)] active:translate-y-1 active:shadow-none"
+              className="btn btn-primary min-h-13 px-6 text-lg no-underline"
             >
               <Mic aria-hidden className="size-5" />
               {t('start')}

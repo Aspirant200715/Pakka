@@ -204,7 +204,20 @@ export function formatInr(paise: number): string {
 }
 
 /** Screen title block: a short step label, one concise heading, one line of help. */
-export function ScreenHeader({ step, title, body, art }: { step?: string; title: string; body?: string; art?: ReactNode }) {
+export function ScreenHeader({
+  step,
+  title,
+  body,
+  art,
+  artOnlySmall = false,
+}: {
+  step?: string
+  title: string
+  body?: string
+  art?: ReactNode
+  /** Hide the art on large screens where a side panel already shows it. */
+  artOnlySmall?: boolean
+}) {
   return (
     <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
       <div className="min-w-0">
@@ -212,7 +225,7 @@ export function ScreenHeader({ step, title, body, art }: { step?: string; title:
         <h1 className="text-[2rem] font-bold sm:text-4xl">{title}</h1>
         {body && <p className="mt-3 max-w-[46ch] text-lg text-ink-soft">{body}</p>}
       </div>
-      {art && <div className="order-first shrink-0 md:order-last md:w-72">{art}</div>}
+      {art && <div className={`order-first shrink-0 md:order-last md:w-72 ${artOnlySmall ? 'lg:hidden' : ''}`}>{art}</div>}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError, pakka, sessions } from '../api/pakka'
-import { RolesArt } from '../components/StepArt'
+import { IntroPanel, RolesArt } from '../components/StepArt'
 import { ActionBar, Button, Check, Header, LangPicker, Notice, ScreenHeader } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -48,13 +48,15 @@ export default function Join() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 sm:px-6">
+      <Header wide />
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-16 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:pb-10">
+        <IntroPanel />
+        <main className="flex w-full flex-col pt-6 lg:pt-10">
         {expired ? (
           <ScreenHeader title={t('expiredTitle')} body={t('expiredBody')} />
         ) : (
           <>
-            <ScreenHeader title={t('joinTitle')} body={t('joinBody')} art={<RolesArt selected={null} />} />
+            <ScreenHeader title={t('joinTitle')} body={t('joinBody')} art={<RolesArt selected={null} />} artOnlySmall />
             <LangPicker value={lang} onChange={setLang} label={t('yourLanguage')} />
             <section className="mt-10 max-w-[60ch]">
               <h2 className="text-lg font-semibold">{t('consentTitle')}</h2>
@@ -78,7 +80,8 @@ export default function Join() {
             </ActionBar>
           </>
         )}
-      </main>
+        </main>
+      </div>
     </div>
   )
 }
