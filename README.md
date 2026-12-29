@@ -1,55 +1,518 @@
-# Pakka · Baat se bharosa
+<div align="center">
 
-A multilingual trust layer for everyday verbal transactions. Capture a spoken repair quote in an Indian
-language, read it back in each party's language, let customer and technician confirm the same frozen
-version, then compare the final bill with what was agreed, with source evidence.
+<img src="frontend/public/favicon.svg" alt="" width="64" height="64" />
 
+# Pakka
 
-## Stack
+**The price you heard. The price you pay.**
 
-| Layer | Tech |
+A spoken repair quote, read back to both people in their own language, confirmed by both on their own phones,
+and checked against the final bill.
+
+[![Live app](https://img.shields.io/badge/Live_app-pakka--sarvam.vercel.app-f45d48?style=for-the-badge)](https://pakka-sarvam.vercel.app)
+[![CI](https://img.shields.io/github/actions/workflow/status/Aspirant200715/Pakka/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Aspirant200715/Pakka/actions/workflows/ci.yml)
+[![Built with Sarvam AI](https://img.shields.io/badge/Built_with-Sarvam_AI-111111?style=for-the-badge)](https://www.sarvam.ai)
+
+**[Open the app](https://pakka-sarvam.vercel.app)** ·
+**[Watch the demo](#demo-video)** ·
+**[Try it with samples](#try-it-in-two-minutes)** ·
+**[How it works](#how-it-works)** ·
+**[Architecture](#architecture)**
+
+Built by **Soham Gangopadhyay** for the **Sarvam year-end hackathon** (December 2026).
+
+</div>
+
+<br />
+
+<p align="center">
+  <img src="docs/screenshots/landing-desktop.png" alt="Pakka home page: a technician and a customer on either side of a phone recording a quote, with the Bengali line 'keyboard replacement ₹1,500' above it" width="900" />
+</p>
+
+---
+
+## Demo video
+
+<!-- DEMO VIDEO: replace this block with the final video link or an embedded thumbnail, e.g.
+[![Pakka demo](docs/screenshots/demo-thumbnail.png)](https://youtu.be/VIDEO_ID)
+-->
+
+> **Coming soon.** A short video of the whole journey: a technician speaks a quote, the customer hears it in
+> their own language, both confirm, and the final bill is checked against what was agreed.
+
+---
+
+## The problem
+
+Across India, most repair work is agreed by voice. A technician at a laptop counter, a plumber at the door or a
+mechanic at the garage says a price out loud. Nothing is written down, and often the two people do not share a
+first language. The trouble starts later, when the bill arrives.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>🗣️ The quote is only spoken</h3>
+      “Keyboard ₹1,500, service ₹300, ready by Friday.” Once said, it exists only in two memories. There is
+      nothing either side can point to later.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🌐 Two people, two languages</h3>
+      The technician speaks Kannada, the customer reads Bengali. Each one nods, and each one may have understood a
+      different price, scope or warranty.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🧾 The bill comes later</h3>
+      The final bill says ₹2,200 with a “deep cleaning” line nobody remembers agreeing to. Now it is one memory
+      against another, and someone loses trust, money or a customer.
+    </td>
+  </tr>
+</table>
+
+**Meet Meera and Ravi.** Meera drops her laptop at Ravi's shop in Jayanagar. Ravi quotes ₹1,500 for a keyboard
+and ₹300 for service, in Kannada. Meera, who is more comfortable in Bengali, agrees. Three days later the bill
+says ₹2,200. Neither of them is lying; there was simply no shared record of what was agreed.
+
+Pakka gives them that record, in both languages, with both people's confirmation on the exact same version.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["🎙️ Record<br/>Ravi speaks the quote"] --> B["🔍 Check<br/>every line shows the words it came from"]
+    B --> C["🔒 Freeze and share<br/>one link for the other person"]
+    C --> D["🔊 Read back<br/>each person hears it in their language"]
+    D --> E["✅ Both confirm<br/>the same frozen version"]
+    E --> F["📷 Bill photo<br/>compared line by line"]
+    F -->|matches| G["🟢 Pay with confidence"]
+    F -->|different| H["🟠 Ask about the change<br/>or update the quote together"]
+```
+
+| Step | What happens | What the person sees |
+|---|---|---|
+| **1. Record** | The technician taps the microphone and says each part and its price (up to 30 seconds). Typing works too. | A “What to say” card: each part and its price, whether tax is included, when it will be ready, any warranty. |
+| **2. Check** | Speech becomes text, and text becomes priced lines. Every line is underlined in the transcript where it was heard. | Editable lines with their evidence. Anything unclear is flagged before it can be shared. |
+| **3. Share** | The quote is frozen with a SHA-256 digest and a one-time invite link is created. | A link to send on WhatsApp or SMS. No app to install, no account. |
+| **4. Read back** | Each person reads or listens to the quote in their own language. Amounts are inserted from the frozen quote, never retyped by a translator. | Six languages: English, हिन्दी, বাংলা, ಕನ್ನಡ, తెలుగు, ગુજરાતી. |
+| **5. Confirm** | Each person confirms on their own phone. Confirmation is tied to the exact digest they saw. | “Confirmed by both”, with both faces and both languages. |
+| **6. Bill check** | A photo of the final bill is read into lines and matched against the frozen quote. | Each line marked *Same as agreed*, *Changed*, *Not in the agreed quote* or *Agreed, but not on the bill*. |
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="docs/screenshots/capture-what-to-say.png" alt="Record screen" /><br /><b>Record the quote</b><br /><sub>One big button and a short guide to what to say.</sub></td>
+    <td width="33%" align="center"><img src="docs/screenshots/tour-capture.png" alt="First-visit tour" /><br /><b>First-visit tour</b><br /><sub>Shown once per screen, replayable from the help button.</sub></td>
+    <td width="33%" align="center"><img src="docs/screenshots/draft-evidence.png" alt="Check the quote with evidence" /><br /><b>Every line has evidence</b><br /><sub>The words each price came from are underlined.</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/share-link.png" alt="Share link" /><br /><b>Freeze and share</b><br /><sub>One link for the other person, no account needed.</sub></td>
+    <td align="center"><img src="docs/screenshots/confirmed-both.png" alt="Confirmed by both" /><br /><b>Confirmed by both</b><br /><sub>Same version, same digest, two languages.</sub></td>
+    <td align="center"><img src="docs/screenshots/bill-match-lines.png" alt="Match the lines" /><br /><b>Match the bill</b><br /><sub>Suggested pairs from exact names and Sarvam Prism.</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/bill-result-extra.png" alt="The bill is different" /><br /><b>The bill is different</b><br /><sub>An extra ₹400 line is flagged as a question, not an accusation.</sub></td>
+    <td align="center"><img src="docs/screenshots/bill-result-matches.png" alt="The bill matches" /><br /><b>The bill matches</b><br /><sub>₹1,800 agreed, ₹1,800 billed.</sub></td>
+    <td align="center"><img src="docs/screenshots/landing-mobile-dark.png" alt="Home page in dark mode" /><br /><b>Dark mode</b><br /><sub>Follows the phone, or switch by hand.</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/readback-kannada-desktop.png" alt="Read-back in Kannada on desktop, with the step list and both people in a side panel" width="900" /><br />
+  <sub><b>Read-back in Kannada on a laptop.</b> The customer's phone shows the quote in Kannada while the technician uses English. The side panel shows the five steps and who has confirmed.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/start-desktop.png" alt="Start a quote on desktop" width="440" />
+  <img src="docs/screenshots/landing-samples-desktop.png" alt="Samples section of the home page" width="440" /><br />
+  <sub><b>Start a quote</b> (left) and <b>the samples section</b> (right): six spoken quotes and two bill photos to test the full flow.</sub>
+</p>
+
+---
+
+## Try it in two minutes
+
+You do not need a real repair or a second person. The home page has samples you can use inside the app or
+download.
+
+1. Open **[pakka-sarvam.vercel.app](https://pakka-sarvam.vercel.app)** and tap **Start a quote**.
+2. Choose **I am the technician**, agree, and on the record screen tap **Use a sample recording**.
+3. Check the lines, tap **Freeze and share this quote**, then **Create link**.
+4. Open the link in a second browser or a private window (that is the customer). Pick a language and listen.
+5. Confirm on both sides.
+6. On the technician side, tap **Bill with an extra charge** or **Bill that matches**.
+
+<details>
+<summary><b>What is in the samples</b></summary>
+
+| Sample | Content | Expected result |
+|---|---|---|
+| `quote-en.mp3`, `quote-hi.mp3`, `quote-bn.mp3`, `quote-kn.mp3`, `quote-te.mp3`, `quote-gu.mp3` | “Keyboard replacement ₹1,500, service charge ₹300, tax included, ready by Friday, three months warranty”, spoken in each language | Two lines, total ₹1,800, tax included, 3-month warranty |
+| `bill-extra-charge.jpg` | Handwritten bill: keyboard ₹1,500, service ₹300, deep cleaning ₹400, total ₹2,200 | **The bill is different**: +₹400, one line not in the agreed quote |
+| `bill-matches.jpg` | Handwritten bill: keyboard ₹1,500, service ₹300, total ₹1,800 | **The bill matches** |
+
+All files are in [`frontend/public/samples`](frontend/public/samples). The voices are synthetic (Sarvam Bulbul)
+and the bills are made up; no real person or shop is involved.
+
+</details>
+
+---
+
+## How Sarvam powers it
+
+Every AI step runs on Sarvam's APIs, called only from the server. The browser never sees the API key.
+
+| Sarvam model | Used for | Where in the app | Guard rails |
+|---|---|---|---|
+| **Saaras v4** (speech to text) | Transcribing the spoken quote, including Hindi–English code-mixing | Step 1, Record | Audio type is detected from the bytes, not the file name; 30-second limit |
+| **Sarvam 105B** (chat, strict JSON schema) | Turning the transcript into priced lines, tax, delivery and warranty, each with the exact words it came from | Step 2, Check | Temperature 0, strict schema, evidence spans verified against the transcript, one retry on truncated output |
+| **Mayura** (translation) | Translating line labels for the read-back | Step 4, Read back | Output must be in the target script; amounts and dates are inserted from the frozen quote, never translated |
+| **Bulbul v4** (text to speech) | Reading the quote aloud in each person's language | Step 4, Read back | Speakers chosen per language for clear numbers |
+| **Document AI** | Reading a photo of the final bill into lines and a total | Step 6, Bill check | The person reviews the lines before anything is compared |
+| **Prism** | Deciding whether a bill line and a quote line mean the same thing when the words differ | Step 6, Match | Below the threshold a pair is marked for review, never matched silently |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Phones["Two phones, two languages"]
+        P1["Technician<br/>React app"]
+        P2["Customer<br/>React app"]
+    end
+
+    subgraph Vercel["Vercel"]
+        FE["Static site<br/>CSP, no third-party scripts"]
+    end
+
+    subgraph Render["Render (Singapore)"]
+        API["FastAPI<br/>capability tokens, rate limits"]
+        RUN["Job runner<br/>STT, extraction, OCR"]
+        WS["WebSocket hub<br/>Postgres LISTEN/NOTIFY"]
+        DB[("PostgreSQL<br/>frozen versions, audit log")]
+    end
+
+    SV["Sarvam AI<br/>Saaras · 105B · Mayura · Bulbul · Document AI · Prism"]
+
+    P1 & P2 --> FE
+    P1 & P2 -- "HTTPS + bearer token" --> API
+    P1 & P2 -- "WSS events" --> WS
+    API --> DB
+    RUN --> DB
+    DB -- "NOTIFY" --> WS
+    RUN -- "server-side key" --> SV
+    API -- "server-side key" --> SV
+```
+
+<details>
+<summary><b>How two phones stay in sync (no polling)</b></summary>
+
+```mermaid
+sequenceDiagram
+    participant T as Technician phone
+    participant API as Pakka API
+    participant DB as PostgreSQL
+    participant C as Customer phone
+
+    T->>API: POST /versions/{id}/approvals (digest, shown hash)
+    API->>DB: insert approval, state PARTIALLY_CONFIRMED
+    API->>DB: NOTIFY tx channel
+    DB-->>API: LISTEN wakes the WebSocket hub
+    API-->>C: event approval_changed
+    C->>API: GET /transactions/{id}
+    API-->>C: fresh state
+    Note over T,C: Events are hints only. Every screen re-reads the truth over HTTP.
+```
+
+</details>
+
+<details>
+<summary><b>Quote version states</b></summary>
+
+```mermaid
+stateDiagram-v2
+    [*] --> PROPOSED: freeze (SHA-256 digest)
+    PROPOSED --> PARTIALLY_CONFIRMED: first confirmation
+    PARTIALLY_CONFIRMED --> CONFIRMED: second confirmation
+    PROPOSED --> SUPERSEDED: a newer version is frozen
+    PARTIALLY_CONFIRMED --> SUPERSEDED: a newer version is frozen
+    CONFIRMED --> [*]
+```
+
+A frozen version cannot be edited: a database trigger rejects any change to its terms. Changes (a requested
+correction, or a bill difference both people accept) always create a new version that both confirm again. A
+confirmed version keeps its state, so the history of what was agreed is never rewritten.
+
+</details>
+
+### Stack
+
+| Layer | Technology |
 |---|---|
-| Frontend | React + TypeScript + Vite + Tailwind, React Router (Vercel) |
-| API | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 async + asyncpg, Alembic (Render) |
-| Data | PostgreSQL 16 |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, GSAP, lucide icons |
+| API | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (async) with asyncpg, Alembic |
+| Database | PostgreSQL 16 (append-only audit log, frozen-version trigger) |
+| Realtime | WebSocket, driven by Postgres LISTEN/NOTIFY |
 | AI | Sarvam only: Saaras v4, Sarvam 105B, Mayura, Bulbul v4, Document AI, Prism |
+| Hosting | Vercel (frontend), Render (API and database), GitHub Actions (CI and a keep-awake ping) |
 
-## Local setup
+---
+
+## Trust, privacy and safety
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>🔒 Same version, provably</h4>
+      Each quote version is serialised canonically and hashed with SHA-256. A confirmation stores the digest and
+      a hash of what was on screen, so nobody can confirm one thing and be shown another.
+    </td>
+    <td width="50%" valign="top">
+      <h4>🔑 No accounts, no passwords</h4>
+      Each person gets a random capability token for one transaction. Invite links are single-use and the token
+      travels after the <code>#</code>, so it never reaches server logs.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>🗑️ Short retention</h4>
+      Recordings and bill photos are deleted after 7 days, whole transactions after 30. Either person can delete
+      the transaction at any time, which revokes both links.
+    </td>
+    <td valign="top">
+      <h4>🛡️ Locked-down web app</h4>
+      Strict Content-Security-Policy, CORS limited to the production site, no third-party scripts, microphone
+      only on this site, rate limits on every costly action.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>🧾 Evidence, not accusations</h4>
+      Every extracted price points to the words it came from. A bill difference is shown as “a question, not
+      proof of wrongdoing”.
+    </td>
+    <td valign="top">
+      <h4>🤐 Nothing private in logs</h4>
+      Logs carry request ids, paths, status and timing. Transcripts, amounts, names and keys are never logged.
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Rate limits (per hour)</b></summary>
+
+| Action | Limit |
+|---|---|
+| New transactions | 30 per network address |
+| Recordings | 30 per person |
+| Extractions | 30 per person |
+| Read-back audio | 40 per person |
+| Bill photos | 20 per person |
+| Invites | 20 per person |
+| Confirmations | 60 per person |
+
+</details>
+
+---
+
+## Testing
+
+Results below are copied from real runs on 29 December 2026.
+
+| Suite | What it covers | Result |
+|---|---|---|
+| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **210 passed** |
+| Frontend unit tests (Vitest) | Line suggestions (including Indian-language names), bill-to-quote matching defaults | **18 passed** |
+| Browser security and tour tests (Playwright) | Production CSP without violations, text never rendered as HTML, expired sessions, tour shown once | **6 passed** |
+| Two-browser voice test against production | Fake microphone, Bengali and Kannada, both confirm the same version | **Passed** |
+| Sample bill flows against production | Extra-charge bill and matching bill, end to end in the browser | **Both passed** |
+| Live API flow against production (real Sarvam calls) | Full journey through every Sarvam model | **Passed**, output below |
+
+<details>
+<summary><b>Live API flow on production (verbatim)</b></summary>
+
+```text
+[   0.7s] transaction created (customer, Bengali)
+[   4.0s] Sarvam 105B draft: [('keyboard replacement', 150000), ('service charge', 30000)] total 180000
+[   4.2s] version 1 frozen 61ac0290dc1a
+[   4.5s] technician joined (Kannada)
+[   8.7s] bn-IN read-back (804428 B audio) -> PARTIALLY_CONFIRMED
+[  12.7s] kn-IN read-back (770244 B audio) -> CONFIRMED
+[  21.5s] Document AI bill: [('Keyboard replacement', 150000), ('Service charge', 30000), ('Deep cleaning', 40000)] total 220000
+[  21.9s] mapping: b1->l1 (exact 1.0), b2->l2 (exact 1.0), b3->None (prism 0.679, review)
+[  22.0s] compare v1: ['MATCHED', 'MATCHED', 'EXTRA'] delta 40000
+[  27.2s] version 2 CONFIRMED
+[  27.4s] compare v2: ['MATCHED', 'MATCHED', 'MATCHED'] resolved=True
+[  27.6s] verification 5/5 RESOLVED
+[  27.8s] deleted; both tokens now rejected
+LIVE FLOW PASSED
+```
+
+Amounts are in paise. Script: [`backend/scripts/live_flow.py`](backend/scripts/live_flow.py).
+
+</details>
+
+<details>
+<summary><b>Run the tests yourself</b></summary>
 
 ```bash
-# 1. Postgres (set PAKKA_DB_PORT if 5432 is taken, e.g. 54329)
+# Backend (needs PostgreSQL; see "Run it locally")
+cd backend
+TEST_DATABASE_URL=postgresql+asyncpg://pakka:pakka@localhost:5432/pakka_test python -m pytest -q
+
+# Frontend
+cd frontend
+npx tsc -b && npm run lint && npx vitest run && npm run build
+npx playwright test e2e/security.spec.ts e2e/tour.spec.ts
+
+# Full journey against a running API, with real Sarvam calls
+cd backend && python scripts/live_flow.py http://localhost:8000
+```
+
+Tests always run against real PostgreSQL, never SQLite.
+
+</details>
+
+---
+
+## Run it locally
+
+<details open>
+<summary><b>Setup</b></summary>
+
+You need Docker, Python 3.12, Node 22+ and a Sarvam API key.
+
+```bash
+# 1. PostgreSQL (set PAKKA_DB_PORT if 5432 is taken, e.g. 54329)
 docker compose up -d db
 
 # 2. Backend
 cd backend
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp ../.env.example .env        # then fill real values; never commit .env
+cp ../.env.example .env        # fill in real values; never commit .env
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 
-# 3. Frontend (separate terminal)
+# 3. Frontend (second terminal)
 cd frontend
 npm ci
-npm run dev
+VITE_API_BASE_URL=http://localhost:8000/api/v1 npm run dev
 ```
 
-Health checks: `GET /health/live` (process) and `GET /health/ready` (config present and database reachable;
+Open <http://localhost:5173>.
+
+</details>
+
+<details>
+<summary><b>Environment variables</b></summary>
+
+| Name | Where | Purpose |
+|---|---|---|
+| `SARVAM_API_KEY` | backend | Sarvam API key (server only) |
+| `DATABASE_URL` | backend | PostgreSQL URL (`postgres://` and `postgresql://` both work) |
+| `APP_SECRET` | backend | Server secret for tokens |
+| `RECEIPT_HMAC_KEY` | backend | Separate signing key, must differ from `APP_SECRET` |
+| `FRONTEND_URL` | backend | Public site address (required in production) |
+| `ALLOWED_ORIGINS` | backend | Comma-separated exact origins for CORS (required in production) |
+| `APP_ENV` | backend | `development`, `test` or `production` |
+| `VITE_API_BASE_URL` | frontend | API base, e.g. `https://…onrender.com/api/v1` |
+
+Health checks: `GET /health/live` (process up) and `GET /health/ready` (settings present and database reachable;
 returns 503 with the names of missing settings, never their values).
 
-## Tests
+</details>
 
-```bash
-cd backend && TEST_DATABASE_URL=postgresql+asyncpg://pakka:pakka@localhost:5432/pakka_test pytest -q
-cd frontend && npm run lint && npm run build
+<details>
+<summary><b>Deploy</b></summary>
+
+- **API and database:** [`render.yaml`](render.yaml) is a Render Blueprint (free PostgreSQL and web service in
+  Singapore). Migrations run on start; Render generates `APP_SECRET` and `RECEIPT_HMAC_KEY`; the Sarvam key and
+  site address are entered in the Render dashboard.
+- **Frontend:** import the repo on Vercel with root directory `frontend` and set `VITE_API_BASE_URL`.
+  [`frontend/vercel.json`](frontend/vercel.json) adds the SPA rewrite and security headers.
+- **Keep awake:** [`.github/workflows/keep-awake.yml`](.github/workflows/keep-awake.yml) pings `/health/live`
+  every 10 minutes once the `API_URL` repository variable is set.
+
+</details>
+
+<details>
+<summary><b>API reference</b></summary>
+
+All routes are under `/api/v1` and take `Authorization: Bearer <capability token>`, except creating a
+transaction and exchanging an invite.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/transactions` | Start a transaction (returns the owner token) |
+| `GET` | `/transactions/{tx_id}` | Current state, participants and versions |
+| `DELETE` | `/transactions/{tx_id}` | Delete everything and revoke all links |
+| `POST` | `/transactions/{tx_id}/participants/me` | Set my language |
+| `POST` | `/transactions/{tx_id}/invites` | Create a one-time invite link |
+| `POST` | `/invites/exchange` | Turn an invite into a participant token |
+| `POST` | `/transactions/{tx_id}/evidence` | Upload a recording or typed quote |
+| `GET` | `/transactions/{tx_id}/evidence` | Transcripts with evidence spans |
+| `POST` | `/transactions/{tx_id}/extractions` | Extract priced lines (Sarvam 105B) |
+| `GET`, `POST` | `/transactions/{tx_id}/draft` | Read or save the editable draft |
+| `POST` | `/transactions/{tx_id}/versions` | Freeze the draft into a version |
+| `GET` | `/transactions/{tx_id}/versions`, `/versions/{version_id}` | Frozen versions |
+| `GET` | `/versions/{version_id}/readback` | Read-back text in my language |
+| `GET` | `/versions/{version_id}/readback/audio` | Read-back audio (Bulbul) |
+| `POST` | `/versions/{version_id}/approvals` | Confirm a version by digest |
+| `POST` | `/versions/{version_id}/clarifications` | Ask for a change |
+| `GET` | `/transactions/{tx_id}/clarifications` | Change requests |
+| `POST` | `/transactions/{tx_id}/bills` | Upload a bill photo (Document AI) |
+| `GET` | `/transactions/{tx_id}/bills`, `/bills/{bill_id}` | Bills and their lines |
+| `POST` | `/bills/{bill_id}/review` | Accept or correct the read lines |
+| `GET` | `/bills/{bill_id}/mapping` | Suggested bill-to-quote pairs (Prism) |
+| `POST` | `/bills/{bill_id}/compare` | Compare the bill with the confirmed version |
+| `GET` | `/transactions/{tx_id}/comparisons`, `/comparisons/{comparison_id}` | Comparison results |
+| `POST` | `/comparisons/{comparison_id}/revise` | Turn accepted differences into a new version |
+| `GET` | `/transactions/{tx_id}/verification` | The five-step checklist |
+| `GET`, `POST` | `/jobs/{job_id}`, `/jobs/{job_id}/retry` | Background job status and retry |
+| `WS` | `/ws` | Realtime events (token sent in the first message, never in the URL) |
+
+</details>
+
+---
+
+## Project layout
+
+```
+backend/    FastAPI app (app/api, app/domain, app/services), Alembic migrations, tests/{unit,integration}, scripts/
+frontend/   React app (src/pages, src/features, src/components), e2e tests, public/samples
+docs/       screenshots, Sarvam smoke test
+render.yaml Render Blueprint for the API and database
 ```
 
-Tests run against real PostgreSQL, never SQLite.
+---
 
-## Layout
+## Limitations and what is next
 
-```
-backend/   FastAPI app (app/), Alembic migrations, tests/{unit,integration}
-frontend/  Vite React app (src/{pages,components,api,types,features})
-docs/      architecture, demo script, evaluation
-```
+Being honest about what is and is not done:
+
+- **Signed receipts are not built yet.** Planned: a PDF receipt with an HMAC signature and a QR code that opens
+  a public verify page showing no private details ([#19](https://github.com/Aspirant200715/Pakka/issues/19)).
+- **Teach-back is not built yet.** Planned: before confirming, the app asks “what is the total?” and checks the
+  spoken answer ([#20](https://github.com/Aspirant200715/Pakka/issues/20)).
+- **Translations of longer interface text** were drafted with machine help and short strings were written by
+  hand; they should be reviewed by native speakers.
+- **Tested in Chrome and Chromium-based browsers.** Recording on iPhone Safari has not been tested on a real
+  device yet.
+- **Free hosting:** the API can take about a minute to wake if it has been idle; a scheduled ping keeps it awake
+  most of the time. The free database expires after 30 days.
+- **No market interviews were run.** The problem description comes from everyday experience, not from a study.
+
+---
+
+## Author
+
+**Soham Gangopadhyay** ([@Aspirant200715](https://github.com/Aspirant200715))
+
+Built for the Sarvam year-end hackathon, December 2026. Illustrations of people are based on
+[Open Peeps](https://www.openpeeps.com) (CC0). Handwriting in the background uses the Kalam typeface (SIL Open
+Font License).
