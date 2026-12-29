@@ -25,6 +25,7 @@ FRAMES: dict[str, dict] = {
         "tax_unknown": "Tax: not clear whether included",
         "delivery": "Delivery: {date}",
         "delivery_unknown": "Delivery: not agreed",
+        "delivery_said": "Delivery: said “{phrase}”, date not fixed",
         "warranty": "Warranty: {value} {unit}",
         "warranty_unknown": "Warranty: not agreed",
         "units": {"days": "days", "weeks": "weeks", "months": "months", "years": "years"},
@@ -58,6 +59,7 @@ FRAMES: dict[str, dict] = {
         "tax_unknown": "टैक्स: साफ़ नहीं कि शामिल है या नहीं",
         "delivery": "डिलीवरी: {date}",
         "delivery_unknown": "डिलीवरी: तय नहीं हुई",
+        "delivery_said": "डिलीवरी: “{phrase}” कहा गया, तारीख तय नहीं",
         "warranty": "वारंटी: {value} {unit}",
         "warranty_unknown": "वारंटी: तय नहीं हुई",
         "units": {"days": "दिन", "weeks": "हफ़्ते", "months": "महीने", "years": "साल"},
@@ -91,6 +93,7 @@ FRAMES: dict[str, dict] = {
         "tax_unknown": "কর: অন্তর্ভুক্ত কিনা স্পষ্ট নয়",
         "delivery": "ডেলিভারি: {date}",
         "delivery_unknown": "ডেলিভারি: ঠিক হয়নি",
+        "delivery_said": "ডেলিভারি: “{phrase}” বলা হয়েছে, তারিখ ঠিক হয়নি",
         "warranty": "ওয়ারেন্টি: {value} {unit}",
         "warranty_unknown": "ওয়ারেন্টি: ঠিক হয়নি",
         "units": {"days": "দিন", "weeks": "সপ্তাহ", "months": "মাস", "years": "বছর"},
@@ -124,6 +127,7 @@ FRAMES: dict[str, dict] = {
         "tax_unknown": "ತೆರಿಗೆ: ಸೇರಿದೆಯೇ ಎಂಬುದು ಸ್ಪಷ್ಟವಿಲ್ಲ",
         "delivery": "ಡೆಲಿವರಿ: {date}",
         "delivery_unknown": "ಡೆಲಿವರಿ: ನಿರ್ಧಾರವಾಗಿಲ್ಲ",
+        "delivery_said": "ಡೆಲಿವರಿ: “{phrase}” ಎಂದು ಹೇಳಲಾಗಿದೆ, ದಿನಾಂಕ ನಿರ್ಧಾರವಾಗಿಲ್ಲ",
         "warranty": "ವಾರಂಟಿ: {value} {unit}",
         "warranty_unknown": "ವಾರಂಟಿ: ನಿರ್ಧಾರವಾಗಿಲ್ಲ",
         "units": {"days": "ದಿನಗಳು", "weeks": "ವಾರಗಳು", "months": "ತಿಂಗಳುಗಳು", "years": "ವರ್ಷಗಳು"},
@@ -157,6 +161,7 @@ FRAMES: dict[str, dict] = {
         "tax_unknown": "పన్ను: కలిపి ఉందో లేదో స్పష్టంగా లేదు",
         "delivery": "డెలివరీ: {date}",
         "delivery_unknown": "డెలివరీ: నిర్ణయించలేదు",
+        "delivery_said": "డెలివరీ: “{phrase}” అని చెప్పారు, తేదీ నిర్ణయించలేదు",
         "warranty": "వారంటీ: {value} {unit}",
         "warranty_unknown": "వారంటీ: నిర్ణయించలేదు",
         "units": {"days": "రోజులు", "weeks": "వారాలు", "months": "నెలలు", "years": "సంవత్సరాలు"},
@@ -190,6 +195,7 @@ FRAMES: dict[str, dict] = {
         "tax_unknown": "ટેક્સ: સામેલ છે કે નહીં તે સ્પષ્ટ નથી",
         "delivery": "ડિલિવરી: {date}",
         "delivery_unknown": "ડિલિવરી: નક્કી નથી",
+        "delivery_said": "ડિલિવરી: “{phrase}” કહ્યું, તારીખ નક્કી નથી",
         "warranty": "વોરંટી: {value} {unit}",
         "warranty_unknown": "વોરંટી: નક્કી નથી",
         "units": {"days": "દિવસ", "weeks": "અઠવાડિયા", "months": "મહિના", "years": "વર્ષ"},
@@ -237,7 +243,13 @@ def in_script(text: str, lang: str) -> bool:
     return True
 
 
-def render(terms: dict, version_no: int, lang: str, labels: dict[str, str] | None = None) -> list[dict]:
+def render(
+    terms: dict,
+    version_no: int,
+    lang: str,
+    labels: dict[str, str] | None = None,
+    delivery_phrase: str | None = None,
+) -> list[dict]:
     """Structured lines: [{key, text}] with numbers taken only from canonical terms."""
     f = FRAMES[lang]
     labels = labels or {}
@@ -274,7 +286,9 @@ def render(terms: dict, version_no: int, lang: str, labels: dict[str, str] | Non
         when = f["date"].format(d=dt.day, m=f["months"][dt.month - 1], y=dt.year)
         lines.append({"key": "delivery", "text": f["delivery"].format(date=when)})
     else:
-        lines.append({"key": "delivery", "text": f["delivery_unknown"]})
+        said = (delivery_phrase or "").strip()[:80]
+        text = f["delivery_said"].format(phrase=said) if said else f["delivery_unknown"]
+        lines.append({"key": "delivery", "text": text})
     w = terms["warranty"]
     if w:
         lines.append(

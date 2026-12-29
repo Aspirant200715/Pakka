@@ -96,7 +96,7 @@ async def verification(
         ungrounded = [
             iid
             for iid, a in (notes.get("items") or {}).items()
-            if not a.get("evidence") and (a.get("provenance") or {}).get("source") != "human"
+            if not a.get("evidence") and (a.get("provenance") or {}).get("source") not in ("human", "bill")
         ]
         issues = notes.get("issues") or []
         if not issues and not ungrounded:

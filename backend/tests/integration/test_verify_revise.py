@@ -49,6 +49,10 @@ async def test_full_loop_bill_difference_revision_and_resolution(api, monkeypatc
     assert (await api.post(f"{API}/comparisons/{cmp1['id']}/revise", headers=bearer(pt))).status_code == 403
     rev = (await api.post(f"{API}/comparisons/{cmp1['id']}/revise", headers=bearer(ot))).json()
     assert [i["label"] for i in rev["draft"]["items"]][-1] == "Cleaning"
+    # Lines that did not change keep the words they came from; the new line is marked as from the bill.
+    first, last = rev["draft"]["items"][0], rev["draft"]["items"][-1]
+    assert first["evidence"] and first["provenance"]["source"] == "human"  # as it was in version 1
+    assert last["provenance"]["source"] == "bill" and not last["evidence"]
     assert rev["draft"]["computed_total_paise"] == 220000
 
     v2 = await propose(
