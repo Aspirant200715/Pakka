@@ -12,9 +12,10 @@ export const LANGS = [
 export type Lang = (typeof LANGS)[number]['code']
 
 const en = {
-  tagline: 'Baat se bharosa',
-  heroTitle: 'The price you heard. The price you pay.',
-  heroBody: '₹1,500 said at the counter stays ₹1,500 on both phones, in any of six languages.',
+  heroPitch: 'From spoken promises to shared trust.',
+  tagline: 'Baat Pakki. Bharosa Pakka.',
+  heroTitle: 'Baat Pakki. Bharosa Pakka.',
+  heroBody: 'Turn everyday conversations into mutually confirmed agreements, in the language you speak.',
   start: 'Start a quote',
   sample: 'See a sample quote',
   sampleLabel: 'Sample. Not a real transaction.',
@@ -216,7 +217,7 @@ const en = {
   billCleaning: 'Deep cleaning',
   ctaTitle: 'Make your next repair pakka',
   ctaBody: 'No app to install. Works in any phone browser.',
-  footer: 'Made for repair counters across India.',
+  footer: 'Powered by Sarvam AI. Built for Bharat.',
   techName: 'Ravi, technician',
   custName: 'Mita, customer',
   tipCapture: 'Tip: say each part with its price, then the total. Mixed languages are fine.',
@@ -376,6 +377,8 @@ type Dict = typeof en
 type Key = keyof Dict
 
 const hi: Partial<Dict> = {
+  tagline: 'बात पक्की। भरोसा पक्का।',
+  heroPitch: 'बोले गए वादों से साझा भरोसे तक।',
   checkStatus: 'स्थिति जाँचें',
   s1Title: 'तकनीशियन कहता है कि कीमत',
   s1Body: 'कन्नड़, हिंदी, तेलुगू, बंगाली, गुजराती या अंग्रेजी में स्वाभाविक रूप से बोलें। मिश्रित शब्द ठीक हैं।',
@@ -396,7 +399,7 @@ const hi: Partial<Dict> = {
   billCleaning: 'गहरी सफाई',
   ctaTitle: 'अगली मरम्मत को पक्का करें',
   ctaBody: 'कोई ऐप इंस्टॉल नहीं। किसी भी फ़ोन ब्राउज़र में चलता है।',
-  footer: 'भारत भर के मरम्मत काउंटरों के लिए बना।',
+  footer: 'Sarvam AI से संचालित। भारत के लिए बना।',
   techName: 'रवि, टेक्नीशियन',
   custName: 'मीता, ग्राहक',
   tipCapture: 'सुझाव: हर पुर्ज़ा उसकी कीमत के साथ बोलें, फिर कुल। मिली-जुली भाषा चलेगी।',
@@ -407,8 +410,8 @@ const hi: Partial<Dict> = {
   issueTotal: 'बताया गया कुल, लाइनों के जोड़ से मेल नहीं खाता।',
   issueDelivery: 'डिलीवरी की तारीख पक्की करें।',
   issueDiscount: 'छूट, कोटेशन की राशि से ज़्यादा है।',
-  heroTitle: 'जो कीमत सुनी, वही चुकाएँ।',
-  heroBody: 'काउंटर पर बोले ₹1,500 दोनों फ़ोन पर ₹1,500 ही रहते हैं, छह में से किसी भी भाषा में।',
+  heroTitle: 'बात पक्की। भरोसा पक्का।',
+  heroBody: 'रोज़ की बातचीत को आपसी सहमति वाले समझौते में बदलिए, अपनी भाषा में।',
   start: 'कोटेशन शुरू करें',
   sample: 'नमूना कोटेशन देखें',
   sampleLabel: 'नमूना। असली लेन-देन नहीं।',
@@ -733,6 +736,8 @@ const hi: Partial<Dict> = {
 }
 
 const bn: Partial<Dict> = {
+  tagline: 'কথা পাকা। ভরসা পাকা।',
+  heroPitch: 'মুখের কথা থেকে দুজনের ভরসা পর্যন্ত।',
   checkStatus: 'অবস্থা দেখুন',
   s1Title: 'প্রযুক্তিবিদ বলছেন দাম',
   s1Body: 'কন্নড়, হিন্দি, তেলেগু, বাংলা, গুজরাটি অথবা ইংরেজিতে স্বাভাবিকভাবে কথা বলুন। মিশ্রিত শব্দ ঠিক আছে।',
@@ -753,7 +758,7 @@ const bn: Partial<Dict> = {
   billCleaning: 'গভীর পরিষ্কার',
   ctaTitle: 'পরের মেরামত পাকা করুন',
   ctaBody: 'কোনো অ্যাপ লাগবে না। যেকোনো ফোন ব্রাউজারে চলে।',
-  footer: 'ভারতের মেরামতের দোকানগুলোর জন্য তৈরি।',
+  footer: 'Sarvam AI দ্বারা চালিত। ভারতের জন্য তৈরি।',
   techName: 'রবি, টেকনিশিয়ান',
   custName: 'মিতা, গ্রাহক',
   tipCapture: 'পরামর্শ: প্রতিটি যন্ত্রাংশ দামসহ বলুন, তারপর মোট। মেশানো ভাষা চলবে।',
@@ -764,8 +769,8 @@ const bn: Partial<Dict> = {
   issueTotal: 'বলা মোট, লাইনগুলোর যোগফলের সঙ্গে মেলে না।',
   issueDelivery: 'ডেলিভারির তারিখ নিশ্চিত করুন।',
   issueDiscount: 'ছাড় কোটেশনের পরিমাণের চেয়ে বেশি।',
-  heroTitle: 'যে দাম শুনলেন, সেই দামই দেবেন।',
-  heroBody: 'কাউন্টারে বলা ₹1,500 দুটো ফোনেই ₹1,500 থাকে, ছয়টি ভাষার যেকোনোটিতে।',
+  heroTitle: 'কথা পাকা। ভরসা পাকা।',
+  heroBody: 'প্রতিদিনের কথাবার্তাকে দুজনের নিশ্চিত করা চুক্তিতে বদলে দিন, নিজের ভাষায়।',
   start: 'কোটেশন শুরু করুন',
   sample: 'নমুনা কোটেশন দেখুন',
   sampleLabel: 'নমুনা। আসল লেনদেন নয়।',
@@ -1090,6 +1095,8 @@ const bn: Partial<Dict> = {
 }
 
 const kn: Partial<Dict> = {
+  tagline: 'ಮಾತು ಪಕ್ಕಾ. ನಂಬಿಕೆ ಪಕ್ಕಾ.',
+  heroPitch: 'ಬಾಯಿ ಮಾತಿನ ಭರವಸೆಯಿಂದ ಹಂಚಿಕೊಂಡ ನಂಬಿಕೆಯವರೆಗೆ.',
   checkStatus: 'ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ',
   s1Title: 'ತಂತ್ರಜ್ಞರು ಬೆಲೆ ಎಂದು ಹೇಳುತ್ತಾರೆ',
   s1Body: 'ಕನ್ನಡ, ಹಿಂದಿ, ತೆಲುಗು, ಬಂಗಾಳಿ, ಗುಜರಾತಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸ್ವಾಭಾವಿಕವಾಗಿ ಮಾತನಾಡಿ. ಮಿಶ್ರ ಪದಗಳು ಸ್ವೀಕಾರಾರ್ಹ.',
@@ -1110,7 +1117,7 @@ const kn: Partial<Dict> = {
   billCleaning: 'ಶುಚಿಗೊಳಿಸುವಿಕೆ',
   ctaTitle: 'ನಿಮ್ಮ ಮುಂದಿನ ರಿಪೇರಿಯನ್ನು ಪಕ್ಕಾ ಮಾಡಿ',
   ctaBody: 'ಯಾವ ಆ್ಯಪ್ ಬೇಕಿಲ್ಲ. ಯಾವುದೇ ಫೋನ್ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ.',
-  footer: 'ಭಾರತದಾದ್ಯಂತ ರಿಪೇರಿ ಅಂಗಡಿಗಳಿಗಾಗಿ ತಯಾರಿಸಲಾಗಿದೆ.',
+  footer: 'Sarvam AI ನಿಂದ ಚಾಲಿತ. ಭಾರತಕ್ಕಾಗಿ ನಿರ್ಮಿತ.',
   techName: 'ರವಿ, ತಂತ್ರಜ್ಞ',
   custName: 'ಮಿತಾ, ಗ್ರಾಹಕ',
   tipCapture: 'ಸಲಹೆ: ಪ್ರತಿ ಭಾಗವನ್ನು ಅದರ ಬೆಲೆಯೊಂದಿಗೆ ಹೇಳಿ, ನಂತರ ಒಟ್ಟು. ಬೆರೆತ ಭಾಷೆ ನಡೆಯುತ್ತದೆ.',
@@ -1121,8 +1128,8 @@ const kn: Partial<Dict> = {
   issueTotal: 'ಹೇಳಿದ ಒಟ್ಟು ಮೊತ್ತ ಸಾಲುಗಳ ಮೊತ್ತಕ್ಕೆ ಹೊಂದುವುದಿಲ್ಲ.',
   issueDelivery: 'ಡೆಲಿವರಿ ದಿನಾಂಕವನ್ನು ಖಚಿತಪಡಿಸಿ.',
   issueDiscount: 'ರಿಯಾಯಿತಿ ಕೊಟೇಶನ್ ಮೊತ್ತಕ್ಕಿಂತ ಹೆಚ್ಚು.',
-  heroTitle: 'ಕೇಳಿದ ಬೆಲೆಯೇ, ಕೊಡುವ ಬೆಲೆ.',
-  heroBody: 'ಕೌಂಟರ್‌ನಲ್ಲಿ ಹೇಳಿದ ₹1,500 ಎರಡೂ ಫೋನ್‌ಗಳಲ್ಲಿ ₹1,500 ಆಗಿಯೇ ಇರುತ್ತದೆ, ಆರು ಭಾಷೆಗಳಲ್ಲಿ ಯಾವುದರಲ್ಲಾದರೂ.',
+  heroTitle: 'ಮಾತು ಪಕ್ಕಾ. ನಂಬಿಕೆ ಪಕ್ಕಾ.',
+  heroBody: 'ದಿನನಿತ್ಯದ ಮಾತುಕತೆಯನ್ನು ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ ಒಪ್ಪಂದವಾಗಿ ಮಾಡಿ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ.',
   start: 'ಕೊಟೇಶನ್ ಶುರು ಮಾಡಿ',
   sample: 'ಮಾದರಿ ಕೊಟೇಶನ್ ನೋಡಿ',
   sampleLabel: 'ಮಾದರಿ. ನಿಜವಾದ ವ್ಯವಹಾರ ಅಲ್ಲ.',
@@ -1447,9 +1454,11 @@ const kn: Partial<Dict> = {
 }
 
 const te: Partial<Dict> = {
+  tagline: 'మాట పక్కా. నమ్మకం పక్కా.',
+  heroPitch: 'నోటి మాట హామీ నుండి పంచుకున్న నమ్మకం వరకు.',
   start: 'కోట్‌ను ప్రారంభించండి',
-  heroTitle: 'విన్న ధరే, చెల్లించే ధర.',
-  heroBody: 'కౌంటర్ వద్ద చెప్పిన ₹1,500 రెండు ఫోన్లలోనూ ₹1,500 గానే ఉంటుంది, ఆరు భాషల్లో దేనిలోనైనా.',
+  heroTitle: 'మాట పక్కా. నమ్మకం పక్కా.',
+  heroBody: 'రోజువారీ మాటలను ఇద్దరూ నిర్ధారించిన ఒప్పందాలుగా మార్చండి, మీ భాషలోనే.',
   sample: 'నమూనా కోట్ చూడండి',
   sampleLabel: 'నమూనా. నిజమైన లావాదేవీ కాదు.',
   howTitle: 'ఇది ఎలా పనిచేస్తుంది',
@@ -1616,7 +1625,7 @@ const te: Partial<Dict> = {
   ctaBody: 'అనువర్తనాన్ని వ్యవస్థాపించుకునేందుకు ఎటువంటి అనువర్తనం లేదు. ఏ ఫోన్ బ్రౌజర్‌లోనైనా పనిచేస్తుంది.',
   techName: 'రవి, సాంకేతిక నిపుణుడు',
   ctaTitle: 'మీ తదుపరి మరమ్మత్తు ఖచ్చితంగా చేయండి',
-  footer: 'భారతదేశం అంతటా మరమ్మతు కౌంటర్ల కోసం తయారు చేయబడింది.',
+  footer: 'Sarvam AI తో నడుస్తుంది. భారత్ కోసం నిర్మించబడింది.',
   custName: 'మితా గారు,',
   tipDraft: 'చిట్కా: ఒక పంక్తిపై నొక్కితే అది వచ్చిన పదాలను చూడవచ్చు. సూచనల కోసం కొంత భాగానికి పేరు టైప్ చేయడం ప్రారంభించండి.',
   tipShare: 'చిట్కా: మరొక వ్యక్తి మీ పక్కనే ఉండవచ్చు. వారికి ఈ స్క్రీన్ చూపించండి లేదా లింక్ పంపించండి.',
@@ -1806,7 +1815,9 @@ const te: Partial<Dict> = {
 }
 
 const gu: Partial<Dict> = {
-  heroTitle: 'જે કિંમત સાંભળી, એ જ ચૂકવો.',
+  tagline: 'વાત પાકી. ભરોસો પાકો.',
+  heroPitch: 'મોઢે આપેલા વચનથી સહિયારા ભરોસા સુધી.',
+  heroTitle: 'વાત પાકી. ભરોસો પાકો.',
   start: 'ક્વોટેશન શરૂ કરો',
   howTitle: 'આ કેવી રીતે કાર્ય કરે છે',
   sampleLabel: 'નમૂનો. વાસ્તવિક વ્યવહાર નથી.',
@@ -1979,12 +1990,12 @@ const gu: Partial<Dict> = {
   ctaBody: 'કોઈ એપ્લિકેશન ઇન્સ્ટોલ કરવાની નથી. કોઈપણ ફોન બ્રાઉઝરમાં કાર્ય કરે છે.',
   techName: 'રવિ, ટેકનિશિયન',
   tipCapture: 'ટીપઃ દરેક ભાગની કિંમત સાથે, પછી કુલ કિંમત જણાવો. મિશ્ર ભાષાઓ (મિશ્ર ભાષાઓ) ઠીક છે.',
-  footer: 'આખા ભારતમાં રિપેર કાઉન્ટર માટે બનાવવામાં આવ્યું છે.',
+  footer: 'Sarvam AI દ્વારા સંચાલિત. ભારત માટે બનાવેલ.',
   custName: 'મિતા, ગ્રાહક',
   tipDraft: 'સંકેત: તે શબ્દ ક્યાંથી આવ્યો છે તે જોવા માટે એક રેખા પર ટેપ કરો. સૂચનો માટે ભાગનું નામ લખવાનું શરૂ કરો.',
   trySample: 'નમૂનો અજમાવી જુઓ',
   tipShare: 'ટીપ: બીજી વ્યક્તિ તમારી બાજુમાં હોઈ શકે છે. તેમને આ સ્ક્રીન બતાવો અથવા લિંક મોકલો.',
-  heroBody: 'કાઉન્ટર પર કહેલા ₹1,500 બંને ફોન પર ₹1,500 જ રહે છે, છમાંથી કોઈ પણ ભાષામાં.',
+  heroBody: 'રોજની વાતચીતને બંનેએ કન્ફર્મ કરેલા કરારમાં ફેરવો, તમારી ભાષામાં.',
   how1: 'તમે દુકાનમાં હોવ ત્યારે ક્વોટેશન લખો અથવા ટાઈપ કરો.',
   roleProviderHint: 'તમે કિંમત આપી રહ્યા છો.',
   consentBody: 'રેકોર્ડિંગ્સ, ટાઈપ કરેલા ક્વોટેશનો અને બિલ ફોટા Sarvam AI પર લખવામાં આવે છે, અનુવાદિત કરવામાં આવે છે અને વાંચવામાં આવે છે. રેકોર્ડિંગ્સ 7 દિવસ પછી અને ક્વોટેશનો 30 દિવસ પછી કાઢી નાખવામાં આવે છે. તમે બધું જ ટૂંક સમયમાં કાઢી શકો છો.',
@@ -2215,7 +2226,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t])
   useEffect(() => {
     document.documentElement.lang = lang.slice(0, 2)
-    document.title = `${DICTS[lang].brand ?? en.brand} · ${en.tagline}`
+    document.title = `${DICTS[lang].brand ?? en.brand} | ${DICTS[lang].tagline ?? en.tagline}`
   }, [lang])
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>
 }

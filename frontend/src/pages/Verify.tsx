@@ -66,6 +66,7 @@ export default function Verify() {
               </dl>
             )}
             <p className="mt-5 text-xs text-ink-faint">{t('rcDisclaimer')}</p>
+            <p className="mt-2 text-xs font-semibold text-ink-soft">{t('tagline')}</p>
           </section>
         )}
       </main>
