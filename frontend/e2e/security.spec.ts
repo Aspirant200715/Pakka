@@ -64,7 +64,7 @@ test('invite secret is read from the fragment, removed, and never sent in a URL'
   for (const r of requests) expect(r.url()).not.toContain(SECRET)
   // No credential is ever written to localStorage (only display preferences).
   const keys = await page.evaluate(() => Object.keys(localStorage))
-  for (const k of keys) expect(['pakka.lang', 'pakka.theme']).toContain(k)
+  for (const k of keys) expect(['pakka.lang', 'pakka.theme'].includes(k) || k.startsWith('pakka.tour.')).toBe(true)
 })
 
 test('transcript, labels and issues are rendered as text, never as HTML', async ({ page }) => {

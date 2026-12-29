@@ -1,7 +1,9 @@
 import { Check as CheckIcon, Play } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { newKey, pakka, type Readback, type Role, type Session, type Version } from '../api/pakka'
-import { Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { newKey, pakka, type Lang, type Readback, type Role, type Session, type Version } from '../api/pakka'
+import { ConfirmArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
+import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useRealtime } from '../realtime'
 import { useT } from '../i18n'
@@ -15,11 +17,16 @@ function splitAmount(text: string): [string, string | null] {
 export function Proposal({
   session,
   versionId,
+  otherLang,
   onChanged,
+  children,
 }: {
   session: Session
   versionId: string
+  otherLang: Lang | null
   onChanged: () => void
+  /** Shown after the quote and before the confirm bar, so the sticky bar never covers it. */
+  children?: ReactNode
 }) {
   const { t, lang } = useT()
   const errorText = useErrorText()
@@ -49,8 +56,7 @@ export function Proposal({
 
   useEffect(() => {
     load()
-    pakka.setLanguage(session, lang).catch(() => undefined)
-  }, [load, session, lang])
+  }, [load])
   useRealtime((e) => {
     if (e.type === 'resync' || (e.type === 'approval_changed' && e.version_id === versionId)) load()
   })
@@ -128,9 +134,10 @@ export function Proposal({
         step={t('stepOf', { n: 3 })}
         title={confirmed ? t('confirmedTitle') : t('readbackTitle')}
         body={confirmed ? undefined : t('readbackBody')}
+        art={<ConfirmArt me={session.role} myLang={lang} otherLang={otherLang} mineDone={!!mine} otherDone={!!other} />}
       />
       <div className="-mt-4 flex flex-wrap items-center gap-4">
-        <Button tone="secondary" busy={loadingAudio} onClick={listen}>
+        <Button tone="secondary" data-tour="listen" busy={loadingAudio} onClick={listen}>
           {!loadingAudio && <Play aria-hidden className="size-4" fill="currentColor" />}
           {t('listen')}
         </Button>
@@ -183,26 +190,14 @@ export function Proposal({
         />
       </ul>
 
+      {children}
       {confirmed ? (
         <Notice tone="match">{t('confirmedBody', { n: version.version_no, d: version.sha256.slice(0, 12) })}</Notice>
       ) : (
         !mine && version.is_current && (
-          <div className="space-y-4 border-t border-rule pt-8">
-            <h2 className="text-2xl font-bold">{t('confirmTitle')}</h2>
-            <p className="text-ink-soft">{t('confirmBody', { n: version.version_no })}</p>
-            <Check checked={checked} onChange={setChecked}>
-              {t('confirmCheck')}
-            </Check>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button disabled={!checked} busy={busy} onClick={confirm}>
-                {t('confirm')}
-              </Button>
-              <Button tone="quiet" onClick={() => setAsking((a) => !a)}>
-                {t('requestChange')}
-              </Button>
-            </div>
+          <>
             {asking && (
-              <div className="space-y-3">
+              <div className="space-y-3 border-t border-rule pt-6">
                 <label htmlFor="reason" className="font-semibold">
                   {t('changeReason')}
                 </label>
@@ -219,10 +214,32 @@ export function Proposal({
                 </Button>
               </div>
             )}
-          </div>
+            {/* Everything needed to confirm stays on screen. */}
+            <ActionBar>
+              <div data-tour="confirm" className="w-full">
+                <Check checked={checked} onChange={setChecked}>
+                  {t('confirmCheck')}
+                </Check>
+              </div>
+              <Button className="flex-1 sm:min-w-48 sm:flex-none" disabled={!checked} busy={busy} onClick={confirm}>
+                {t('confirm')}
+              </Button>
+              <Button tone="quiet" onClick={() => setAsking((a) => !a)}>
+                {t('requestChange')}
+              </Button>
+            </ActionBar>
+          </>
         )
       )}
       {sent && <Notice tone="info" title={t('requestSent')} />}
+      <Tour
+        id="proposal"
+        steps={[
+          { target: 'listen', title: t('tListenT'), body: t('tListenB') },
+          { target: 'share', title: t('tShareT'), body: t('tShareB') },
+          { target: 'confirm', title: t('tConfirmT'), body: t('tConfirmB') },
+        ]}
+      />
       {error && <Notice tone="error" title={error} />}
     </section>
   )

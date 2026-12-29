@@ -1,4 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { Backdrop } from './components/Backdrop'
+import { TourProvider } from './components/Tour'
 import { LangProvider } from './i18n'
 import Home from './pages/Home'
 import Join from './pages/Join'
@@ -9,6 +11,8 @@ import Workspace from './pages/Workspace'
 export default function App() {
   return (
     <LangProvider>
+      <Backdrop />
+      <TourProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -18,6 +22,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
+      </TourProvider>
     </LangProvider>
   )
 }

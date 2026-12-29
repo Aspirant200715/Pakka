@@ -202,3 +202,41 @@ async def test_unexpected_crash_does_not_leave_job_running(api):
     ).json()["job_id"]
     job = (await api.get(f"{API}/jobs/{job_id}", headers=h)).json()
     assert job["state"] == "UNKNOWN_SUBMISSION" and job["error_code"] == "INTERNAL_ERROR"
+
+
+async def test_cut_off_reply_is_retried_once_with_a_different_sample(api):
+    from app.services.sarvam import SarvamError
+
+    class LoopsOnce(FakeLLM):
+        temps: list = []
+
+        async def chat_json(self, messages, *, schema_name, schema, **kw):
+            self.temps.append(kw.get("temperature", 0))
+            if len(self.temps) == 1:
+                raise SarvamError("SARVAM_TRUNCATED", "cut off")
+            return RAW
+
+    fake = LoopsOnce()
+    await extract(api, await start_tx(api), fake)
+    assert fake.temps == [0, 0.3]
+
+
+async def test_other_model_errors_are_not_retried(api):
+    from app.services.sarvam import SarvamError
+
+    class Refuses(FakeLLM):
+        calls = 0
+
+        async def chat_json(self, *a, **k):
+            type(self).calls += 1
+            raise SarvamError("SARVAM_BAD_RESPONSE", "no content")
+
+    owner = await start_tx(api)
+    api._transport.app.state.sarvam = Refuses()
+    ev = await typed(api, owner)
+    tx, h = owner["transaction_id"], bearer(owner["owner_token"])
+    job_id = (
+        await api.post(f"{API}/transactions/{tx}/extractions", json={"evidence_id": ev}, headers=h)
+    ).json()["job_id"]
+    job = (await api.get(f"{API}/jobs/{job_id}", headers=h)).json()
+    assert job["state"] == "FAILED" and Refuses.calls == 1

@@ -126,8 +126,12 @@ async def update_me(
 ) -> MeView:
     _check_lang(request, body.preferred_lang)
     me = await db.get(Participant, actor.participant_id)
-    me.preferred_lang = body.preferred_lang
-    await db.commit()
+    # Screens report the language on every load; only a real change is written and pushed live
+    # (the other person's screen shows each side's language).
+    if me.preferred_lang != body.preferred_lang:
+        me.preferred_lang = body.preferred_lang
+        await notify(db, actor.tx_id, "participant_updated", role=me.role)
+        await db.commit()
     return MeView(role=me.role, scope=actor.scope, preferred_lang=me.preferred_lang)
 
 

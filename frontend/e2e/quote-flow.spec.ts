@@ -13,6 +13,8 @@ test('two parties confirm the same frozen quote', async ({ browser }) => {
   const customerCtx = await browser.newContext({ locale: 'bn-IN' })
   const customer = await customerCtx.newPage()
   await customer.addInitScript(() => localStorage.setItem('pakka.lang', 'bn-IN'))
+  // The first-visit tour has its own test; here it would cover the controls.
+  await customer.addInitScript(() => ['start', 'capture', 'draft', 'proposal', 'bill'].forEach((id) => localStorage.setItem(`pakka.tour.${id}`, '1')))
 
   await customer.goto('/')
   await shot(customer, '01-landing-bn')
@@ -48,6 +50,7 @@ test('two parties confirm the same frozen quote', async ({ browser }) => {
   const techCtx = await browser.newContext({ locale: 'kn-IN' })
   const tech = await techCtx.newPage()
   await tech.addInitScript(() => localStorage.setItem('pakka.lang', 'kn-IN'))
+  await tech.addInitScript(() => ['start', 'capture', 'draft', 'proposal', 'bill'].forEach((id) => localStorage.setItem(`pakka.tour.${id}`, '1')))
   await tech.goto(link.replace(/^https?:\/\/[^/]+/, ''))
   await expect(tech).not.toHaveURL(/#/) // secret removed from the address bar
   await tech.getByText('ನಾನು ಅರ್ಥ ಮಾಡಿಕೊಂಡಿದ್ದೇನೆ ಮತ್ತು ಒಪ್ಪುತ್ತೇನೆ').click()

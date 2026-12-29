@@ -59,6 +59,8 @@ def scenario_join_is_pushed_only_to_same_transaction(settings):
             json={"preferred_lang": "hi-IN"},
             headers={"Authorization": f"Bearer {other['owner_token']}"},
         )
+        changed = wait_for(ws_b, "participant_updated")
+        assert changed["tx_id"] == other["transaction_id"] and changed["role"] == "customer"
         ctx_a.__exit__(None, None, None)
         ctx_b.__exit__(None, None, None)
         assert c.app.state.hub.subscribers.get(owner["transaction_id"]) is None

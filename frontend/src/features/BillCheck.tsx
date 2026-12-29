@@ -1,4 +1,4 @@
-import { Camera, CircleAlert, CircleCheck, CircleDot, CircleMinus, CirclePlus, FileUp, RefreshCw } from 'lucide-react'
+import { Camera, CircleAlert, ImageDown, CircleCheck, CircleDot, CircleMinus, CirclePlus, FileUp, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   pakka,
@@ -10,6 +10,8 @@ import {
   type Session,
   type Version,
 } from '../api/pakka'
+import { BillArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Notice, Rupees, ScreenHeader, Spinner, Stamp, formatInr } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -46,7 +48,7 @@ export function BillCheck({ session, isOwner, approvedVersionId, bills, comparis
   if (bill.state === 'OCR_PENDING') {
     return (
       <div>
-        <ScreenHeader step={t('stepOf', { n: 4 })} title={t('billReading')} body={t('billReadingBody')} />
+        <ScreenHeader step={t('stepOf', { n: 4 })} title={t('billReading')} body={t('billReadingBody')} art={<BillArt />} />
         <Spinner label={t('billReading')} />
       </div>
     )
@@ -93,6 +95,18 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
+  /** Loads one of the sample bill photos as if it had just been taken. */
+  async function loadSampleBill(name: string) {
+    setError(null)
+    try {
+      const r = await fetch(`/samples/${name}`)
+      if (!r.ok) throw new Error('sample')
+      pick(new File([await r.blob()], name, { type: 'image/jpeg' }))
+    } catch {
+      setError(t('errorGeneric'))
+    }
+  }
+
   function pick(f: File | undefined) {
     if (!f) return
     setFile(f)
@@ -114,12 +128,7 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mb-10 flex items-start justify-between gap-6">
-        <ScreenHeader step={t('stepOf', { n: 4 })} title={t('confirmedHeading')} body={t('billUploadBody')} />
-        <span className="mt-2 hidden shrink-0 sm:block">
-          <Stamp text={t('stampText')} />
-        </span>
-      </div>
+      <ScreenHeader step={t('stepOf', { n: 4 })} title={t('confirmedHeading')} body={t('billUploadBody')} art={<BillArt />} />
       {version && (
         <p className="-mt-4 mb-8 text-ink-soft">
           {t('version', { n: version.version_no })}: <Rupees paise={version.terms.computed_total_paise} className="font-semibold text-ink" />
@@ -143,16 +152,27 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
       ) : null}
 
       <div className="flex flex-wrap gap-3">
-        <Button tone="secondary" onClick={() => input.current?.click()}>
+        <Button tone="secondary" data-tour="billphoto" onClick={() => input.current?.click()}>
           {file ? <RefreshCw aria-hidden className="size-4" /> : <Camera aria-hidden className="size-4" />}
           {file ? t('billChooseAgain') : t('billChoose')}
         </Button>
       </div>
-      {file && (
-        <div className="mt-6">
-          <Check checked={consent} onChange={setConsent}>
-            {t('billConsent')}
-          </Check>
+      {!file && (
+        <div data-tour="samplebill" className="mt-8 max-w-md rounded-2xl bg-stage px-5 py-4">
+          <p className="text-sm font-semibold text-ink-soft">{t('sampleBillTitle')}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(
+              [
+                ['bill-extra-charge.jpg', 'sampleBillExtra'],
+                ['bill-matches.jpg', 'sampleBillMatch'],
+              ] as const
+            ).map(([name, label]) => (
+              <Button key={name} tone="secondary" className="min-h-10 px-3 text-sm" onClick={() => loadSampleBill(name)}>
+                <ImageDown aria-hidden className="size-4" />
+                {t(label)}
+              </Button>
+            ))}
+          </div>
         </div>
       )}
       {error && (
@@ -160,9 +180,21 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
           <Notice tone="error" title={error} />
         </div>
       )}
+      <Tour
+        id="bill"
+        steps={[
+          { target: 'billphoto', title: t('tBillT'), body: t('tBillB') },
+          { target: 'samplebill', title: t('tSampleBillT'), body: t('tSampleBillB') },
+        ]}
+      />
       <div className="flex-1" />
       {file && (
         <ActionBar>
+          <div className="w-full">
+            <Check checked={consent} onChange={setConsent}>
+              {t('billConsent')}
+            </Check>
+          </div>
           <Button className="w-full sm:w-auto sm:min-w-48" disabled={!consent} busy={busy} onClick={upload}>
             <FileUp aria-hidden className="size-4" />
             {t('billUpload')}
@@ -388,6 +420,8 @@ function Result({
   const [asked, setAsked] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const c = comparison
+  // Every line and the total agree, but something (such as unclear tax) still needs a look: not "different".
+  const linesMatch = !c.resolved && c.delta_paise === 0 && c.rows.every((r) => r.status === 'MATCHED')
 
   async function ask() {
     setBusy(true)
@@ -406,8 +440,8 @@ function Result({
       <div className="mb-8 flex items-start justify-between gap-6">
         <ScreenHeader
           step={t('stepOf', { n: 5 })}
-          title={c.resolved ? t('resolvedTitle') : t('resultTitle')}
-          body={c.resolved ? t('resolvedBody') : t('resultBody')}
+          title={c.resolved ? t('resolvedTitle') : linesMatch ? t('linesMatchTitle') : t('resultTitle')}
+          body={c.resolved ? t('resolvedBody') : linesMatch ? t('linesMatchBody') : t('resultBody')}
         />
         {c.resolved && <Stamp text={t('stampText')} animate className="mt-2 shrink-0" />}
       </div>

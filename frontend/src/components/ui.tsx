@@ -1,8 +1,9 @@
-import { Check as CheckIcon, Loader2 } from 'lucide-react'
+import { Check as CheckIcon, ChevronDown, CircleHelp, Loader2 } from 'lucide-react'
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LANGS, useT, type Lang } from '../i18n'
 import { ThemeToggle } from './ThemeToggle'
+import { useTourReplay } from './Tour'
 
 type Tone = 'primary' | 'secondary' | 'quiet' | 'danger'
 
@@ -38,15 +39,16 @@ export function Spinner({ label }: { label?: string }) {
 }
 
 export function Wordmark({ to = '/' }: { to?: string }) {
+  const { t } = useT()
   return (
-    <Link to={to} className="group inline-flex items-center gap-2 rounded-lg no-underline" aria-label="Pakka home">
+    <Link to={to} className="group inline-flex items-center gap-2 rounded-lg no-underline" aria-label={t('brand')}>
       <span
         aria-hidden
         className="grid size-8 place-items-center rounded-full border-2 border-stamp text-stamp transition group-hover:-rotate-12 group-active:scale-90"
       >
         <CheckIcon className="size-4" strokeWidth={3.2} />
       </span>
-      <span className="font-[family-name:var(--font-stamp)] text-2xl font-extrabold tracking-tight text-ink">Pakka</span>
+      <span className="font-[family-name:var(--font-stamp)] text-2xl font-extrabold tracking-tight text-ink">{t('brand')}</span>
     </Link>
   )
 }
@@ -55,30 +57,47 @@ export function LangPicker({ value, onChange, label }: { value: Lang; onChange: 
   return (
     <label className="inline-flex items-center gap-3 text-sm text-ink-soft">
       {label && <span className="font-medium">{label}</span>}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as Lang)}
-        aria-label={label ? undefined : 'Language'}
-        className="field min-h-10 w-auto cursor-pointer pr-8 text-base font-medium"
-      >
-        {LANGS.map((l) => (
-          <option key={l.code} value={l.code} lang={l.short}>
-            {l.native}
-          </option>
-        ))}
-      </select>
+      <span className="relative inline-flex items-center">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value as Lang)}
+          aria-label={label ? undefined : 'Language'}
+          className="field min-h-10 w-auto cursor-pointer appearance-none pr-8 pl-3 text-center text-base font-medium text-ink sm:min-w-32 sm:pr-9 sm:pl-4"
+        >
+          {LANGS.map((l) => (
+            <option key={l.code} value={l.code} lang={l.short}>
+              {l.native}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 size-4 text-ink-soft sm:right-3" />
+      </span>
     </label>
   )
 }
 
 export function Header({ right, wide = false }: { right?: ReactNode; wide?: boolean }) {
-  const { lang, setLang } = useT()
+  const { t, lang, setLang } = useT()
+  const replay = useTourReplay()
   return (
-    <header className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
+    <header className={`mx-auto flex w-full items-center justify-between gap-2 px-4 py-4 sm:gap-4 sm:px-6 ${wide ? 'max-w-7xl' : 'max-w-3xl'}`}>
       <Wordmark />
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3">
         {right}
-        <LangPicker value={lang} onChange={setLang} />
+        {replay && (
+          <button
+            type="button"
+            onClick={replay}
+            aria-label={t('tourHelp')}
+            title={t('tourHelp')}
+            className="grid size-10 place-items-center rounded-full bg-slip text-ink shadow-[inset_0_0_0_1.5px_var(--color-rule),0_2px_0_0_var(--color-rule)] transition hover:shadow-[inset_0_0_0_1.5px_var(--color-ink-faint),0_2px_0_0_var(--color-ink-faint)] active:translate-y-0.5 active:shadow-[inset_0_0_0_1.5px_var(--color-ink-faint)]"
+          >
+            <CircleHelp aria-hidden className="size-5" />
+          </button>
+        )}
+        <span data-tour="lang">
+          <LangPicker value={lang} onChange={setLang} />
+        </span>
         <ThemeToggle />
       </div>
     </header>
@@ -200,12 +219,28 @@ export function formatInr(paise: number): string {
 }
 
 /** Screen title block: a short step label, one concise heading, one line of help. */
-export function ScreenHeader({ step, title, body }: { step?: string; title: string; body?: string }) {
+export function ScreenHeader({
+  step,
+  title,
+  body,
+  art,
+  artOnlySmall = false,
+}: {
+  step?: string
+  title: string
+  body?: string
+  art?: ReactNode
+  /** Hide the art on large screens where a side panel already shows it. */
+  artOnlySmall?: boolean
+}) {
   return (
-    <div className="mb-8">
-      {step && <p className="amount mb-2 text-sm font-semibold text-ink-faint">{step}</p>}
-      <h1 className="text-[2rem] font-bold sm:text-4xl">{title}</h1>
-      {body && <p className="mt-3 max-w-[52ch] text-lg text-ink-soft">{body}</p>}
+    <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
+      <div className="min-w-0">
+        {step && <p className="amount mb-2 text-sm font-semibold text-ink-faint">{step}</p>}
+        <h1 className="text-[2rem] font-bold sm:text-4xl">{title}</h1>
+        {body && <p className="mt-3 max-w-[46ch] text-lg text-ink-soft">{body}</p>}
+      </div>
+      {art && <div className={`order-first shrink-0 md:order-last md:w-72 ${artOnlySmall ? 'lg:hidden' : ''}`}>{art}</div>}
     </div>
   )
 }

@@ -2,6 +2,8 @@ import { UserRound, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { pakka, sessions, type Role } from '../api/pakka'
+import { IntroPanel, RolesArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Header, LangPicker, Notice, OptionRow, ScreenHeader } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -31,11 +33,13 @@ export default function Start() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 sm:px-6">
-        <ScreenHeader title={t('start')} body={t('whoAreYou')} />
+      <Header wide />
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-16 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:pb-10">
+        <IntroPanel />
+        <main className="flex w-full flex-col pt-6 lg:pt-10">
+        <ScreenHeader title={t('start')} body={t('whoAreYou')} art={<RolesArt selected={role} />} artOnlySmall />
 
-        <fieldset className="divide-y divide-rule border-y border-rule">
+        <fieldset data-tour="roles" className="divide-y divide-rule border-y border-rule">
           <legend className="sr-only">{t('whoAreYou')}</legend>
           <OptionRow
             name="role"
@@ -62,11 +66,6 @@ export default function Start() {
         <section className="mt-10 max-w-[60ch]">
           <h2 className="text-lg font-semibold">{t('consentTitle')}</h2>
           <p className="mt-2 text-[0.95rem] text-ink-soft">{t('consentBody')}</p>
-          <div className="mt-4">
-            <Check checked={agreed} onChange={setAgreed}>
-              {t('consentAgree')}
-            </Check>
-          </div>
         </section>
 
         {error && (
@@ -77,11 +76,25 @@ export default function Start() {
 
         <div className="flex-1" />
         <ActionBar>
+          <div data-tour="agree" className="w-full">
+            <Check checked={agreed} onChange={setAgreed}>
+              {t('consentAgree')}
+            </Check>
+          </div>
           <Button className="w-full sm:w-auto sm:min-w-48" disabled={!role || !agreed} busy={busy} onClick={start}>
             {t('continue')}
           </Button>
         </ActionBar>
-      </main>
+        <Tour
+          id="start"
+          steps={[
+            { target: 'roles', title: t('tStartRoleT'), body: t('tStartRoleB') },
+            { target: 'lang', title: t('tStartLangT'), body: t('tStartLangB') },
+            { target: 'agree', title: t('tStartAgreeT'), body: t('tStartAgreeB') },
+          ]}
+        />
+        </main>
+      </div>
     </div>
   )
 }

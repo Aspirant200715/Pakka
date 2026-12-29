@@ -1,7 +1,9 @@
-import { Keyboard, Mic, RotateCcw, Square } from 'lucide-react'
+import { FileAudio, Keyboard, Mic, RotateCcw, Sparkles, Square } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pakka, type Session } from '../api/pakka'
 import { LiveWave } from '../components/LiveWave'
+import { CheckArt, FlowArt, SpeakArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner } from '../components/ui'
 import { useErrorText, useJob } from '../hooks'
 import { useT } from '../i18n'
@@ -15,8 +17,9 @@ function pickMime(): string | undefined {
 
 /** Step 1: record or type the quote, then transcription and extraction run on the server. */
 export function Capture({ session, onExtracted }: { session: Session; onExtracted: () => void }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const errorText = useErrorText()
+  const fileInput = useRef<HTMLInputElement>(null)
   const canRecord = typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices
   const [mode, setMode] = useState<'record' | 'type'>(canRecord ? 'record' : 'type')
   const [recording, setRecording] = useState(false)
@@ -88,6 +91,22 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
     }
   }
 
+  const [loadingSample, setLoadingSample] = useState(false)
+  /** Loads the sample spoken quote for the current language, as if it had just been recorded. */
+  async function loadSample() {
+    setLoadingSample(true)
+    setError(null)
+    try {
+      const r = await fetch(`/samples/quote-${lang.slice(0, 2)}.mp3`)
+      if (!r.ok) throw new Error('sample')
+      setBlob(await r.blob())
+    } catch {
+      setError(t('errorGeneric'))
+    } finally {
+      setLoadingSample(false)
+    }
+  }
+
   async function startExtraction(evidenceId: string) {
     try {
       const r = await pakka.extract(session, evidenceId)
@@ -136,6 +155,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
     return (
       <div>
         <ScreenHeader step={t('stepOf', { n: 1 })} title={label} body={t('workingBody')} />
+        <FlowArt stage={extractJob ? 2 : 1} />
         <Spinner label={label} />
         <Button tone="quiet" className="mt-6" onClick={() => (extractJob ? extraction.resume() : stt.resume())}>
           {t('checkStatus')}
@@ -152,6 +172,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
         step={t('stepOf', { n: 1 })}
         title={mode === 'record' ? t('record') : t('typeInstead')}
         body={mode === 'record' ? t('recordHint') : t('tipCapture')}
+        art={mode === 'record' ? <SpeakArt role={session.role} active={recording} /> : <CheckArt />}
       />
 
       {failedJob && (
@@ -188,6 +209,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
               onClick={recording ? () => recorder.current?.stop() : startRecording}
               aria-label={recording ? t('stop') : blob ? t('recordAgain') : t('record')}
               aria-pressed={recording}
+              data-tour="record"
               className={`grid size-28 place-items-center rounded-full transition-[transform,box-shadow] duration-100 active:translate-y-1.5 ${
                 recording
                   ? 'bg-stamp text-white shadow-[0_6px_0_0_color-mix(in_srgb,var(--color-stamp)_60%,black)] active:shadow-none'
@@ -202,13 +224,48 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
             <div className="h-16 w-full max-w-sm text-stamp">{recording && <LiveWave stream={liveStream} />}</div>
             {audioUrl && !recording && <audio controls src={audioUrl} className="w-full max-w-sm" />}
           </div>
-          {blob && !recording && (
-            <Check checked={consent} onChange={setConsent}>
-              {t('recordConsent')}
-            </Check>
+          {!blob && !recording && (
+            <div data-tour="say" className="mx-auto w-full max-w-md rounded-2xl bg-stage px-5 py-4">
+              <p className="text-sm font-semibold text-ink-soft">{t('sayTitle')}</p>
+              <ul className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
+                {(['sayPart', 'sayTax', 'sayDate', 'sayWarranty'] as const).map((k) => (
+                  <li key={k} className="rounded-full bg-slip px-3 py-1 ring-1 ring-rule">
+                    {t(k)}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[1.05rem] leading-relaxed">“{t('sayExample')}”</p>
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-rule pt-4">
+                <Button tone="secondary" data-tour="sample" className="min-h-10 px-3 text-sm" busy={loadingSample} onClick={loadSample}>
+                  {!loadingSample && <Sparkles aria-hidden className="size-4" />}
+                  {t('sampleRec')}
+                </Button>
+                <Button tone="secondary" className="min-h-10 px-3 text-sm" onClick={() => fileInput.current?.click()}>
+                  <FileAudio aria-hidden className="size-4" />
+                  {t('uploadRec')}
+                </Button>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="audio/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    if (f) setBlob(f)
+                  }}
+                />
+              </div>
+            </div>
           )}
           <div className="flex-1" />
           <ActionBar>
+            {blob && !recording && (
+              <div className="w-full">
+                <Check checked={consent} onChange={setConsent}>
+                  {t('recordConsent')}
+                </Check>
+              </div>
+            )}
             {blob && !recording && (
               <Button className="w-full sm:w-auto sm:min-w-48" disabled={!consent} busy={busy} onClick={submitAudio}>
                 {t('upload')}
@@ -220,11 +277,21 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
                 {t('recordAgain')}
               </Button>
             )}
-            <Button tone="quiet" onClick={() => setMode('type')}>
+            <Button tone="quiet" data-tour="type" onClick={() => setMode('type')}>
               <Keyboard aria-hidden className="size-4" />
               {t('typeInstead')}
             </Button>
           </ActionBar>
+          <Tour
+            id="capture"
+            steps={[
+              { target: 'record', title: t('tRecT'), body: t('tRecB') },
+              { target: 'say', title: t('tSayT'), body: t('tSayB') },
+              { target: 'sample', title: t('tSampleT'), body: t('tSampleB') },
+              { target: 'type', title: t('tTypeT'), body: t('tTypeB') },
+              { target: 'steps', title: t('tStepsT'), body: t('tStepsB') },
+            ]}
+          />
         </>
       ) : (
         <>

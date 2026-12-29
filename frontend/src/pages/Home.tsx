@@ -1,7 +1,7 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Check, ChevronDown, CircleCheck, CirclePlus, Mic, Pause, Play } from 'lucide-react'
+import { ArrowRight, Check, Download, CircleCheck, CirclePlus, Gavel, IdCard, Mic, Pause, Play, Plus, Scale, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { QuoteSlip } from '../components/QuoteSlip'
@@ -37,6 +37,254 @@ function StartLink({ className = '' }: { className?: string }) {
       <Mic aria-hidden className="size-5" />
       {t('start')}
     </Link>
+  )
+}
+
+/** A face from the drawn cast, cropped to a circle. */
+function Avatar({ name }: { name: string }) {
+  return (
+    <span aria-hidden className="block size-8 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-rule">
+      <img src={`/people/${name}.svg`} alt="" width={850} height={1200} className="w-full origin-top scale-[1.45] object-cover" />
+    </span>
+  )
+}
+
+// Five people at five counters. Amounts stay as numbers; only the words change language.
+const CAST = [
+  { face: 'ravi', name: 'Ravi Kumar', role: 'castLaptop', city: 'Bengaluru', lang: 'kn', item: 'ಕೀಬೋರ್ಡ್ ಬದಲಾವಣೆ', paise: 150000 },
+  { face: 'meera', name: 'Meera Das', role: 'customer', city: 'Bengaluru', lang: 'bn', item: 'কীবোর্ড বদল', paise: 150000 },
+  { face: 'harpreet', name: 'Harpreet Singh', role: 'castAc', city: 'Delhi', lang: 'hi', item: 'गैस रीफ़िल', paise: 250000 },
+  { face: 'lakshmi', name: 'Lakshmi Reddy', role: 'customer', city: 'Hyderabad', lang: 'te', item: 'వాషింగ్ మెషిన్ మోటార్', paise: 320000 },
+  { face: 'imran', name: 'Imran Shaikh', role: 'castMobile', city: 'Ahmedabad', lang: 'gu', item: 'સ્ક્રીન બદલવી', paise: 480000 },
+] as const
+
+/** A phone-shaped frame around a live mini screen of the app. */
+function Phone({ children, label }: { children: React.ReactNode; label: string }) {
+  return (
+    <figure data-phone className="w-[220px] shrink-0 snap-center sm:w-[240px]">
+      <div className="aspect-[1/2] rounded-[36px] bg-bezel p-2.5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.45)]">
+        <div className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-paper text-ink">
+          <span aria-hidden className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-bezel/80" />
+          {children}
+        </div>
+      </div>
+      <figcaption className="mt-4 text-center font-semibold">{label}</figcaption>
+    </figure>
+  )
+}
+
+/** Product view: the three moments of a quote, as they look on a phone. */
+function Phones() {
+  const { t } = useT()
+  const root = useRef<HTMLElement>(null)
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('[data-phone]', {
+          y: 80,
+          rotate: (i) => [-6, 0, 6][i],
+          autoAlpha: 0,
+          stagger: 0.15,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: root.current, start: 'top 70%', once: true },
+        })
+        gsap.from('[data-phone-arrow]', { x: -16, autoAlpha: 0, stagger: 0.2, delay: 0.5, scrollTrigger: { trigger: root.current, start: 'top 70%', once: true } })
+        const bars = gsap.to('[data-phone-bar]', { scaleY: 0.3, duration: 0.35, ease: 'sine.inOut', stagger: { each: 0.05, yoyo: true, repeat: -1 }, paused: true })
+        ScrollTrigger.create({ trigger: root.current, start: 'top bottom', end: 'bottom top', onToggle: (self) => (self.isActive ? bars.play() : bars.pause()) })
+        gsap.fromTo('[data-phone-stamp]', { scale: 1.9, rotate: -24, autoAlpha: 0 }, {
+          scale: 1, rotate: -11, autoAlpha: 0.92, duration: 0.45, ease: 'back.out(1.6)',
+          scrollTrigger: { trigger: root.current, start: 'top 40%', once: true },
+        })
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+  const arrow = (
+    <ArrowRight data-phone-arrow aria-hidden className="hidden size-8 shrink-0 self-center text-ink-faint md:block" />
+  )
+  return (
+    <section ref={root} className="py-[72px] md:py-[120px]">
+      <h2 className="mx-auto max-w-7xl px-4 text-[2rem] font-bold sm:px-6 sm:text-[2.6rem]">{t('phonesTitle')}</h2>
+      <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-6 sm:px-6 md:justify-center md:gap-8 md:overflow-visible">
+        <Phone label={t('phoneRecord')}>
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 px-4">
+            <span className="flex items-center gap-2 text-xs text-ink-soft">
+              <Avatar name="ravi" />
+              {TECH}
+            </span>
+            <span className="grid size-20 place-items-center rounded-full bg-stamp text-white shadow-[0_5px_0_0_color-mix(in_srgb,var(--color-stamp)_55%,black)]">
+              <Mic className="size-9" />
+            </span>
+            <span className="flex h-10 items-center gap-1 text-stamp">
+              {BARS.map((h, i) => (
+                <span key={i} data-phone-bar className="w-1 origin-center rounded-full bg-current" style={{ height: `${h * 100}%` }} />
+              ))}
+            </span>
+            <span className="amount font-semibold">0:12 / 0:30</span>
+          </div>
+        </Phone>
+        {arrow}
+        <Phone label={t('phoneCheck')}>
+          <div className="flex flex-1 flex-col justify-center gap-3 px-3">
+            <p lang="kn" className="rounded-xl rounded-bl-sm bg-carbon px-3 py-2 text-[0.8rem] leading-snug">
+              <span className="evidence">ಕೀಬೋರ್ಡ್ ಬದಲಾವಣೆಗೆ 1500</span> ರೂಪಾಯಿ, <span className="evidence">ಸರ್ವೀಸ್ ಚಾರ್ಜ್ 300</span>
+            </p>
+            <div className="slip rounded-[var(--radius-slip)] px-3 pt-3 pb-2 text-[0.8rem]">
+              {[
+                [SAMPLE['en-IN'].kb, 150000],
+                [SAMPLE['en-IN'].svc, 30000],
+              ].map(([label, paise]) => (
+                <p key={label} className="flex justify-between gap-2 border-b border-rule py-1.5">
+                  <span>{label}</span>
+                  <Rupees paise={paise as number} className="font-semibold" />
+                </p>
+              ))}
+              <p className="flex justify-between pt-1.5 font-bold">
+                <span>{t('total')}</span>
+                <Rupees paise={180000} />
+              </p>
+            </div>
+          </div>
+        </Phone>
+        {arrow}
+        <Phone label={t('phoneConfirm')}>
+          <div className="flex flex-1 flex-col justify-center gap-4 px-3">
+            <div className="slip rounded-[var(--radius-slip)] px-3 py-3 text-[0.8rem]">
+              <p className="font-semibold">{SHOP}</p>
+              <p className="mt-2 flex justify-between border-t-2 border-ink pt-1.5 font-bold">
+                <span>{t('total')}</span>
+                <Rupees paise={180000} />
+              </p>
+            </div>
+            {/* The stamp gets its own row so it never covers the total or the names. */}
+            <div className="flex justify-center py-1">
+              <span data-phone-stamp>
+                <Stamp text={t('stampText')} className="text-lg" />
+              </span>
+            </div>
+            {[
+              ['meera', CUST],
+              ['ravi', TECH],
+            ].map(([face, name]) => (
+              <p key={face} className="flex items-center gap-2 text-xs font-semibold">
+                <Avatar name={face} />
+                {name}
+                <span className="ml-auto grid size-5 place-items-center rounded-full bg-match text-slip">
+                  <Check className="size-3" strokeWidth={3.5} />
+                </span>
+              </p>
+            ))}
+          </div>
+        </Phone>
+      </div>
+    </section>
+  )
+}
+
+/** Price line in every language, sliding sideways as the page scrolls. The number never changes. */
+function Ticker() {
+  const root = useRef<HTMLDivElement>(null)
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '[data-track]',
+          { xPercent: 0 },
+          { xPercent: -50, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: 0.4 } },
+        )
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+  const items = [...LANGS, ...LANGS]
+  return (
+    <div ref={root} aria-hidden className="overflow-hidden border-y border-rule bg-slip py-6">
+      <div data-track className="flex w-max gap-14 pl-4">
+        {items.map((l, i) => (
+          <span key={i} lang={l.short} className="flex items-baseline gap-4 whitespace-nowrap text-[1.75rem] font-semibold text-ink-soft sm:text-[2.4rem]">
+            <Rupees paise={150000} className="font-bold text-ink" />
+            {SAMPLE[l.code].kb}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** The people Pakka is for. Scrolls sideways while pinned on wide screens; swipes on phones. */
+function Cast() {
+  const { t } = useT()
+  const root = useRef<HTMLElement>(null)
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        const track = root.current!.querySelector<HTMLElement>('[data-cast-track]')!
+        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 48)
+        gsap.to(track, {
+          x: () => -distance(),
+          ease: 'none',
+          scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.5, invalidateOnRefresh: true },
+        })
+        gsap.from('[data-cast-card]', {
+          y: 60,
+          autoAlpha: 0,
+          stagger: 0.1,
+          duration: 0.6,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: root.current, start: 'top 75%', once: true },
+        })
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+  return (
+    <section ref={root} className="overflow-hidden py-[72px] md:flex md:min-h-[100svh] md:flex-col md:justify-center md:py-16">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <h2 className="max-w-[20ch] text-[2rem] font-bold sm:text-[2.6rem]">{t('castTitle')}</h2>
+        <p className="mt-3 max-w-[52ch] text-lg text-ink-soft">{t('castBody')}</p>
+      </div>
+      <ul
+        data-cast-track
+        className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6 md:w-max md:snap-none md:overflow-visible md:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
+      >
+        {CAST.map((c) => (
+          <li
+            key={c.name}
+            data-cast-card
+            className="group w-[78vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[20px] bg-slip ring-1 ring-rule transition-shadow hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.45)] md:w-[300px]"
+          >
+            <div className="aspect-[1.618/1] overflow-hidden bg-carbon">
+              <img
+                src={`/people/${c.face}.svg`}
+                alt=""
+                width={850}
+                height={1200}
+                loading="lazy"
+                className="mx-auto h-[150%] w-auto translate-y-[6%] transition-transform duration-500 group-hover:-translate-y-[2%]"
+              />
+            </div>
+            <div className="p-5">
+              <p className="font-semibold">{c.name}</p>
+              <p className="text-sm text-ink-soft">
+                {t(c.role)}, {c.city}
+              </p>
+              <p lang={c.lang} className="mt-4 flex items-baseline justify-between gap-3 border-t border-dashed border-rule pt-3">
+                <span className="min-w-0 truncate">{c.item}</span>
+                <Rupees paise={c.paise} className="shrink-0 font-bold" />
+              </p>
+              <p className="mt-1 text-sm font-medium text-ink-faint">{LANGS.find((l) => l.short === c.lang)?.native}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -95,7 +343,49 @@ function PortalHero() {
           },
         })
 
-        tl.fromTo(q('[data-portal]'), { clipPath: clip }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', ease: 'power2.inOut', duration: 1.2 }, 0)
+        // One load sequence: headline rises, people step in, Ravi starts talking.
+        const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
+        intro
+          .from(q('[data-hword]'), { yPercent: 110, duration: 0.7, stagger: 0.05 })
+          .from(q('[data-rise]'), { y: 80, autoAlpha: 0, duration: 0.8, stagger: 0.15 }, 0.2)
+          .from(q('[data-bubble]'), { scale: 0.6, autoAlpha: 0, transformOrigin: '0% 100%', duration: 0.45, ease: 'back.out(2)' }, 0.8)
+
+        // While the first screen is visible, the bubble cycles through languages and the phone listens.
+        const say = gsap.timeline({ repeat: -1, paused: true })
+        gsap.set(q('[data-say]:not([data-say="0"])'), { autoAlpha: 0, y: 8 })
+        LANGS.forEach((_, i) => {
+          const next = (i + 1) % LANGS.length
+          say.to(q(`[data-say="${i}"]`), { autoAlpha: 0, y: -8, duration: 0.25 }, i * 1.8 + 1.5).to(
+            q(`[data-say="${next}"]`),
+            { autoAlpha: 1, y: 0, duration: 0.25 },
+            i * 1.8 + 1.6,
+          )
+        })
+        const bars = gsap.to(q('[data-live-bar]'), {
+          scaleY: 0.25,
+          duration: 0.35,
+          ease: 'sine.inOut',
+          stagger: { each: 0.06, yoyo: true, repeat: -1 },
+          paused: true,
+        })
+        ScrollTrigger.create({
+          start: -1,
+          end: () => window.innerHeight * 0.4,
+          onToggle: (self) => {
+            if (self.isActive) {
+              say.play()
+              bars.play()
+            } else {
+              say.pause()
+              bars.pause()
+            }
+          },
+        })
+
+        tl.to(q('[data-person="left"]'), { xPercent: -80, autoAlpha: 0, duration: 0.5 }, 0)
+          .to(q('[data-person="right"]'), { xPercent: 80, autoAlpha: 0, duration: 0.5 }, 0)
+          .to(q('[data-bubble]'), { y: -30, autoAlpha: 0, duration: 0.3 }, 0)
+          .fromTo(q('[data-portal]'), { clipPath: clip }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', ease: 'power2.inOut', duration: 1.2 }, 0)
           .to(q('[data-copy]'), { autoAlpha: 0, y: -48, duration: 0.6 }, 0)
           .to(preview, { autoAlpha: 0, scale: 1.12, duration: 0.5 }, 0.55)
           .to(q('[data-main]'), { autoAlpha: 1, duration: 0.5 }, 0.9)
@@ -143,28 +433,53 @@ function PortalHero() {
       {/* The first screen: headline and the closed portal. */}
       <div className="flex h-full flex-col motion-reduce:h-auto">
         <Header wide />
-        <div className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-6 px-4 pb-6 sm:gap-8 sm:pb-10 sm:px-6 md:grid-cols-[1.2fr_0.8fr] md:gap-16 motion-reduce:py-12">
+        <div className="mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-6 px-4 pb-6 sm:gap-8 sm:pb-10 sm:px-6 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-24 xl:gap-32 motion-reduce:py-12">
           <div data-copy>
-            <p className="font-[family-name:var(--font-stamp)] text-xl font-semibold text-stamp">{t('tagline')}</p>
-            <h1 className="mt-2 max-w-[16ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem]">{t('heroTitle')}</h1>
+            <h1 className="max-w-[14ch] text-[2.1rem] font-bold sm:mt-3 sm:text-[3.5rem] xl:text-[4rem]">
+              {t('heroTitle')
+                .split(' ')
+                .map((w, i) => (
+                  <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                    <span data-hword className="inline-block">
+                      {w}&nbsp;
+                    </span>
+                  </span>
+                ))}
+            </h1>
             <p className="mt-4 max-w-[42ch] text-ink-soft sm:mt-5 sm:text-xl">{t('heroBody')}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-8">
               <StartLink />
               <a href="#listen" className="btn btn-quiet">
-                {t('demoTitle')}
+                {t('heroListen')}
               </a>
             </div>
+            <p className="mt-5 text-sm text-ink-faint">{t('heroFine')}</p>
           </div>
-          <div
-            data-frame
-            aria-hidden
-            className="mx-auto aspect-[1.618/1] w-full max-w-md rounded-[28px] bg-stage md:aspect-[1/1.618] md:h-[min(66svh,600px)] md:w-auto md:max-w-none motion-reduce:hidden"
-          />
+          <div aria-hidden className="relative mx-auto w-[78%] max-w-sm md:w-auto md:max-w-none motion-reduce:hidden">
+            <div
+              data-frame
+              className="aspect-[1.618/1] w-full rounded-[28px] bg-stage shadow-[0_0_0_8px_var(--color-bezel),0_40px_80px_-40px_rgb(0_0_0/0.5)] md:aspect-[1/1.618] md:shadow-[0_0_0_12px_var(--color-bezel),0_40px_80px_-40px_rgb(0_0_0/0.5)] md:h-[min(62svh,560px)] md:w-auto xl:h-[min(66svh,620px)]"
+            />
+            {/* Ravi quotes, Meera listens. Drawn people in front of the phone. */}
+            <span data-person="left" className="pointer-events-none absolute -bottom-2 -left-[22%] z-20 block w-[38%] md:-left-[46%] md:w-[64%]">
+              <img data-rise src="/people/ravi.svg" alt="" width={850} height={1200} className="w-full" />
+            </span>
+            <span data-person="right" className="pointer-events-none absolute -right-[22%] -bottom-2 z-20 block w-[38%] md:-right-[38%] md:w-[58%]">
+              <img data-rise src="/people/meera.svg" alt="" width={850} height={1200} className="w-full" />
+            </span>
+            <span
+              data-bubble
+              className="absolute top-3 left-[10%] z-30 grid rounded-2xl rounded-bl-sm bg-slip px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_12px_28px_-14px_rgb(0_0_0/0.5)] ring-1 ring-rule md:top-[10%] md:-left-[40%] md:text-base"
+            >
+              {LANGS.map((l, i) => (
+                <span key={l.code} data-say={i} lang={l.short} className="flex items-baseline gap-2 whitespace-nowrap [grid-area:1/1]">
+                  {SAMPLE[l.code].kb}
+                  <Rupees paise={150000} />
+                </span>
+              ))}
+            </span>
+          </div>
         </div>
-        <p className="hidden items-center justify-center gap-2 pb-6 text-sm font-medium text-ink-faint sm:flex motion-reduce:hidden">
-          <ChevronDown aria-hidden className="size-4" />
-          {t('scrollHint')}
-        </p>
       </div>
 
       {/* The portal stage. Clipped to the frame at first; opens to the full screen on scroll. */}
@@ -174,13 +489,13 @@ function PortalHero() {
       >
         {/* What shows through the closed portal: a recording in progress. */}
         <div data-preview aria-hidden className="absolute flex flex-col items-center justify-center gap-3 p-4 text-center md:gap-6 md:p-6 motion-reduce:hidden">
-          <p className="text-sm text-on-stage-soft">{SHOP}</p>
-          <span className="grid size-14 place-items-center rounded-full bg-stamp text-white md:size-20">
+          <p className="hidden text-sm text-on-stage-soft md:block">{SHOP}</p>
+          <span className="mt-6 grid size-14 md:mt-0 place-items-center rounded-full bg-stamp text-white md:size-20">
             <Mic className="size-7 md:size-9" />
           </span>
           <span className="flex h-10 items-center gap-1">
             {BARS.map((h, i) => (
-              <span key={i} className="w-1 rounded-full bg-on-stage" style={{ height: `${h * 100}%` }} />
+              <span key={i} data-live-bar className="w-1 origin-center rounded-full bg-on-stage" style={{ height: `${h * 100}%` }} />
             ))}
           </span>
           <p className="amount font-semibold">
@@ -188,7 +503,7 @@ function PortalHero() {
           </p>
         </div>
 
-        <div data-main className="mx-auto grid h-full w-full max-w-6xl content-center items-center gap-6 px-4 sm:px-6 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
+        <div data-main className="mx-auto grid h-full w-full max-w-7xl content-center items-center gap-6 px-4 sm:px-6 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
           <ol className="grid motion-reduce:gap-8">
             {SCENES.map((k, i) => (
               <li key={k} data-caption={i} className="[grid-area:1/1] motion-reduce:[grid-area:auto]">
@@ -200,13 +515,14 @@ function PortalHero() {
           </ol>
 
           <div className="mx-auto w-full max-w-md space-y-4">
-            <figure className="rounded-2xl bg-on-stage/[0.07] px-4 py-3 ring-1 ring-on-stage/10">
+            <figure className="rounded-2xl bg-slip/85 px-4 py-3 ring-1 ring-rule">
               <figcaption className="flex items-center gap-3 text-sm text-on-stage-soft">
                 <span className="flex h-5 items-center gap-0.5" aria-hidden>
                   {BARS.slice(0, 8).map((h, i) => (
                     <span key={i} data-bar className="w-0.5 origin-center rounded-full bg-stamp" style={{ height: `${h * 100}%` }} />
                   ))}
                 </span>
+                <Avatar name="ravi" />
                 {TECH}, {t('provider')}
               </figcaption>
               <blockquote lang="kn" className="mt-1.5 text-[1.05rem] leading-relaxed sm:text-lg">
@@ -254,15 +570,16 @@ function PortalHero() {
                 </div>
                 <ul className="mt-4 grid grid-cols-2 gap-3 border-t border-dashed border-rule pt-3 text-sm">
                   {[
-                    [CUST, t('customer')],
-                    [TECH, t('provider')],
-                  ].map(([name, role]) => (
+                    [CUST, t('customer'), 'meera'],
+                    [TECH, t('provider'), 'ravi'],
+                  ].map(([name, role, face]) => (
                     <li key={name} className="flex items-center gap-2">
                       <span className="relative grid size-6 shrink-0 place-items-center rounded-full border-2 border-dashed border-ink-faint">
                         <span data-tick className="absolute inset-[-2px] grid place-items-center rounded-full bg-match text-slip">
                           <Check aria-hidden className="size-3.5" strokeWidth={3.5} />
                         </span>
                       </span>
+                      <Avatar name={face} />
                       <span className="min-w-0 leading-tight">
                         <span className="block font-semibold">{name}</span>
                         <span className="text-ink-soft">{role}</span>
@@ -339,7 +656,7 @@ function Listen() {
   }
 
   return (
-    <section id="listen" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-[72px] sm:px-6 md:py-[120px]">
+    <section id="listen" className="mx-auto max-w-7xl scroll-mt-6 px-4 py-[72px] sm:px-6 md:py-[120px]">
       <div className="grid gap-12 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-16">
         <div>
           <h2 className="text-[2rem] font-bold sm:text-[2.6rem]">{t('demoTitle')}</h2>
@@ -425,7 +742,7 @@ function BillShowcase() {
   ]
   return (
     <section ref={root} className="border-y border-rule bg-slip">
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-[72px] sm:px-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16 md:py-[120px]">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-[72px] sm:px-6 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16 md:py-[120px]">
         <figure data-photo className="mx-auto w-full max-w-[300px] rotate-[-2deg]">
           <img
             src="/images/bill-sri-laptop-care.jpg"
@@ -433,7 +750,7 @@ function BillShowcase() {
             width={600}
             height={971}
             loading="lazy"
-            className="aspect-[1/1.618] w-full rounded-[var(--radius-slip)] object-cover shadow-[0_24px_48px_-28px_rgb(21_27_54/0.55)]"
+            className="aspect-[1/1.618] w-full rounded-[var(--radius-slip)] object-cover shadow-[0_24px_48px_-28px_rgb(0_0_0/0.55)]"
           />
         </figure>
         <div>
@@ -482,27 +799,154 @@ function BillShowcase() {
   )
 }
 
+/** Downloadable samples so anyone can run the full flow: spoken quotes in every language and two bill photos. */
+function Samples() {
+  const { t } = useT()
+  const steps = ['samplesStep1', 'samplesStep2', 'samplesStep3', 'samplesStep4'] as const
+  const bills = [
+    ['bill-extra-charge.jpg', 'billExtraLabel'],
+    ['bill-matches.jpg', 'billMatchLabel'],
+  ] as const
+  return (
+    <section id="samples" className="mx-auto max-w-7xl scroll-mt-6 px-4 py-[72px] sm:px-6 md:py-[120px]">
+      <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div>
+          <h2 className="text-[2rem] font-bold sm:text-[2.6rem]">{t('samplesTitle')}</h2>
+          <p className="mt-3 max-w-[46ch] text-lg text-ink-soft">{t('samplesBody')}</p>
+          <ol className="mt-8 space-y-4">
+            {steps.map((k, i) => (
+              <li key={k} className="flex gap-4">
+                <span className="amount grid size-8 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-on-brand">
+                  {i + 1}
+                </span>
+                <span className="pt-1">{t(k)}</span>
+              </li>
+            ))}
+          </ol>
+          <StartLink className="mt-8" />
+        </div>
+        <div className="space-y-10">
+          <div>
+            <h3 className="text-lg font-semibold">{t('samplesAudio')}</h3>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {LANGS.map((l) => (
+                <li key={l.code} className="rounded-2xl bg-slip p-4 ring-1 ring-rule">
+                  <div className="flex items-center justify-between gap-3">
+                    <span lang={l.short} className="font-semibold">
+                      {l.native}
+                    </span>
+                    <a
+                      href={`/samples/quote-${l.short}.mp3`}
+                      download={`pakka-sample-quote-${l.short}.mp3`}
+                      className="btn btn-quiet min-h-9 px-0 text-sm"
+                    >
+                      <Download aria-hidden className="size-4" />
+                      {t('download')}
+                    </a>
+                  </div>
+                  <audio controls preload="none" src={`/samples/quote-${l.short}.mp3`} className="mt-3 h-10 w-full" />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold">{t('samplesBills')}</h3>
+            <ul className="mt-4 grid grid-cols-2 gap-4">
+              {bills.map(([name, label]) => (
+                <li key={name}>
+                  <a href={`/samples/${name}`} download={`pakka-sample-${name}`} className="group block no-underline">
+                    <img
+                      src={`/samples/${name}`}
+                      alt={t(label)}
+                      width={600}
+                      height={971}
+                      loading="lazy"
+                      className="aspect-[1/1.618] w-full rounded-[var(--radius-slip)] object-cover shadow-[0_16px_32px_-20px_rgb(0_0_0/0.45)] ring-1 ring-rule transition group-hover:-translate-y-1 group-active:translate-y-0"
+                    />
+                    <span className="mt-3 block text-sm font-medium text-ink">{t(label)}</span>
+                    <span className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink-soft group-hover:text-ink">
+                      <Download aria-hidden className="size-4" />
+                      {t('download')}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Short answers to what people ask at the counter. Native disclosure, one open at a time is not enforced. */
+function Faq() {
+  const { t } = useT()
+  const items = [1, 2, 3, 4, 5] as const
+  return (
+    <section className="mx-auto max-w-7xl px-4 pb-[72px] sm:px-6 md:pb-[120px]">
+      <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+        <h2 className="text-[1.75rem] font-bold sm:text-[2.2rem]">{t('faqTitle')}</h2>
+        <div className="divide-y divide-rule border-y border-rule">
+          {items.map((n) => (
+            <details key={n} className="group py-1">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold transition-colors hover:text-ink-soft [&::-webkit-details-marker]:hidden">
+                {t(`faq${n}q`)}
+                <Plus aria-hidden className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-45" />
+              </summary>
+              <p className="max-w-[60ch] pb-5 text-ink-soft">{t(`faq${n}a`)}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   const { t } = useT()
   return (
     <div className="min-h-dvh overflow-x-clip">
       <main>
         <PortalHero />
+        <Ticker />
+        <Phones />
+        <Cast />
         <Listen />
         <BillShowcase />
-        <section className="mx-auto max-w-6xl px-4 py-[72px] sm:px-6 md:py-[120px]">
+        <section className="mx-auto max-w-7xl px-4 py-[72px] sm:px-6 md:py-[120px]">
           <h2 className="text-[1.75rem] font-bold">{t('limitsTitle')}</h2>
-          <p className="mt-4 max-w-[60ch] text-lg text-ink-soft">{t('limits')}</p>
+          <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+            {(
+              [
+                [Wallet, 'limitPay'],
+                [IdCard, 'limitId'],
+                [Scale, 'limitFair'],
+                [Gavel, 'limitLegal'],
+              ] as const
+            ).map(([Icon, key]) => (
+              <li key={key} className="flex flex-col gap-3">
+                <span className="relative grid size-14 place-items-center rounded-full bg-carbon text-ink-soft">
+                  <Icon aria-hidden className="size-6" />
+                  <span aria-hidden className="absolute h-0.5 w-12 rotate-45 rounded-full bg-danger/70" />
+                </span>
+                <span className="font-semibold">{t(key)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 max-w-[52ch] text-ink-soft">{t('limitNote')}</p>
         </section>
+        <Samples />
+        <Faq />
         <section className="bg-stage text-on-stage">
-          <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-[72px] sm:px-6 md:flex-row md:items-end md:justify-between md:py-[120px]">
+          <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 px-4 py-[72px] sm:px-6 md:flex-row md:items-end md:justify-between md:py-[120px]">
             <div>
               <h2 className="max-w-[18ch] text-[2rem] font-bold sm:text-[2.6rem]">{t('ctaTitle')}</h2>
               <p className="mt-3 max-w-[44ch] text-lg text-on-stage-soft">{t('ctaBody')}</p>
             </div>
             <Link
               to="/new"
-              className="btn min-h-13 bg-on-stage px-6 text-lg text-stage no-underline shadow-[0_4px_0_0_var(--color-on-stage-soft)] active:translate-y-1 active:shadow-none"
+              className="btn btn-primary min-h-13 px-6 text-lg no-underline"
             >
               <Mic aria-hidden className="size-5" />
               {t('start')}
@@ -511,8 +955,10 @@ export default function Home() {
         </section>
       </main>
       <footer className="bg-stage text-on-stage-soft">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-on-stage/10 px-4 py-6 text-sm sm:px-6">
-          <span>{t('footer')}</span>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-on-stage/10 px-4 py-6 text-sm sm:px-6">
+          <span>
+            <span className="font-semibold text-on-stage">{t('tagline')}</span> {t('footer')}
+          </span>
           <span>Speech, translation and reading by Sarvam AI</span>
         </div>
       </footer>
