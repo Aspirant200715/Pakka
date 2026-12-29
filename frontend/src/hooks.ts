@@ -48,3 +48,30 @@ export function useErrorText() {
     return t('errorGeneric')
   }
 }
+
+
+/**
+ * Line labels (bill lines, quote items) in the viewer's language, with the original kept beside them:
+ * "ডিপ ক্লিনিং (Deep cleaning)". Falls back to the original when no translation is available.
+ */
+export function useLabels(session: Session | null, labels: string[]) {
+  const { lang } = useT()
+  const [map, setMap] = useState<Record<string, string | null>>({})
+  const key = `${lang}|${[...new Set(labels)].sort().join('\u0001')}`
+  useEffect(() => {
+    if (!session || lang === 'en-IN' || !labels.length) return
+    let live = true
+    pakka
+      .translateLabels(session, lang, [...new Set(labels)].slice(0, 40))
+      .then((r) => live && setMap((m) => ({ ...m, ...Object.fromEntries(Object.entries(r.labels).map(([k, v]) => [`${lang}|${k}`, v])) })))
+      .catch(() => undefined) // originals stay on screen
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, session])
+  return (label: string) => {
+    const tr = lang === 'en-IN' ? null : map[`${lang}|${label.trim()}`]
+    return tr ? `${tr} (${label})` : label
+  }
+}

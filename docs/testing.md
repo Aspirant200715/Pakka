@@ -7,13 +7,14 @@ Results below are copied from real runs on 29 December 2026, against the current
 
 | Suite | What it covers | Result |
 |---|---|---|
-| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **271 passed** |
+| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **275 passed** |
 | Frontend unit tests (Vitest) | Line suggestions (including Indian-language names), bill-to-quote matching defaults, request retries | **22 passed** |
 | Browser security and tour tests (Playwright) | Production CSP without violations, text never rendered as HTML, expired sessions, tour shown once | **6 passed** |
 | Two-browser voice test against production | Fake microphone, Bengali and Kannada, both confirm the same version | **Passed** |
 | Sample bill flows against production | Extra-charge bill and matching bill, end to end in the browser | **Both passed** |
 | Live-testing fixes against production (one browser, two tabs) | “Ready by Friday” becomes a date; each tab keeps its own language across reloads; teach-back refuses ২২০০ and accepts ১৮০০; a revision keeps source words and shows what changed | **Passed** |
 | Teach-back, receipt and story narration against production | Spoken answer through Saaras; receipt, QR check page and a wrong code; narration play, pause, language switch and stop on scroll | **Passed** |
+| New inputs, not the samples (local API, real Sarvam) | A Telugu mixer-repair quote spoken by Bulbul and a newly drawn bill from another shop: Saaras heard it, Sarvam 105B gave ₹1,200 + ₹650 + ₹200 = ₹2,050 with “in 3 days” as a suggested date and a 6-month warranty, Mayura and Bulbul read it back in Gujarati, teach-back refused “આશરે 2050” and accepted “કુલ 2050 રૂપિયા”, Document AI read all four bill lines (₹2,200), a reused invite was refused (401), the extra ₹150 carbon brush was found, bill lines came back in Gujarati | **Passed** (found and fixed: two bill lines claiming one item were not always flagged) |
 | Page sweep against production | Every page in six languages, light and dark, phone and desktop: no page errors, failed requests, CSP violations or sideways scrolling; all sample, story and image files load | **94 pages, 37 files, no problems** |
 | Live API flow against production (real Sarvam calls) | Full journey through every Sarvam model | **Passed**, output below |
 | [Sarvam evaluation](evaluation/README.md) (real Sarvam calls, synthetic labelled cases) | 25 spoken quotes in six languages through Bulbul, Saaras and Sarvam 105B; 25 Mayura label translations; 3 bills through Document AI; 12 Prism line matches | Quotes fully correct: **25/25** from text, **23/25** from speech (both misses are Saaras mishearing a Kannada amount). Translations in script **25/25**. Bills **3/3** with every line and total right. Prism **10/12** correct, **0** wrong answers pre-filled |

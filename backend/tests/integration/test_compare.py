@@ -124,3 +124,20 @@ async def test_other_transaction_cannot_read_comparisons(api, monkeypatch):
     assert (
         await api.get(f"{API}/comparisons/{c['id']}", headers=bearer(other["owner_token"]))
     ).status_code == 404
+
+
+async def test_two_lines_claiming_one_item_always_need_review(api, monkeypatch):
+    # Seen live: Prism matched "Carbon brush" to the motor line at 0.908, above the pre-fill threshold.
+    result = {
+        "line_items": [
+            {"description": "KB swap (new part)", "amount": 1500},
+            {"description": "Carbon brush", "amount": 150},
+            {"description": "service", "amount": 300},
+        ],
+        "total_amount": 1950,
+    }
+    fake = FakeAll(result=result, prism={"KB swap (new part)": ("l1", 0.95), "Carbon brush": ("l1", 0.97)})
+    owner, provider, v, bill_id = await reviewed_bill(api, monkeypatch, fake)
+    m = (await api.get(f"{API}/bills/{bill_id}/mapping", headers=bearer(owner["owner_token"]))).json()
+    on_l1 = [p for p in m["proposals"] if p["quote_line_id"] == "l1"]
+    assert len(on_l1) == 2 and all(p["needs_review"] for p in on_l1)

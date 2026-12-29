@@ -4,7 +4,7 @@ import { newKey, pakka, type Lang, type Readback, type Role, type Session, type 
 import { ConfirmArt } from '../components/StepArt'
 import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, formatInr, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
-import { useErrorText } from '../hooks'
+import { useErrorText, useLabels } from '../hooks'
 import { useRealtime } from '../realtime'
 import { useT } from '../i18n'
 import { TeachBack } from './TeachBack'
@@ -293,6 +293,7 @@ function ApprovalRow({ role, done, label }: { role: Role; done: boolean; label: 
 function VersionChanges({ session, version }: { session: Session; version: Version }) {
   const { t } = useT()
   const [prev, setPrev] = useState<Version | null>(null)
+  const name = useLabels(session, [...version.terms.items, ...(prev?.terms.items ?? [])].map((i) => i.label))
   useEffect(() => {
     let live = true
     pakka
@@ -328,7 +329,7 @@ function VersionChanges({ session, version }: { session: Session; version: Versi
               <span className={`mr-2 text-sm font-semibold ${r.kind === 'removed' ? 'text-danger' : 'text-review'}`}>
                 {t(r.kind === 'added' ? 'changeAdded' : r.kind === 'removed' ? 'changeRemoved' : 'changeChanged')}
               </span>
-              {r.label}
+              {name(r.label)}
             </span>
             <span className="amount shrink-0">
               {r.from !== undefined && <span className={r.to !== undefined ? 'mr-1.5 text-ink-faint line-through' : ''}>₹{formatInr(r.from)}</span>}

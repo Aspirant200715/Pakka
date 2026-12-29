@@ -277,16 +277,29 @@ export function DraftEditor({
                 }
                 className="field text-base text-ink"
               />
-              {/* What was heard stays visible until a date is set or it is marked as not agreed. */}
-              {draft.delivery?.source_phrase && (
-                <span className="text-xs font-normal text-ink-faint">
-                  {t('heardPhrase', { p: draft.delivery.source_phrase })}
-                  {!draft.delivery.due_date && (
+              {/* Suggested, confirmed or unresolved: a date worked out from "by Friday" needs a person to confirm it. */}
+              {draft.delivery?.due_date && draft.delivery.needs_confirmation ? (
+                <span className="text-xs font-normal text-review">
+                  {t('deliverySuggested', { p: draft.delivery.source_phrase ?? '' })}
+                  <button
+                    type="button"
+                    onClick={() => update({ delivery: { ...draft.delivery!, needs_confirmation: false } })}
+                    className="ml-2 font-semibold text-ink underline"
+                  >
+                    {t('confirmDate')}
+                  </button>
+                </span>
+              ) : draft.delivery?.due_date && draft.delivery.source_phrase ? (
+                <span className="text-xs font-normal text-match">{t('deliveryConfirmed')}</span>
+              ) : (
+                draft.delivery?.source_phrase && (
+                  <span className="text-xs font-normal text-ink-faint">
+                    {t('heardPhrase', { p: draft.delivery.source_phrase })}
                     <button type="button" onClick={() => update({ delivery: null })} className="ml-2 font-semibold text-ink-soft underline">
                       {t('markNotAgreed')}
                     </button>
-                  )}
-                </span>
+                  </span>
+                )
               )}
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-soft">

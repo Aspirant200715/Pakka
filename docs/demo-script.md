@@ -8,7 +8,7 @@ Back to the [README](../README.md).
 |---|---|---|
 | 0:00 | Home page, the problem story with voice on | “In India most repairs are agreed by voice. Ravi quotes in Kannada, Meera agrees in Bengali, and three days later the bill says ₹2,200. Nobody is lying; nothing was written down.” |
 | 0:20 | Technician: **Start a quote**, **Use a sample recording** (or speak) | “Ravi just talks. Sarvam Saaras writes it down, Sarvam 105B turns it into priced lines.” |
-| 0:35 | The draft with underlined evidence | “Every price points to the words it came from. Nothing is invented.” |
+| 0:35 | The draft with underlined evidence; tap **Confirm this date** under the delivery date | “Every price points to the words it came from. A date guessed from ‘by Friday’ is only a suggestion until Ravi confirms it.” |
 | 0:45 | **Freeze and share**, **Create link**, open it on the customer phone | “The quote is frozen and shared with one link. No app, no account.” |
 | 1:00 | Customer switches to Kannada/Bengali, taps **Listen** | “Meera hears it in her own language with Bulbul. The numbers never change in translation.” |
 | 1:15 | **Say it back**: type or say ₹2,200 → “different amount”, then say ₹1,800 → “matches” | “Before confirming, she says the total back. A wrong or vague answer is caught. Only the right one unlocks Confirm.” |

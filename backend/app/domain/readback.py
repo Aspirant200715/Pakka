@@ -26,6 +26,7 @@ FRAMES: dict[str, dict] = {
         "delivery": "Delivery: {date}",
         "delivery_unknown": "Delivery: not agreed",
         "delivery_said": "Delivery: said “{phrase}”, date not fixed",
+        "delivery_suggested": "Delivery: {date}, suggested from “{phrase}”, not confirmed",
         "warranty": "Warranty: {value} {unit}",
         "warranty_unknown": "Warranty: not agreed",
         "units": {"days": "days", "weeks": "weeks", "months": "months", "years": "years"},
@@ -60,6 +61,7 @@ FRAMES: dict[str, dict] = {
         "delivery": "डिलीवरी: {date}",
         "delivery_unknown": "डिलीवरी: तय नहीं हुई",
         "delivery_said": "डिलीवरी: “{phrase}” कहा गया, तारीख तय नहीं",
+        "delivery_suggested": "डिलीवरी: {date}, “{phrase}” से अनुमान, पक्का नहीं",
         "warranty": "वारंटी: {value} {unit}",
         "warranty_unknown": "वारंटी: तय नहीं हुई",
         "units": {"days": "दिन", "weeks": "हफ़्ते", "months": "महीने", "years": "साल"},
@@ -94,6 +96,7 @@ FRAMES: dict[str, dict] = {
         "delivery": "ডেলিভারি: {date}",
         "delivery_unknown": "ডেলিভারি: ঠিক হয়নি",
         "delivery_said": "ডেলিভারি: “{phrase}” বলা হয়েছে, তারিখ ঠিক হয়নি",
+        "delivery_suggested": "ডেলিভারি: {date}, “{phrase}” থেকে অনুমান, নিশ্চিত নয়",
         "warranty": "ওয়ারেন্টি: {value} {unit}",
         "warranty_unknown": "ওয়ারেন্টি: ঠিক হয়নি",
         "units": {"days": "দিন", "weeks": "সপ্তাহ", "months": "মাস", "years": "বছর"},
@@ -128,6 +131,7 @@ FRAMES: dict[str, dict] = {
         "delivery": "ಡೆಲಿವರಿ: {date}",
         "delivery_unknown": "ಡೆಲಿವರಿ: ನಿರ್ಧಾರವಾಗಿಲ್ಲ",
         "delivery_said": "ಡೆಲಿವರಿ: “{phrase}” ಎಂದು ಹೇಳಲಾಗಿದೆ, ದಿನಾಂಕ ನಿರ್ಧಾರವಾಗಿಲ್ಲ",
+        "delivery_suggested": "ಡೆಲಿವರಿ: {date}, “{phrase}” ಆಧರಿಸಿ ಸೂಚಿಸಲಾಗಿದೆ, ದೃಢೀಕರಿಸಿಲ್ಲ",
         "warranty": "ವಾರಂಟಿ: {value} {unit}",
         "warranty_unknown": "ವಾರಂಟಿ: ನಿರ್ಧಾರವಾಗಿಲ್ಲ",
         "units": {"days": "ದಿನಗಳು", "weeks": "ವಾರಗಳು", "months": "ತಿಂಗಳುಗಳು", "years": "ವರ್ಷಗಳು"},
@@ -162,6 +166,7 @@ FRAMES: dict[str, dict] = {
         "delivery": "డెలివరీ: {date}",
         "delivery_unknown": "డెలివరీ: నిర్ణయించలేదు",
         "delivery_said": "డెలివరీ: “{phrase}” అని చెప్పారు, తేదీ నిర్ణయించలేదు",
+        "delivery_suggested": "డెలివరీ: {date}, “{phrase}” ఆధారంగా సూచించారు, నిర్ధారించలేదు",
         "warranty": "వారంటీ: {value} {unit}",
         "warranty_unknown": "వారంటీ: నిర్ణయించలేదు",
         "units": {"days": "రోజులు", "weeks": "వారాలు", "months": "నెలలు", "years": "సంవత్సరాలు"},
@@ -196,6 +201,7 @@ FRAMES: dict[str, dict] = {
         "delivery": "ડિલિવરી: {date}",
         "delivery_unknown": "ડિલિવરી: નક્કી નથી",
         "delivery_said": "ડિલિવરી: “{phrase}” કહ્યું, તારીખ નક્કી નથી",
+        "delivery_suggested": "ડિલિવરી: {date}, “{phrase}” પરથી અંદાજ, નક્કી નથી",
         "warranty": "વોરંટી: {value} {unit}",
         "warranty_unknown": "વોરંટી: નક્કી નથી",
         "units": {"days": "દિવસ", "weeks": "અઠવાડિયા", "months": "મહિના", "years": "વર્ષ"},
@@ -249,6 +255,7 @@ def render(
     lang: str,
     labels: dict[str, str] | None = None,
     delivery_phrase: str | None = None,
+    delivery_unconfirmed: bool = False,
 ) -> list[dict]:
     """Structured lines: [{key, text}] with numbers taken only from canonical terms."""
     f = FRAMES[lang]
@@ -284,7 +291,13 @@ def render(
     if terms["delivery_date"]:
         dt = date.fromisoformat(terms["delivery_date"])
         when = f["date"].format(d=dt.day, m=f["months"][dt.month - 1], y=dt.year)
-        lines.append({"key": "delivery", "text": f["delivery"].format(date=when)})
+        # A date the app suggested ("by Friday") and nobody confirmed is never read as agreed.
+        said = (delivery_phrase or "").strip()[:80]
+        if delivery_unconfirmed:
+            text = f["delivery_suggested"].format(date=when, phrase=said or "?")
+        else:
+            text = f["delivery"].format(date=when)
+        lines.append({"key": "delivery", "text": text})
     else:
         said = (delivery_phrase or "").strip()[:80]
         text = f["delivery_said"].format(phrase=said) if said else f["delivery_unknown"]

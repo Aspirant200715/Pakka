@@ -264,6 +264,12 @@ export const pakka = {
     return api<{ evidence_id: string }>(`/transactions/${s.txId}/evidence`, { ...auth(s), method: 'POST', body: form })
   },
   evidence: (s: Session) => api<{ evidence: Evidence[] }>(`/transactions/${s.txId}/evidence`, auth(s)),
+  translateLabels: (s: Session, lang: Lang, labels: string[]) =>
+    api<{ labels: Record<string, string | null> }>(`/transactions/${s.txId}/labels`, {
+      ...auth(s),
+      method: 'POST',
+      body: JSON.stringify({ lang, labels }),
+    }),
   issueReceipt: (s: Session) => api<Receipt>(`/transactions/${s.txId}/receipts`, { ...auth(s), method: 'POST' }),
   /** Public: no session. Only status, scope, version, date and a digest prefix come back. */
   checkReceipt: (publicId: string, check: string | null) =>
