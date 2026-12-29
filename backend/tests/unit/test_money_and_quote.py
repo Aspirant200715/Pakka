@@ -3,7 +3,13 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.domain.money import MoneyError, format_inr, parse_inr, rupees_to_paise
+from app.domain.money import (
+    MoneyError,
+    format_inr,
+    parse_amount_phrase,
+    parse_inr,
+    rupees_to_paise,
+)
 from app.domain.quote import Draft, Item, Span, check_spans, finalize
 from app.services.extraction import build_draft
 
@@ -174,3 +180,150 @@ def test_build_draft_splits_quantity_total():
 def test_build_draft_with_no_priced_items_raises():
     with pytest.raises(ValueError):
         build_draft(raw([]), evidence_id=EV, text="hello", spoken_at=SPOKEN)
+
+
+@pytest.mark.parametrize(
+    ("text", "rupees"),
+    [
+        ("one thousand five hundred rupees", 1500),
+        ("fifteen hundred", 1500),
+        ("two hundred and fifty rupees", 250),
+        ("एक हज़ार दो सौ रुपये", 1200),
+        ("एक हजार पांच सौ", 1500),  # spelling variants without nukta or chandrabindu
+        ("डेढ़ हज़ार", 1500),
+        ("ढाई सौ", 250),
+        ("लगभग 2000", 2000),
+        ("around 2,000", 2000),
+    ],
+)
+def test_amount_phrases_spoken_in_words_or_with_words_around_them(text, rupees):
+    assert parse_amount_phrase(text) == rupees * 100
+
+
+@pytest.mark.parametrize("text", ["one keyboard", "1-ಕ್ಕೆ ₹1500", "half"])
+def test_amount_phrases_never_guess(text):
+    with pytest.raises(MoneyError):
+        parse_amount_phrase(text)
+
+
+def test_build_draft_reads_amounts_spoken_in_words():
+    text = "Keyboard replacement, one thousand five hundred rupees, service charge three hundred rupees."
+    d = build_draft(
+        raw(
+            [
+                it("keyboard replacement", "one thousand five hundred rupees", None, "Keyboard replacement"),
+                it("service charge", "three hundred rupees", None, "service charge three hundred rupees"),
+            ]
+        ),
+        evidence_id=EV,
+        text=text,
+        spoken_at=SPOKEN,
+    )
+    assert [i.line_paise for i in d.items] == [150000, 30000]
+    assert not any(i.review for i in d.items)  # read from the transcript itself, not from the model
+
+
+def test_build_draft_never_keeps_tax_as_an_item():
+    text = "Screen replacement 4,500 rupees. GST 810 rupees extra."
+    d = build_draft(
+        raw(
+            [
+                it("screen replacement", "4,500", 4500, "Screen replacement 4,500"),
+                it("GST", "810", 810, "GST 810"),
+            ],
+            tax={"inclusive": False, "amount_text": "810", "amount_inr": 810},
+        ),
+        evidence_id=EV,
+        text=text,
+        spoken_at=SPOKEN,
+    )
+    assert [i.label for i in d.items] == ["screen replacement"]
+    assert d.tax_paise == 81000 and d.computed_total_paise == 531000  # not 6,120: GST counted once
+
+
+def test_build_draft_tax_item_fills_missing_tax_amount():
+    text = "Screen 4500, GST 810 extra"
+    d = build_draft(
+        raw(
+            [it("screen", "4500", 4500, "Screen 4500"), it("GST", "810", 810, "GST 810")],
+            tax={"inclusive": False, "amount_text": "", "amount_inr": None},
+        ),
+        evidence_id=EV,
+        text=text,
+        spoken_at=SPOKEN,
+    )
+    assert d.tax_paise == 81000 and d.computed_total_paise == 531000
+
+
+@pytest.mark.parametrize(
+    ("phrase", "days"),
+    [("two days", 2), ("in 2 days", 2), ("दो दिन में", 2), ("ಎರಡು ದಿನದಲ್ಲಿ", 2), ("రెండు రోజుల్లో", 2), ("দুদিনে", 2)],
+)
+def test_build_draft_reads_in_n_days_when_the_model_leaves_it_empty(phrase, days):
+    text = f"Battery 2000, ready {phrase}"
+    d = build_draft(
+        raw(
+            [it("battery", "2000", 2000, "Battery 2000")],
+            delivery={"phrase": phrase, "relative_days": None, "absolute_date": ""},
+        ),
+        evidence_id=EV,
+        text=text,
+        spoken_at=SPOKEN,
+    )
+    assert (d.delivery.due_date - datetime(2026, 12, 30).date()).days == days
+
+
+def test_build_draft_drops_a_mislabelled_tax_line():
+    # Seen live: told that tax is never an item, the model relabelled "GST 810" as "service charge".
+    text = "Screen बदलने का 4500 रुपये। GST 810 रुपये अलग से।"
+    d = build_draft(
+        raw(
+            [
+                it("screen replacement", "4500", 4500, "Screen बदलने का 4500 रुपये"),
+                it("service charge", "810", 810, "GST 810 रुपये अलग से"),
+            ],
+            tax={"inclusive": False, "amount_text": "810", "amount_inr": 810},
+        ),
+        evidence_id=EV,
+        text=text,
+        spoken_at=SPOKEN,
+    )
+    assert [i.label for i in d.items] == ["screen replacement"]
+    assert d.computed_total_paise == 531000
+
+
+def test_build_draft_keeps_a_real_line_that_mentions_tax():
+    text = "Screen 4500 including GST, cleaning 810, GST 810"
+    d = build_draft(
+        raw(
+            [
+                it("screen", "4500", 4500, "Screen 4500 including GST"),
+                it("cleaning", "810", 810, "cleaning 810"),
+            ],
+            tax={"inclusive": False, "amount_text": "GST 810", "amount_inr": 810},
+        ),
+        evidence_id=EV,
+        text=text,
+        spoken_at=SPOKEN,
+    )
+    # "cleaning 810" equals the tax but its words do not name a tax; "screen ... GST" names it but is not 810.
+    assert [i.label for i in d.items] == ["screen", "cleaning"]
+
+
+@pytest.mark.parametrize(
+    "quote", ["Battery মোটামুটি 2000", "ಬ್ಯಾಟರಿ ಸುಮಾರು 2000", "around 2000", "बैटरी लगभग 2000"]
+)
+def test_build_draft_marks_estimates_from_the_words_said(quote):
+    d = build_draft(raw([it("battery", "2000", 2000, quote)]), evidence_id=EV, text=quote, spoken_at=SPOKEN)
+    assert d.items[0].estimate
+
+
+@pytest.mark.parametrize(
+    "quote", ["দুটো RAM stick, প্রতিটা 1200", "બે રેમ સ્ટિક, દરેકના 1200", "two RAM sticks, 1200 each"]
+)
+def test_build_draft_reads_each_as_a_unit_price(quote):
+    # Seen live: the model said quantity 2 but missed "each", which would have halved the price.
+    d = build_draft(
+        raw([it("RAM stick", "1200", 1200, quote, qty=2)]), evidence_id=EV, text=quote, spoken_at=SPOKEN
+    )
+    assert (d.items[0].unit_paise, d.items[0].line_paise) == (120000, 240000)

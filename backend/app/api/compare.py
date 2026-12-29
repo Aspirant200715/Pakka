@@ -17,7 +17,7 @@ from app.errors import ApiError
 from app.models import AuditEvent, Comparison, QuoteVersion, Transaction
 from app.models import Bill as BillRow
 from app.realtime import notify
-from app.services.sarvam import SarvamError
+from app.services.sarvam import SarvamClient, SarvamError
 
 router = APIRouter(tags=["compare"])
 log = logging.getLogger("pakka.compare")
@@ -52,11 +52,10 @@ async def _load(db: AsyncSession, bill_id: uuid.UUID, actor: Actor, version_id: 
     return bill, version
 
 
-async def _prism_suggest(
-    request: Request, quote_items: list[dict], line: dict
+async def prism_suggest(
+    sarvam: SarvamClient | None, quote_items: list[dict], line: dict
 ) -> tuple[str | None, float] | None:
     """Ask Sarvam Prism which quoted item a bill line is. A suggestion only; never arithmetic."""
-    sarvam = request.app.state.sarvam
     if sarvam is None or not quote_items:
         return None
     criteria = {q["id"]: f"The same part or work as '{q['label']}'" for q in quote_items}
@@ -99,7 +98,7 @@ async def suggest_mapping(
         if p["method"] == "exact" or (p["method"] == "similar" and not p["needs_review"]):
             continue
         line = next(item for item in lines if item["id"] == p["bill_line_id"])
-        hint = await _prism_suggest(request, quote_items, line)
+        hint = await prism_suggest(request.app.state.sarvam, quote_items, line)
         if hint is not None:
             qid, conf = hint
             p.update(
