@@ -29,11 +29,14 @@ Built by **Soham Gangopadhyay** for the **Sarvam year-end hackathon** (December 
 
 ## Demo video
 
-<!-- DEMO VIDEO: replace this block with the final link or a thumbnail, e.g.
-[![Pakka demo](docs/screenshots/demo-thumbnail.png)](https://youtu.be/VIDEO_ID)
--->
+<p align="center">
+  <a href="https://youtu.be/5EUm-URRAPg"><img src="docs/screenshots/demo-thumbnail.jpg" alt="Watch the Pakka demo on YouTube: Ravi quotes ₹1,500 + ₹300 = ₹1,800 at his repair counter" width="760" /></a>
+</p>
 
-> **Coming soon.** Script: [docs/demo-script.md](docs/demo-script.md).
+**[Watch the demo on YouTube](https://youtu.be/5EUm-URRAPg)** (4 minutes). A short story of a repair-bill dispute in Bengaluru, then the
+whole flow on the live app on two phones, one in Kannada and one in Bengali: spoken quote, evidence, suggested date, read-back,
+say it back, bill check, version 2 and the QR receipt check. The story scenes use AI-generated images and Sarvam Bulbul voices; the
+app demo is a real screen recording of the live site.
 
 ## The problem
 
