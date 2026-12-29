@@ -150,7 +150,7 @@ cd ../frontend && npm ci && VITE_API_BASE_URL=http://localhost:8000/api/v1 npm r
 ```
 
 Environment variables, deploy, API reference and test commands: [docs/architecture.md](docs/architecture.md),
-[docs/testing.md](docs/testing.md). Tests: **264** backend, **18** frontend unit, **6** browser security, plus
+[docs/testing.md](docs/testing.md). Tests: **271** backend, **22** frontend unit, **6** browser security, plus
 two-browser and live-API flows, all passing on 29 December 2026.
 
 ## Limitations
