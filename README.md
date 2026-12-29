@@ -200,3 +200,8 @@ two-browser and live-API flows, all passing on 29 December 2026.
 **Soham Gangopadhyay** ([@Aspirant200715](https://github.com/Aspirant200715)), for the Sarvam year-end hackathon,
 December 2026. People illustrations are based on [Open Peeps](https://www.openpeeps.com) (CC0); background
 handwriting uses Kalam, Galada, Mallanna and Mogra (SIL Open Font License).
+
+## License
+
+[MIT](LICENSE) for the code. The people illustrations (Open Peeps, CC0) and fonts (SIL Open Font License) keep their own
+licenses.
