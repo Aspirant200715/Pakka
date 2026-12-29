@@ -30,9 +30,9 @@
   --color-accent: #2f80ed;
   --color-bezel: #0e0f11;
 
-  /* Anek (Ek Type): one family drawn for Latin and all five Indian scripts, so every language looks like one app. */
-  --font-sans: 'Anek Latin', 'Anek Devanagari', 'Anek Bangla', 'Anek Kannada', 'Anek Telugu', 'Anek Gujarati',
-    'Noto Sans', system-ui, sans-serif;
+  /* Figtree for English, Noto Sans for each Indian script (both SIL OFL). */
+  --font-sans: 'Figtree', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Kannada', 'Noto Sans Telugu',
+    'Noto Sans Gujarati', system-ui, sans-serif;
   --font-stamp: var(--font-sans);
 
   --radius-slip: 6px;
