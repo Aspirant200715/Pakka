@@ -353,27 +353,27 @@
     transition: mask-position 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .impressions::before {
-    background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 10%, transparent);
     translate: 0 1.5px;
   }
   .impressions::after {
     background: color-mix(in srgb, var(--color-paper) 55%, white);
-    opacity: 0.55;
+    opacity: 0.6;
   }
-  /* On dark paper the pressing shows as a soft shadow with a faint lit edge. */
+  /* On dark paper: a soft shadow below and the letter face a little lighter than the page. */
   :root[data-theme='dark'] .impressions::before {
-    background: rgb(0 0 0 / 0.22);
+    background: rgb(0 0 0 / 0.5);
   }
   :root[data-theme='dark'] .impressions::after {
-    background: rgb(255 255 255 / 0.025);
+    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
     opacity: 1;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) .impressions::before {
-      background: rgb(0 0 0 / 0.22);
+      background: rgb(0 0 0 / 0.5);
     }
     :root:not([data-theme='light']) .impressions::after {
-      background: rgb(255 255 255 / 0.025);
+      background: color-mix(in srgb, var(--color-ink) 9%, transparent);
       opacity: 1;
     }
   }
