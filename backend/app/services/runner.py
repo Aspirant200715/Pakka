@@ -65,11 +65,22 @@ async def _extract_load(db: AsyncSession, job: Job):
     return ev.id, ev.source_text or "", ev.created_at
 
 
+# A cut-off or malformed reply is usually the model looping; at temperature 0 the same request loops
+# the same way, so the one retry samples slightly differently.
+_EXTRACT_RETRY_CODES = {"SARVAM_TRUNCATED", "SARVAM_BAD_JSON"}
+
+
 async def _extract_call(sarvam: SarvamClient, ctx) -> dict:
     evidence_id, text, spoken_at = ctx
-    raw = await sarvam.chat_json(
-        extraction.messages(text), schema_name="repair_quote", schema=extraction.LLM_SCHEMA
-    )
+    msgs = extraction.messages(text)
+    try:
+        raw = await sarvam.chat_json(msgs, schema_name="repair_quote", schema=extraction.LLM_SCHEMA)
+    except SarvamError as exc:
+        if exc.code not in _EXTRACT_RETRY_CODES:
+            raise
+        raw = await sarvam.chat_json(
+            msgs, schema_name="repair_quote", schema=extraction.LLM_SCHEMA, temperature=0.3
+        )
     try:
         draft = extraction.build_draft(raw, evidence_id=evidence_id, text=text, spoken_at=spoken_at)
     except ValueError as exc:
