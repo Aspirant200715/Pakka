@@ -22,7 +22,7 @@ from app.api import (
 )
 from app.config import Settings, get_settings
 from app.db import build_engine
-from app.errors import install_error_handlers
+from app.errors import UnhandledErrorMiddleware, install_error_handlers
 from app.log import RequestContextMiddleware, SecurityHeadersMiddleware, configure_logging
 from app.services.purge import retention_loop
 from app.services.sarvam import SarvamClient
@@ -70,6 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False) if engine else None
 
     install_error_handlers(app)
+    app.add_middleware(UnhandledErrorMiddleware)  # added first, so it sits inside CORS
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins,

@@ -91,3 +91,19 @@ async def test_unhandled_error_hides_stack_from_client(caplog):
     assert r.json()["code"] == "INTERNAL_ERROR"
     assert "secret detail" not in r.text
     assert any(rec.exc_info for rec in caplog.records if rec.getMessage() == "unhandled_error")
+
+
+async def test_server_error_keeps_cors_headers():
+    # Without CORS headers the browser hides a 500 and the app wrongly tells the user they are offline.
+    app = create_app(make_settings())
+
+    @app.get("/boom")
+    async def boom():
+        raise RuntimeError("secret detail")
+
+    transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+        r = await c.get("/boom", headers={"Origin": "http://localhost:5173"})
+    assert r.status_code == 500
+    assert r.json()["code"] == "INTERNAL_ERROR"
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"
