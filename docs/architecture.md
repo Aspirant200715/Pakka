@@ -248,7 +248,7 @@ transaction and exchanging an invite.
 | `POST` | `/teachback/{id}/review-together` | After two wrong answers, record that both went through the quote together |
 | `POST` | `/transactions/{tx_id}/receipts` | Issue (or return) the signed receipt for the confirmed version |
 | `GET` | `/transactions/{tx_id}/receipts` | Receipts for this transaction, with QR code and check code |
-| `POST` | `/verify/{public_id}` | **Public.** Status only: VALID, MISMATCH, REVOKED or UNKNOWN, plus scope, version, date and digest prefix |
+| `POST` | `/verify/{public_id}` | **Public.** Status only: VALID, MISMATCH, REVOKED or UNKNOWN, plus scope, version, date, digest prefix and whether a newer confirmed version replaced it |
 | `GET`, `POST` | `/jobs/{job_id}`, `/jobs/{job_id}/retry` | Background job status and retry |
 | `WS` | `/ws` | Realtime events (token sent in the first message, never in the URL) |
 
