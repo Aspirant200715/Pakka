@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 log = logging.getLogger("pakka.errors")
 
@@ -84,10 +85,42 @@ def install_error_handlers(app: FastAPI) -> None:
             status_code=422,
         )
 
-    @app.exception_handler(Exception)
-    async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
-        log.error("unhandled_error", exc_info=exc, extra={"error_type": type(exc).__name__})
-        return JSONResponse(
-            envelope(request, 500, "INTERNAL_ERROR", "Something went wrong on our side.", True),
-            status_code=500,
-        )
+    app.add_exception_handler(Exception, _unhandled)
+
+
+async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
+    log.error("unhandled_error", exc_info=exc, extra={"error_type": type(exc).__name__})
+    return JSONResponse(
+        envelope(request, 500, "INTERNAL_ERROR", "Something went wrong on our side.", True),
+        status_code=500,
+    )
+
+
+class UnhandledErrorMiddleware:
+    """Turns unhandled errors into the 500 envelope inside the CORS layer.
+
+    Starlette's own catch-all runs outside every middleware, so its 500 has no CORS headers and the
+    browser reports it as a network failure ("you are offline") instead of a server error.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def send_wrapper(message: Message) -> None:
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_wrapper)
+        except Exception as exc:
+            if started:
+                raise
+            response = await _unhandled(Request(scope), exc)
+            await response(scope, receive, send)
