@@ -1,0 +1,40 @@
+# Render Blueprint: Postgres + FastAPI API. Secrets marked `sync: false` are entered in the Render dashboard, never committed.
+databases:
+  - name: pakka-db
+    plan: free
+    region: singapore
+    databaseName: pakka
+    user: pakka
+    ipAllowList: [] # internal connections only
+
+services:
+  - type: web
+    name: pakka-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Trust forwarded headers only from Render's private network, so a client cannot spoof its IP for rate limits.
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+    healthCheckPath: /health/ready
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pakka-db
+          property: connectionString
+      - key: APP_SECRET
+        generateValue: true
+      - key: RECEIPT_HMAC_KEY
+        generateValue: true
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
