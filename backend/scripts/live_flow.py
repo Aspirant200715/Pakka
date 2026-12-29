@@ -187,6 +187,8 @@ async def main() -> None:
             )
             f.step(f"{lang} read-back ({len(audio.content)} B audio) -> {ap['version_state']}")
         assert ap["version_state"] == "CONFIRMED"
+        first = await f.call("POST", f"/transactions/{tx}/receipts", ot)
+        first_id, first_code = first["verify_url"].split("/verify/")[1].split("#")
 
         bill = await f.call(
             "POST",
@@ -266,6 +268,9 @@ async def main() -> None:
                 },
             )
         f.step(f"version 2 {ap['version_state']}")
+        old = await f.call("POST", f"/verify/{first_id}", json={"check": first_code})
+        f.step(f"version 1 receipt after version 2: {old['status']}, superseded={old['superseded']}")
+        assert old["status"] == "VALID" and old["superseded"] is True
 
         m2 = await f.call("GET", f"/bills/{bill['bill_id']}/mapping?approved_version_id={v2['id']}", pt)
         mapping = [

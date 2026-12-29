@@ -1,4 +1,4 @@
-import { api, ApiError } from './client'
+import { api, apiBlob, ApiError } from './client'
 
 export type Role = 'customer' | 'provider'
 export type Lang = 'en-IN' | 'hi-IN' | 'bn-IN' | 'kn-IN' | 'te-IN' | 'gu-IN'
@@ -286,12 +286,7 @@ export const pakka = {
   },
   teachbackTogether: (s: Session, id: string) =>
     api<Teachback>(`/teachback/${id}/review-together`, { ...auth(s), method: 'POST', body: JSON.stringify({ confirm: true }) }),
-  teachbackAudio: async (s: Session, id: string): Promise<Blob> => {
-    const base = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
-    const res = await fetch(`${base}/teachback/${id}/audio`, { headers: { Authorization: `Bearer ${s.token}` } })
-    if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => ({ code: 'AUDIO', message: 'Audio unavailable', request_id: null, retryable: true })))
-    return res.blob()
-  },
+  teachbackAudio: (s: Session, id: string) => apiBlob(`/teachback/${id}/audio`, s.token),
   job: (s: Session, id: string) => api<Job>(`/jobs/${id}`, auth(s)),
   retryJob: (s: Session, id: string) => api<Job>(`/jobs/${id}/retry`, { ...auth(s), method: 'POST' }),
   extract: (s: Session, evidence_id: string) =>
@@ -317,14 +312,7 @@ export const pakka = {
   version: (s: Session, id: string) => api<Version>(`/versions/${id}`, auth(s)),
   versions: (s: Session) => api<{ versions: Version[] }>(`/transactions/${s.txId}/versions`, auth(s)),
   readback: (s: Session, id: string, lang: Lang) => api<Readback>(`/versions/${id}/readback?lang=${lang}`, auth(s)),
-  readbackAudio: async (s: Session, id: string, lang: Lang): Promise<Blob> => {
-    const base = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
-    const res = await fetch(`${base}/versions/${id}/readback/audio?lang=${lang}`, {
-      headers: { Authorization: `Bearer ${s.token}` },
-    })
-    if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => ({ code: 'AUDIO', message: 'Audio unavailable', request_id: null, retryable: true })))
-    return res.blob()
-  },
+  readbackAudio: (s: Session, id: string, lang: Lang) => apiBlob(`/versions/${id}/readback/audio?lang=${lang}`, s.token),
   approve: (s: Session, v: Version, shown: string, key: string) =>
     api<{ version_state: string; transaction_state: string; approved_roles: Role[]; approved_version_id: string | null }>(
       `/versions/${v.id}/approvals`,
