@@ -154,7 +154,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
         step={t('stepOf', { n: 1 })}
         title={mode === 'record' ? t('record') : t('typeInstead')}
         body={mode === 'record' ? t('recordHint') : t('tipCapture')}
-        art={mode === 'record' ? <SpeakArt active={recording} /> : <CheckArt />}
+        art={mode === 'record' ? <SpeakArt role={session.role} active={recording} /> : <CheckArt />}
       />
 
       {failedJob && (

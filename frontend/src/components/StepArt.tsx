@@ -49,11 +49,11 @@ export function RolesArt({ selected }: { selected: Role | null }) {
   )
 }
 
-/** Capture: the technician speaking, with a live waveform while recording. */
-export function SpeakArt({ active }: { active: boolean }) {
+/** Capture: the person on this phone speaking, with a live waveform while recording. */
+export function SpeakArt({ role, active }: { role: Role; active: boolean }) {
   return (
     <div aria-hidden className={box}>
-      <Person role="provider" className="absolute bottom-0 left-0 h-full w-auto" />
+      <Person role={role} className="absolute bottom-0 left-0 h-full w-auto" />
       <span className="absolute top-2 right-0 flex items-center gap-2 rounded-2xl rounded-bl-sm bg-slip px-3 py-2.5 text-stamp shadow-[0_12px_28px_-14px_rgb(0_0_0/0.5)] ring-1 ring-rule">
         <Mic className="size-4" />
         <span className={`voice-bars ${active ? 'is-active' : ''}`}>
