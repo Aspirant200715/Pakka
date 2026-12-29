@@ -67,6 +67,12 @@ test('two parties confirm the same frozen quote', async ({ browser }) => {
   // Pushed over the WebSocket, no reload: the customer sees the technician joined and confirmed.
   await expect(customer.getByText('টেকনিশিয়ান: যোগ দিয়েছেন')).toBeVisible({ timeout: 5000 })
   await expect(customer.getByText('অন্যজন নিশ্চিত করেছেন')).toBeVisible({ timeout: 5000 })
+  // Teach-back: the customer says the agreed total back (typed here) before Confirm unlocks.
+  await expect(customer.getByRole('button', { name: 'নিশ্চিত করুন' })).toBeDisabled()
+  const total = (await customer.locator('article .amount.text-3xl').innerText()).replace(/[^\d]/g, '')
+  await customer.getByLabel('অথবা টাকার অঙ্ক লিখুন').fill(total)
+  await customer.getByRole('button', { name: 'উত্তর যাচাই করুন' }).click()
+  await expect(customer.getByText('মিলে গেছে')).toBeVisible({ timeout: 30000 })
   await customer.getByText('আমি এই কোটেশন পড়েছি বা শুনেছি').click()
   await customer.getByRole('button', { name: 'নিশ্চিত করুন' }).click()
   await expect(customer.getByRole('heading', { name: 'দুজনেই নিশ্চিত করেছেন' })).toBeVisible()

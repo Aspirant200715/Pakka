@@ -22,6 +22,7 @@ class CreateTransactionIn(Strict):
     owner_lang: Lang
     display_name: str | None = Field(default=None, max_length=80)
     consent: ConsentIn
+    teachback: bool = False  # the customer must say the agreed total back before confirming
 
 
 class CreateTransactionOut(BaseModel):
@@ -80,4 +81,5 @@ class TransactionView(BaseModel):
     participants: list[ParticipantView]
     current_version_id: uuid.UUID | None
     approved_version_id: uuid.UUID | None
+    teachback: bool = False
     draft: dict | None = None  # owner only

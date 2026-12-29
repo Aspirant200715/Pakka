@@ -13,11 +13,13 @@ import io
 import sys
 import time
 import uuid
+from pathlib import Path
 
 import httpx
 from PIL import Image, ImageDraw, ImageFont
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000").rstrip("/") + "/api/v1"
+ANSWER = Path(__file__).parent / "assets/teachback-answer-bn.mp3"  # Bulbul: "we agreed ₹1,800 in total"
 QUOTE = "ಕೀಬೋರ್ಡ್ ರಿಪ್ಲೇಸ್ಮೆಂಟ್ 1500 ರೂಪಾಯಿ, ಸರ್ವೀಸ್ ಚಾರ್ಜ್ 300 ರೂಪಾಯಿ, ನಾಳೆ ಡೆಲಿವರಿ, ಮೂರು ತಿಂಗಳು ವಾರಂಟಿ, ಜಿಎಸ್‌ಟಿ ಸೇರಿದೆ."
 
 
@@ -88,6 +90,7 @@ async def main() -> None:
                 "owner_role": "customer",
                 "owner_lang": "bn-IN",
                 "consent": {"accepted": True, "version": "v1"},
+                "teachback": True,
             },
         )
         tx, ot = own["transaction_id"], own["owner_token"]
@@ -121,6 +124,47 @@ async def main() -> None:
         )
         pt = prov["session_token"]
         f.step("technician joined (Kannada)")
+
+        # Teach-back: the customer must say the total back before confirming.
+        rb = await f.call("GET", f"/versions/{v1['id']}/readback?lang=bn-IN", ot)
+        early = await client.post(
+            f"{BASE}/versions/{v1['id']}/approvals",
+            headers={"Authorization": f"Bearer {ot}", "Idempotency-Key": key()},
+            json={
+                "digest": v1["sha256"],
+                "shown_content_hash": rb["sha256"],
+                "confirm": True,
+                "consent_version": "v1",
+            },
+        )
+        assert early.status_code == 409 and early.json()["code"] == "TEACHBACK_REQUIRED", early.text
+        q = (await f.call("POST", f"/versions/{v1['id']}/teachback", ot, json={"lang": "bn-IN"}))[
+            "challenges"
+        ][0]
+        spoken_q = await client.get(
+            f"{BASE}/teachback/{q['id']}/audio", headers={"Authorization": f"Bearer {ot}"}
+        )
+        assert spoken_q.status_code == 200 and spoken_q.headers["content-type"] == "audio/wav"
+        wrong = await f.call(
+            "POST",
+            f"/teachback/{q['id']}/attempts",
+            ot,
+            headers={"Idempotency-Key": key()},
+            data={"answer_text": "আমি ২২০০ টাকা দেব"},
+        )
+        f.step(f"teach-back: Bulbul asked “{q['prompt']}”; typed ₹2,200 -> {wrong['last']['result']}")
+        assert wrong["last"]["result"] == "CONFLICT" and wrong["status"] == "RETRY"
+        right = await f.call(
+            "POST",
+            f"/teachback/{q['id']}/attempts",
+            ot,
+            headers={"Idempotency-Key": key()},
+            data={"consent": "true", "consent_version": "v1"},
+            files={"file": ("answer.mp3", ANSWER.read_bytes(), "audio/mpeg")},
+        )
+        heard = right["last"]["answer_text"]
+        f.step(f"teach-back: spoken Bengali answer, Saaras heard {heard!r} -> {right['status']}")
+        assert right["status"] == "PASSED"
 
         for token, lang in ((ot, "bn-IN"), (pt, "kn-IN")):
             rb = await f.call("GET", f"/versions/{v1['id']}/readback?lang={lang}", token)
@@ -195,6 +239,18 @@ async def main() -> None:
                 "reason": "Deep cleaning added after inspection",
             },
         )
+        # The revised quote needs its own teach-back; the earlier pass never carries over.
+        q2 = (await f.call("POST", f"/versions/{v2['id']}/teachback", ot, json={"lang": "bn-IN"}))[
+            "challenges"
+        ][0]
+        r2 = await f.call(
+            "POST",
+            f"/teachback/{q2['id']}/attempts",
+            ot,
+            headers={"Idempotency-Key": key()},
+            data={"answer_text": "২২০০ টাকা"},
+        )
+        assert r2["status"] == "PASSED", r2
         for token, lang in ((ot, "bn-IN"), (pt, "kn-IN")):
             rb = await f.call("GET", f"/versions/{v2['id']}/readback?lang={lang}", token)
             ap = await f.call(
