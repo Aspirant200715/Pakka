@@ -4,10 +4,12 @@
 
 # Pakka
 
-**The price you heard. The price you pay.**
+**Baat Pakki. Bharosa Pakka.**
 
-A spoken repair quote, read back to both people in their own language, confirmed by both on their own phones,
-and checked against the final bill.
+From spoken promises to shared trust. Turn everyday conversations into mutually confirmed agreements, in the
+language you speak.
+
+Powered by Sarvam AI. Built for Bharat.
 
 [![Live app](https://img.shields.io/badge/Live_app-pakka--sarvam.vercel.app-f45d48?style=for-the-badge)](https://pakka-sarvam.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/Aspirant200715/Pakka/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Aspirant200715/Pakka/actions/workflows/ci.yml)

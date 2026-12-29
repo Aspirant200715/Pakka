@@ -28,7 +28,7 @@ export default function Join() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    document.title = `${t('brand')} · ${t('joinTitle')}`
+    document.title = `${t('brand')} | ${t('joinTitle')}`
   }, [t])
 
   async function open() {

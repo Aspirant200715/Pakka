@@ -15,7 +15,7 @@ Back to the [README](../README.md).
 | 1:35 | Both confirm; both screens update together | “Both confirm the same version, on their own phones.” |
 | 1:45 | Technician: **Bill with an extra charge** → result | “When the work is done, a photo of the bill is read by Document AI and checked line by line. The extra ₹400 is a question, not an accusation.” |
 | 2:05 | **Get receipt**, scan the QR → check page | “A signed receipt. Anyone can scan it to check it is genuine; the check shows no names or amounts.” |
-| 2:20 | README evaluation numbers | “We tested every Sarvam step on labelled cases in six languages, and fixed what it found. Pakka: the price you heard is the price you pay.” |
+| 2:20 | README evaluation numbers | “We tested every Sarvam step on labelled cases in six languages, and fixed what it found. Pakka. Baat Pakki. Bharosa Pakka.” |
 
 **Not shown as real:** recordings and bills in the demo are synthetic samples; nothing here is a payment, an
 identity check or a legal document.

@@ -447,7 +447,8 @@ function PortalHero() {
                   </span>
                 ))}
             </h1>
-            <p className="mt-4 max-w-[42ch] text-ink-soft sm:mt-5 sm:text-xl">{t('heroBody')}</p>
+            <p className="mt-4 max-w-[30ch] text-xl font-semibold text-ink sm:mt-5 sm:text-2xl">{t('heroPitch')}</p>
+            <p className="mt-2 max-w-[44ch] text-ink-soft sm:text-lg">{t('heroBody')}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-8">
               <StartLink />
               <a href="#listen" className="btn btn-quiet">
@@ -959,9 +960,9 @@ export default function Home() {
       <footer className="bg-stage text-on-stage-soft">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-on-stage/10 px-4 py-6 text-sm sm:px-6">
           <span>
-            <span className="font-semibold text-on-stage">{t('tagline')}</span> {t('footer')}
+            <span className="font-semibold text-on-stage">{t('tagline')}</span>
           </span>
-          <span>Speech, translation and reading by Sarvam AI</span>
+          <span>{t('footer')}</span>
         </div>
       </footer>
     </div>

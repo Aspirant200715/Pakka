@@ -114,6 +114,7 @@ export function ReceiptCard({ session, versionId }: { session: Session; versionI
               </figure>
             </div>
             <p className="mt-5 border-t border-dashed border-rule pt-3 text-xs text-ink-faint">{t('rcDisclaimer')}</p>
+            <p className="mt-2 text-xs font-semibold text-ink-soft">{t('tagline')}</p>
           </article>
 
           <div className="flex flex-wrap items-center gap-3">
