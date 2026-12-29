@@ -49,7 +49,7 @@ async def create_transaction(
     _check_lang(request, body.owner_lang)
     await ratelimit.enforce(db, f"tx-create:{ratelimit.client_ip(request)}", limit=30, window_s=3600)
 
-    tx = Transaction(owner_role=body.owner_role)
+    tx = Transaction(owner_role=body.owner_role, teachback=body.teachback)
     db.add(tx)
     await db.flush()
     owner = Participant(
@@ -71,7 +71,11 @@ async def create_transaction(
             actor_participant_id=owner.id,
             role=owner.role,
             event_type="transaction_created",
-            meta={"consent_version": body.consent.version, "lang": body.owner_lang},
+            meta={
+                "consent_version": body.consent.version,
+                "lang": body.owner_lang,
+                "teachback": body.teachback,
+            },
         )
     )
     await db.commit()
@@ -113,6 +117,7 @@ async def get_transaction(
         ],
         current_version_id=tx.current_version_id,
         approved_version_id=tx.approved_version_id,
+        teachback=tx.teachback,
         draft=tx.draft_json if actor.is_owner else None,
     )
 

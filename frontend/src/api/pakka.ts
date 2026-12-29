@@ -184,6 +184,24 @@ export type Verification = {
   overall_status: string
 }
 
+export type TeachbackResult = 'PENDING' | 'MATCH' | 'CONFLICT' | 'APPROXIMATE' | 'UNKNOWN' | 'ERROR'
+export type Teachback = {
+  id: string
+  field: 'total'
+  prompt: string
+  prompt_lang: Lang
+  status: 'OPEN' | 'PROCESSING' | 'PASSED' | 'RETRY' | 'MANUAL_REVIEWED' | 'UNRESOLVED' | 'SUPERSEDED'
+  attempts: number
+  attempts_left: number
+  can_review_together: boolean
+  last: { result: TeachbackResult; answer_text: string | null; heard_paise: number | null; agreed_paise: number | null } | null
+}
+
+function audioName(blob: Blob, base: string) {
+  const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('mpeg') ? 'mp3' : blob.type.includes('wav') ? 'wav' : blob.type.includes('ogg') ? 'ogg' : 'webm'
+  return `${base}.${ext}`
+}
+
 // ---- calls ------------------------------------------------------------------------------
 
 const auth = (s: Session) => ({ token: s.token })
@@ -192,7 +210,8 @@ export const pakka = {
   createTransaction: (owner_role: Role, owner_lang: Lang) =>
     api<{ transaction_id: string; role: Role; owner_token: string; expires_at: string }>('/transactions', {
       method: 'POST',
-      body: JSON.stringify({ owner_role, owner_lang, consent: { accepted: true, version: 'v1' } }),
+      // Teach-back is on for every quote made in the app: the customer says the total back before confirming.
+      body: JSON.stringify({ owner_role, owner_lang, consent: { accepted: true, version: 'v1' }, teachback: true }),
     }),
   exchange: (token: string, preferred_lang: Lang) =>
     api<{ transaction_id: string; role: Role; session_token: string; expires_at: string }>('/invites/exchange', {
@@ -213,8 +232,7 @@ export const pakka = {
     form.set('kind', 'audio')
     form.set('consent', 'true')
     form.set('consent_version', 'v1')
-    const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('mpeg') ? 'mp3' : blob.type.includes('wav') ? 'wav' : blob.type.includes('ogg') ? 'ogg' : 'webm'
-    form.set('file', blob, `quote.${ext}`)
+    form.set('file', blob, audioName(blob, 'quote'))
     return api<{ evidence_id: string; job_id: string | null }>(`/transactions/${s.txId}/evidence`, {
       ...auth(s),
       method: 'POST',
@@ -228,6 +246,30 @@ export const pakka = {
     return api<{ evidence_id: string }>(`/transactions/${s.txId}/evidence`, { ...auth(s), method: 'POST', body: form })
   },
   evidence: (s: Session) => api<{ evidence: Evidence[] }>(`/transactions/${s.txId}/evidence`, auth(s)),
+  teachback: (s: Session, versionId: string, lang: Lang) =>
+    api<{ required: boolean; challenges: Teachback[] }>(`/versions/${versionId}/teachback`, {
+      ...auth(s),
+      method: 'POST',
+      body: JSON.stringify({ lang }),
+    }),
+  teachbackAnswer: (s: Session, id: string, answer: string | Blob, key: string) => {
+    const form = new FormData()
+    if (typeof answer === 'string') form.set('answer_text', answer)
+    else {
+      form.set('consent', 'true')
+      form.set('consent_version', 'v1')
+      form.set('file', answer, audioName(answer, 'answer'))
+    }
+    return api<Teachback>(`/teachback/${id}/attempts`, { ...auth(s), method: 'POST', body: form, headers: { 'Idempotency-Key': key } })
+  },
+  teachbackTogether: (s: Session, id: string) =>
+    api<Teachback>(`/teachback/${id}/review-together`, { ...auth(s), method: 'POST', body: JSON.stringify({ confirm: true }) }),
+  teachbackAudio: async (s: Session, id: string): Promise<Blob> => {
+    const base = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
+    const res = await fetch(`${base}/teachback/${id}/audio`, { headers: { Authorization: `Bearer ${s.token}` } })
+    if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => ({ code: 'AUDIO', message: 'Audio unavailable', request_id: null, retryable: true })))
+    return res.blob()
+  },
   job: (s: Session, id: string) => api<Job>(`/jobs/${id}`, auth(s)),
   retryJob: (s: Session, id: string) => api<Job>(`/jobs/${id}/retry`, { ...auth(s), method: 'POST' }),
   extract: (s: Session, evidence_id: string) =>

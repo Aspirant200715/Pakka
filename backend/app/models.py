@@ -11,6 +11,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -56,6 +57,9 @@ CAPABILITY_SCOPES = ("owner", "participant", "invite")
 EVIDENCE_KINDS = ("audio", "text", "bill")
 BILL_STATES = ("OCR_PENDING", "NEEDS_REVIEW", "REVIEWED", "FAILED")
 JOB_KINDS = ("stt", "extract", "ocr", "tts", "translate")
+# Teach-back: a person says a key term back in their own words before confirming.
+TEACHBACK_STATES = ("OPEN", "PROCESSING", "PASSED", "RETRY", "MANUAL_REVIEWED", "UNRESOLVED", "SUPERSEDED")
+TEACHBACK_RESULTS = ("PENDING", "MATCH", "CONFLICT", "APPROXIMATE", "UNKNOWN", "ERROR")
 JOB_STATES = ("QUEUED", "RUNNING", "SUBMITTED", "SUCCEEDED", "FAILED", "UNKNOWN_SUBMISSION", "CANCELLED")
 
 # Cap on evidence bytes stored in Postgres; larger media belongs in object storage.
@@ -98,6 +102,8 @@ class Transaction(Base):
     draft_json: Mapped[dict | None] = mapped_column(JSONB)
     lock_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Per transaction: the customer must say the agreed total back before confirming.
+    teachback: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
 
     __table_args__ = (
         CheckConstraint(_in("state", TX_STATES), name="state"),
@@ -440,4 +446,59 @@ class Readback(Base):
             ["quote_versions.tx_id", "quote_versions.id"],
             name="fk_readbacks_version",
         ),
+    )
+
+
+class TeachbackChallenge(Base):
+    """One question for one person about one term of one frozen version. The expected answer stays here."""
+
+    __tablename__ = "teachback_challenges"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tx_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    participant_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("participants.id"), nullable=False)
+    field_path: Mapped[str] = mapped_column(String(40), nullable=False)
+    expected_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    prompt_lang: Mapped[str] = mapped_column(String(8), nullable=False)
+    prompt: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="OPEN")
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (
+        UniqueConstraint("version_id", "participant_id", "field_path"),
+        CheckConstraint(_in("status", TEACHBACK_STATES), name="status"),
+        CheckConstraint(_sha256("expected_digest"), name="expected_digest"),
+        CheckConstraint("prompt_lang ~ '^[a-z]{2}-IN$'", name="prompt_lang"),
+        CheckConstraint("attempts >= 0", name="attempts"),
+        ForeignKeyConstraint(
+            ["tx_id", "version_id"],
+            ["quote_versions.tx_id", "quote_versions.id"],
+            name="fk_teachback_challenges_version",
+        ),
+    )
+
+
+class TeachbackAttempt(Base):
+    __tablename__ = "teachback_attempts"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    challenge_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("teachback_challenges.id"), nullable=False)
+    attempt_no: Mapped[int] = mapped_column(Integer, nullable=False)
+    answer_source: Mapped[str] = mapped_column(String(8), nullable=False)
+    answer_text: Mapped[str | None] = mapped_column(Text)
+    normalized: Mapped[dict | None] = mapped_column(JSONB)
+    match_result: Mapped[str] = mapped_column(String(16), nullable=False, server_default="PENDING")
+    model: Mapped[str | None] = mapped_column(String(40))
+    created_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (
+        UniqueConstraint("challenge_id", "attempt_no"),
+        CheckConstraint(_in("answer_source", ("voice", "typed")), name="answer_source"),
+        CheckConstraint(_in("match_result", TEACHBACK_RESULTS), name="match_result"),
+        CheckConstraint("attempt_no > 0", name="attempt_no"),
     )

@@ -1,12 +1,13 @@
 import { Check as CheckIcon, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { newKey, pakka, type Lang, type Readback, type Role, type Session, type Version } from '../api/pakka'
+import { newKey, pakka, type Lang, type Readback, type Role, type Session, type Teachback, type Version } from '../api/pakka'
 import { ConfirmArt } from '../components/StepArt'
 import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useRealtime } from '../realtime'
 import { useT } from '../i18n'
+import { TeachBack } from './TeachBack'
 
 /** Split "label: ₹1,500" into its label and amount so the slip can right-align amounts. */
 function splitAmount(text: string): [string, string | null] {
@@ -42,6 +43,8 @@ export function Proposal({
   const [reason, setReason] = useState('')
   const [sent, setSent] = useState(false)
   const approveKey = useRef(newKey())
+  // Teach-back (customer only, when the quote asks for it): null until the server says whether it is required.
+  const [teachback, setTeachback] = useState<{ required: boolean; challenge: Teachback | null } | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -67,6 +70,19 @@ export function Proposal({
   useEffect(() => () => {
     if (audioUrl) URL.revokeObjectURL(audioUrl)
   }, [audioUrl])
+
+  const needsTeachback = session.role === 'customer' && !!version?.is_current && version.state !== 'CONFIRMED'
+  useEffect(() => {
+    if (!needsTeachback) return
+    let live = true
+    pakka
+      .teachback(session, versionId, lang)
+      .then((r) => live && setTeachback({ required: r.required, challenge: r.challenges[0] ?? null }))
+      .catch(() => live && setTeachback({ required: false, challenge: null }))
+    return () => {
+      live = false
+    }
+  }, [needsTeachback, session, versionId, lang])
 
   const mine = version?.approvals.find((a) => a.role === session.role)
   const other = version?.approvals.find((a) => a.role !== session.role)
@@ -122,6 +138,8 @@ export function Proposal({
     }
   }
 
+  const saidBack =
+    !needsTeachback || (teachback !== null && (!teachback.required || ['PASSED', 'MANUAL_REVIEWED'].includes(teachback.challenge?.status ?? '')))
   const title = lines.find((l) => l.key === 'title')?.text
   const items = lines.filter((l) => l.key.startsWith('item:') || l.key === 'discount')
   const total = lines.find((l) => l.key === 'total')
@@ -190,6 +208,10 @@ export function Proposal({
         />
       </ul>
 
+      {!mine && needsTeachback && teachback?.required && teachback.challenge && (
+        <TeachBack session={session} challenge={teachback.challenge} onChange={(c) => setTeachback({ required: true, challenge: c })} />
+      )}
+
       {children}
       {confirmed ? (
         <Notice tone="match">{t('confirmedBody', { n: version.version_no, d: version.sha256.slice(0, 12) })}</Notice>
@@ -221,7 +243,8 @@ export function Proposal({
                   {t('confirmCheck')}
                 </Check>
               </div>
-              <Button className="flex-1 sm:min-w-48 sm:flex-none" disabled={!checked} busy={busy} onClick={confirm}>
+              {!saidBack && <p className="w-full text-sm font-medium text-review">{t('tbFirst')}</p>}
+              <Button className="flex-1 sm:min-w-48 sm:flex-none" disabled={!checked || !saidBack} busy={busy} onClick={confirm}>
                 {t('confirm')}
               </Button>
               <Button tone="quiet" onClick={() => setAsking((a) => !a)}>
@@ -236,6 +259,7 @@ export function Proposal({
         id="proposal"
         steps={[
           { target: 'listen', title: t('tListenT'), body: t('tListenB') },
+          { target: 'teachback', title: t('tbTitle'), body: t('tbBody') },
           { target: 'share', title: t('tShareT'), body: t('tShareB') },
           { target: 'confirm', title: t('tConfirmT'), body: t('tConfirmB') },
         ]}

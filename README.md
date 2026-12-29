@@ -92,7 +92,8 @@ flowchart LR
     A["🎙️ Record<br/>Ravi speaks the quote"] --> B["🔍 Check<br/>every line shows the words it came from"]
     B --> C["🔒 Freeze and share<br/>one link for the other person"]
     C --> D["🔊 Read back<br/>each person hears it in their language"]
-    D --> E["✅ Both confirm<br/>the same frozen version"]
+    D --> T["🗣️ Say it back<br/>the customer says the total in their own words"]
+    T --> E["✅ Both confirm<br/>the same frozen version"]
     E --> F["📷 Bill photo<br/>compared line by line"]
     F -->|matches| G["🟢 Pay with confidence"]
     F -->|different| H["🟠 Ask about the change<br/>or update the quote together"]
@@ -104,8 +105,9 @@ flowchart LR
 | **2. Check** | Speech becomes text, and text becomes priced lines. Every line is underlined in the transcript where it was heard. | Editable lines with their evidence. Anything unclear is flagged before it can be shared. |
 | **3. Share** | The quote is frozen with a SHA-256 digest and a one-time invite link is created. | A link to send on WhatsApp or SMS. No app to install, no account. |
 | **4. Read back** | Each person reads or listens to the quote in their own language. Amounts are inserted from the frozen quote, never retyped by a translator. | Six languages: English, हिन्दी, বাংলা, ಕನ್ನಡ, తెలుగు, ગુજરાતી. |
-| **5. Confirm** | Each person confirms on their own phone. Confirmation is tied to the exact digest they saw. | “Confirmed by both”, with both faces and both languages. |
-| **6. Bill check** | A photo of the final bill is read into lines and matched against the frozen quote. | Each line marked *Same as agreed*, *Changed*, *Not in the agreed quote* or *Agreed, but not on the bill*. |
+| **5. Say it back** | Before confirming, the customer is asked “What total did you agree to pay?” in their language (read aloud by Bulbul) and answers by voice or typing. The amount is checked against the frozen total; a wrong or vague answer is shown and asked again. | Confirm stays locked until the answer matches, or both go through the quote together after two misses (recorded as a manual review, not a pass). |
+| **6. Confirm** | Each person confirms on their own phone. Confirmation is tied to the exact digest they saw. | “Confirmed by both”, with both faces and both languages. |
+| **7. Bill check** | A photo of the final bill is read into lines and matched against the frozen quote. | Each line marked *Same as agreed*, *Changed*, *Not in the agreed quote* or *Agreed, but not on the bill*. |
 
 ---
 
@@ -124,6 +126,14 @@ Recorded on the live site.
       <img src="docs/gifs/bill.gif" alt="The technician adds a bill photo, matches its lines and sees an extra ₹400 charge flagged" width="300" /><br />
       <b>Check the final bill</b><br />
       The bill photo is read and compared. The extra ₹400 line is flagged.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/gifs/teachback.gif" alt="The customer is asked what total they agreed to, types ₹2,200 and sees that the agreed total is ₹1,800, then says the right amount aloud and Confirm unlocks" width="300" /><br />
+      <b>Say it back</b><br />
+      A typed ₹2,200 is caught as different from the agreed ₹1,800. The customer then says the total aloud
+      (Saaras hears “₹1800”), it matches, and Confirm unlocks.
     </td>
   </tr>
   <tr>
@@ -163,6 +173,11 @@ Recorded on the live site.
     <td align="center"><img src="docs/screenshots/bill-result-matches.png" alt="The bill matches" /><br /><b>The bill matches</b><br />₹1,800 agreed, ₹1,800 billed.</td>
     <td align="center"><img src="docs/screenshots/landing-mobile-dark.png" alt="Home page in dark mode" /><br /><b>Dark mode</b><br />Follows the phone, or switch by hand.</td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/teachback-wrong.png" alt="Teach-back: a different amount" /><br /><b>Say it back: a different amount</b><br />The answer and the agreed total, side by side.</td>
+    <td align="center"><img src="docs/screenshots/teachback-match.png" alt="Teach-back: that matches" /><br /><b>Say it back: that matches</b><br />Confirm unlocks only now.</td>
+    <td></td>
+  </tr>
 </table>
 
 <p align="center">
@@ -187,7 +202,7 @@ download.
 2. Choose **I am the technician**, agree, and on the record screen tap **Use a sample recording**.
 3. Check the lines, tap **Freeze and share this quote**, then **Create link**.
 4. Open the link in a second browser or a private window (that is the customer). Pick a language and listen.
-5. Confirm on both sides.
+5. On the customer side, answer “What total did you agree to pay?” (say or type ₹1,800), then confirm on both sides.
 6. On the technician side, tap **Bill with an extra charge** or **Bill that matches**.
 
 <details>
@@ -212,10 +227,10 @@ Every AI step runs on Sarvam's APIs, called only from the server. The browser ne
 
 | Sarvam model | Used for | Where in the app | Guard rails |
 |---|---|---|---|
-| **Saaras v4** (speech to text) | Transcribing the spoken quote, including Hindi–English code-mixing | Step 1, Record | Audio type is detected from the bytes, not the file name; 30-second limit |
-| **Sarvam 105B** (chat, strict JSON schema) | Turning the transcript into priced lines, tax, delivery and warranty, each with the exact words it came from | Step 2, Check | Temperature 0, strict schema, evidence spans verified against the transcript, one retry on truncated output. Amounts are re-read by a deterministic parser (digits and English/Hindi number words); tax is never kept as a line; “each” and “around” are recognised from the words said in all six languages |
+| **Saaras v4** (speech to text) | Transcribing the spoken quote, including Hindi–English code-mixing; hearing the customer's spoken teach-back answer | Step 1, Record; Step 5, Say it back | Audio type is detected from the bytes, not the file name; 30-second limit |
+| **Sarvam 105B** (chat, strict JSON schema) | Turning the transcript into priced lines, tax, delivery and warranty, each with the exact words it came from; pointing at the amount in a teach-back answer | Step 2, Check; Step 5, Say it back | Temperature 0, strict schema, evidence spans verified against the transcript, one retry on truncated output. Amounts are re-read by a deterministic parser (digits and English/Hindi number words); tax is never kept as a line; “each” and “around” are recognised from the words said in all six languages |
 | **Mayura** (translation) | Translating line labels for the read-back | Step 4, Read back | Output must be in the target script; amounts and dates are inserted from the frozen quote, never translated |
-| **Bulbul v4** (text to speech) | Reading the quote aloud in each person's language; narrating the home page story in six languages | Step 4, Read back; home page | Amounts are spoken with the local word for rupees (ರೂಪಾಯಿ, रुपये, টাকা…). Every story clip is transcribed back with Saaras to check the amounts are heard ([`render_story_voice.py`](backend/scripts/render_story_voice.py)) |
+| **Bulbul v4** (text to speech) | Reading the quote aloud in each person's language; asking the teach-back question; narrating the home page story in six languages | Step 4, Read back; Step 5; home page | Amounts are spoken with the local word for rupees (ರೂಪಾಯಿ, रुपये, টাকা…). Every story clip is transcribed back with Saaras to check the amounts are heard ([`render_story_voice.py`](backend/scripts/render_story_voice.py)) |
 | **Document AI** | Reading a photo of the final bill into lines and a total | Step 6, Bill check | The person reviews the lines before anything is compared |
 | **Prism** | Deciding whether a bill line and a quote line mean the same thing when the words differ | Step 6, Match | Only answers at 0.9 confidence or more are pre-filled; below that a person chooses. In the evaluation no wrong answer reached 0.9 |
 
@@ -358,6 +373,7 @@ confirmed version keeps its state, so the history of what was agreed is never re
 | Read-back audio | 40 per person |
 | Bill photos | 20 per person |
 | Invites | 20 per person |
+| Teach-back answers | 30 per person (and at most 4 tries per question) |
 | Confirmations | 60 per person |
 
 </details>
@@ -370,7 +386,7 @@ Results below are copied from real runs on 29 December 2026.
 
 | Suite | What it covers | Result |
 |---|---|---|
-| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **240 passed** |
+| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **255 passed** |
 | Frontend unit tests (Vitest) | Line suggestions (including Indian-language names), bill-to-quote matching defaults | **18 passed** |
 | Browser security and tour tests (Playwright) | Production CSP without violations, text never rendered as HTML, expired sessions, tour shown once | **6 passed** |
 | Two-browser voice test against production | Fake microphone, Bengali and Kannada, both confirm the same version | **Passed** |
@@ -522,6 +538,10 @@ transaction and exchanging an invite.
 | `GET` | `/transactions/{tx_id}/comparisons`, `/comparisons/{comparison_id}` | Comparison results |
 | `POST` | `/comparisons/{comparison_id}/revise` | Turn accepted differences into a new version |
 | `GET` | `/transactions/{tx_id}/verification` | The five-step checklist |
+| `POST` | `/versions/{version_id}/teachback` | Start or resume the customer's teach-back question for this version |
+| `GET` | `/teachback/{id}`, `/teachback/{id}/audio` | Question status, and the question read aloud (Bulbul) |
+| `POST` | `/teachback/{id}/attempts` | Answer by voice (Saaras) or typing; checked against the frozen total |
+| `POST` | `/teachback/{id}/review-together` | After two wrong answers, record that both went through the quote together |
 | `GET`, `POST` | `/jobs/{job_id}`, `/jobs/{job_id}/retry` | Background job status and retry |
 | `WS` | `/ws` | Realtime events (token sent in the first message, never in the URL) |
 
@@ -546,8 +566,10 @@ Being honest about what is and is not done:
 
 - **Signed receipts are not built yet.** Planned: a PDF receipt with an HMAC signature and a QR code that opens
   a public verify page showing no private details ([#19](https://github.com/Aspirant200715/Pakka/issues/19)).
-- **Teach-back is not built yet.** Planned: before confirming, the app asks “what is the total?” and checks the
-  spoken answer ([#20](https://github.com/Aspirant200715/Pakka/issues/20)).
+- **Teach-back asks one question, the total.** Warranty and scope are shown in the read-back but not asked back.
+  Amounts said in English or Hindi words are understood, and digits in any script; number words typed in
+  Bengali, Kannada, Telugu or Gujarati are not read yet (Saaras writes spoken amounts in those languages as
+  digits). A correct answer shows the term was understood; it is not proof of consent in a legal sense.
 - **Speech recognition can mishear an amount.** In the evaluation Saaras heard a Kannada ₹250 as ₹200 and
   ₹810 as ₹800. The app shows the words each price came from and both people check the lines before
   anything is frozen; that review is the safeguard.

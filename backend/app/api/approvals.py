@@ -15,6 +15,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import idempotency, ratelimit
+from app.api.teachback import required_done
 from app.auth import Actor, current_actor, tx_actor
 from app.db import get_session
 from app.errors import ApiError
@@ -74,6 +75,10 @@ async def approve(
     )
     if shown is None:
         raise ApiError(409, "SHOWN_CONTENT_UNKNOWN", "Open the read-back of this version before approving.")
+    if not await required_done(db, tx, version.id, actor):
+        raise ApiError(
+            409, "TEACHBACK_REQUIRED", "Say the agreed total back first, or go through it together."
+        )
 
     inserted = await db.scalar(
         insert(Approval)

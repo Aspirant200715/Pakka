@@ -69,6 +69,13 @@ async def purge_transaction(db: AsyncSession, tx_id: uuid.UUID) -> None:
     await db.execute(text("DELETE FROM readbacks WHERE tx_id = :tx"), p)
     await db.execute(
         text(
+            "UPDATE teachback_attempts SET answer_text = NULL, normalized = NULL WHERE challenge_id IN "
+            "(SELECT id FROM teachback_challenges WHERE tx_id = :tx)"
+        ),
+        p,
+    )
+    await db.execute(
+        text(
             "UPDATE quote_versions SET canonical_json = '{\"purged\": true}'::jsonb, annotations = NULL, "
             "reason = NULL WHERE tx_id = :tx"
         ),
