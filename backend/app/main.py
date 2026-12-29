@@ -13,6 +13,7 @@ from app.api import (
     compare,
     evidence,
     health,
+    labels,
     quotes,
     readback,
     receipts,
@@ -99,6 +100,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(revise.router, prefix=API_PREFIX)
     app.include_router(teachback.router, prefix=API_PREFIX)
     app.include_router(receipts.router, prefix=API_PREFIX)
+    app.include_router(labels.router, prefix=API_PREFIX)
     app.include_router(realtime.router, prefix=API_PREFIX)
     return app
 

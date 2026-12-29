@@ -104,6 +104,15 @@ async def suggest_mapping(
             p.update(
                 quote_line_id=qid, method="prism", confidence=round(conf, 3), needs_review=conf < PRISM_ACCEPT
             )
+    # Two bill lines claiming one quoted item always need a person, however confident Prism was
+    # (seen live: "Carbon brush" matched "motor rewinding" at 0.908).
+    claims: dict[str, int] = {}
+    for p in proposals:
+        if p["quote_line_id"]:
+            claims[p["quote_line_id"]] = claims.get(p["quote_line_id"], 0) + 1
+    for p in proposals:
+        if p["quote_line_id"] and claims[p["quote_line_id"]] > 1:
+            p["needs_review"] = True
     return {"bill_id": str(bill.id), "approved_version_id": str(version.id), "proposals": proposals}
 
 

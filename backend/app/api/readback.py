@@ -34,6 +34,11 @@ async def _lang(db: AsyncSession, request: Request, actor: Actor, lang: str | No
     return lang
 
 
+def _unconfirmed(v: QuoteVersion) -> bool:
+    """True when the frozen delivery date was suggested from words like "by Friday" and not confirmed."""
+    return bool(((v.annotations or {}).get("delivery") or {}).get("needs_confirmation"))
+
+
 def _said(v: QuoteVersion) -> str | None:
     """The delivery phrase heard in the recording, kept for display when no date was fixed."""
     return ((v.annotations or {}).get("delivery") or {}).get("source_phrase")
@@ -44,7 +49,7 @@ async def get_or_create(db: AsyncSession, request: Request, v: QuoteVersion, lan
     if existing:
         return existing
     terms, version_no, tx_id, version_id = v.canonical_json, v.version_no, v.tx_id, v.id
-    said = _said(v)
+    said, unconfirmed = _said(v), _unconfirmed(v)
     await db.commit()  # no transaction held while translating
 
     labels: dict[str, str] = {}
@@ -58,7 +63,7 @@ async def get_or_create(db: AsyncSession, request: Request, v: QuoteVersion, lan
             except SarvamError as e:
                 # Fall back to the original label; the read-back still shows exact terms.
                 log.warning("label_translation_failed", extra={"code": e.code})
-    text = rb.as_text(rb.render(terms, version_no, lang, labels, said))
+    text = rb.as_text(rb.render(terms, version_no, lang, labels, said, unconfirmed))
     await db.execute(
         insert(Readback)
         .values(
@@ -91,7 +96,7 @@ async def get_readback(
         "version_id": str(v.id),
         "version_sha256": v.sha256,
         "lang": lang,
-        "lines": rb.render(v.canonical_json, v.version_no, lang, r.labels, _said(v)),
+        "lines": rb.render(v.canonical_json, v.version_no, lang, r.labels, _said(v), _unconfirmed(v)),
         "text": r.text,
         "sha256": r.sha256,
         "translated_labels": bool(r.labels),
@@ -115,7 +120,9 @@ async def get_readback_audio(
             raise ApiError(503, "SARVAM_NOT_CONFIGURED", "Speech service is not configured.", retryable=True)
         await ratelimit.enforce(db, f"tts:{actor.actor_key}", limit=40, window_s=3600)
         v = await _version(db, version_id, actor)
-        speech_text = rb.as_speech(rb.render(v.canonical_json, v.version_no, lang, r.labels, _said(v)), lang)
+        speech_text = rb.as_speech(
+            rb.render(v.canonical_json, v.version_no, lang, r.labels, _said(v), _unconfirmed(v)), lang
+        )
         readback_id = r.id
         await db.commit()
         try:

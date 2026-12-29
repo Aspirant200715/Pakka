@@ -13,7 +13,7 @@ import {
 import { BillArt } from '../components/StepArt'
 import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Notice, Rupees, ScreenHeader, Spinner, Stamp, formatInr } from '../components/ui'
-import { useErrorText } from '../hooks'
+import { useErrorText, useLabels } from '../hooks'
 import { useT } from '../i18n'
 import { parseRupees } from './DraftEditor'
 
@@ -299,6 +299,7 @@ function Match({ session, bill, version, onDone }: { session: Session; bill: Bil
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const lines = bill.reviewed?.lines ?? []
+  const name = useLabels(session, [...lines.map((l) => l.label), ...version.terms.items.map((q) => q.label)])
 
   useEffect(() => {
     pakka
@@ -343,7 +344,7 @@ function Match({ session, bill, version, onDone }: { session: Session; bill: Bil
             <li key={l.id} className="grid gap-3 py-4 sm:grid-cols-[1fr_15rem] sm:items-center">
               <div>
                 <p className="font-semibold">
-                  {l.label} <Rupees paise={l.line_paise} className="ml-2 font-normal text-ink-soft" />
+                  {name(l.label)} <Rupees paise={l.line_paise} className="ml-2 font-normal text-ink-soft" />
                 </p>
                 {p?.needs_review && (
                   <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-review">
@@ -360,7 +361,7 @@ function Match({ session, bill, version, onDone }: { session: Session; bill: Bil
               >
                 {version.terms.items.map((q) => (
                   <option key={q.id} value={q.id}>
-                    {q.label} (₹{formatInr(q.line_paise)})
+                    {name(q.label)} (₹{formatInr(q.line_paise)})
                   </option>
                 ))}
                 <option value="none">{t('notInQuote')}</option>
@@ -418,6 +419,7 @@ function Result({
   const errorText = useErrorText()
   const [busy, setBusy] = useState(false)
   const [asked, setAsked] = useState(false)
+  const name = useLabels(session, comparison.rows.map((r) => r.label))
   const [error, setError] = useState<string | null>(null)
   const c = comparison
   // Every line and the total agree, but something (such as unclear tax) still needs a look: not "different".
@@ -448,7 +450,7 @@ function Result({
 
       <ul className="divide-y divide-rule border-y border-rule">
         {c.rows.map((r, i) => (
-          <ResultRow key={`${r.status}-${r.bill_line_id ?? r.quote_line_id}-${i}`} row={r} />
+          <ResultRow key={`${r.status}-${r.bill_line_id ?? r.quote_line_id}-${i}`} row={r} name={name} />
         ))}
       </ul>
 
@@ -509,7 +511,7 @@ function Result({
   )
 }
 
-function ResultRow({ row }: { row: CompareRow }) {
+function ResultRow({ row, name }: { row: CompareRow; name: (label: string) => string }) {
   const { t } = useT()
   const s = STATUS[row.status]
   const Icon = s.icon
@@ -517,7 +519,7 @@ function ResultRow({ row }: { row: CompareRow }) {
     <li className="flex items-start gap-3 py-4">
       <Icon aria-hidden className={`mt-0.5 size-5 shrink-0 ${s.tone}`} />
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">{row.label}</p>
+        <p className="font-semibold">{name(row.label)}</p>
         <p className={`text-sm font-medium ${s.tone}`}>{t(s.key)}</p>
       </div>
       <div className="text-right">

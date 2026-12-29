@@ -66,12 +66,12 @@ flowchart LR
 ```
 
 1. **Record.** The technician says each part and its price, or types it.
-2. **Check.** Speech becomes priced lines; each line is underlined in the transcript where it was heard.
+2. **Check.** Speech becomes priced lines; each line is underlined in the transcript where it was heard. A date worked out from words like “ready by Friday” stays marked as suggested until someone confirms it.
 3. **Freeze and share.** The quote is frozen with a SHA-256 digest and shared by a one-time link. No app, no account.
 4. **Read back.** Each person reads or hears it in their language. Amounts come from the frozen quote, never a translator.
 5. **Say it back.** The customer is asked the agreed total and answers by voice or typing. Confirm unlocks only when it matches.
 6. **Confirm.** Each person confirms the exact digest they saw, on their own phone.
-7. **Bill check.** A bill photo is read into lines and matched against the quote; differences are questions, not accusations. Accepting a difference creates a new version that shows exactly what changed, keeps the source of every unchanged line, and needs both confirmations again.
+7. **Bill check.** A bill photo is read into lines and matched against the quote; differences are questions, not accusations. Bill lines and changes are shown in each person's language, with the original wording beside them. Accepting a difference creates a new version that shows exactly what changed, keeps the source of every unchanged line, and needs both confirmations again.
 8. **Receipt.** A signed receipt with a QR code. The public check shows only status, scope, version and date.
 
 ## See it in action
@@ -150,13 +150,14 @@ cd ../frontend && npm ci && VITE_API_BASE_URL=http://localhost:8000/api/v1 npm r
 ```
 
 Environment variables, deploy, API reference and test commands: [docs/architecture.md](docs/architecture.md),
-[docs/testing.md](docs/testing.md). Tests: **271** backend, **22** frontend unit, **6** browser security, plus
+[docs/testing.md](docs/testing.md). Tests: **275** backend, **22** frontend unit, **6** browser security, plus
 two-browser and live-API flows, all passing on 29 December 2026.
 
 ## Limitations
 
 - Teach-back asks one question, the total. Number words typed in Bengali, Kannada, Telugu or Gujarati are not read yet (digits are).
-- Speech recognition can mishear an amount; the evidence highlight and the review step are the safeguard.
+- Speech recognition can mishear an amount, and Prism can be confidently wrong about which bill line is which; the evidence highlight, the match review (two bill lines claiming one item are always flagged) and both confirmations are the safeguard.
+- Mayura translates line names literally (“Deep cleaning” becomes “গভীর পরিষ্কার”), so the original is always shown beside it.
 - The receipt PDF is made by the browser (Save as PDF); server-side PDF tools cannot shape Indian scripts.
 - A receipt detects changes to Pakka's records. It is not proof of payment, identity or a legal document.
 - Tested in Chrome. Recording on iPhone Safari has not been tested on a real device.
@@ -167,4 +168,4 @@ two-browser and live-API flows, all passing on 29 December 2026.
 
 **Soham Gangopadhyay** ([@Aspirant200715](https://github.com/Aspirant200715)), for the Sarvam year-end hackathon,
 December 2026. People illustrations are based on [Open Peeps](https://www.openpeeps.com) (CC0); background
-handwriting uses Kalam (SIL Open Font License).
+handwriting uses Kalam, Galada, Mallanna and Mogra (SIL Open Font License).

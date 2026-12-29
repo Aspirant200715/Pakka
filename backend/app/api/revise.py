@@ -37,7 +37,8 @@ async def revise_from_comparison(
     stamp = Provenance(source="human", role=actor.role, at=now())
     from_bill = Provenance(source="bill", role=actor.role, at=stamp.at)
     # Unchanged lines keep the words they came from and who added them; changes are marked as from the bill.
-    notes = (version.annotations or {}).get("items", {})
+    notes_all = version.annotations or {}
+    notes = notes_all.get("items", {})
 
     by_id = {q["id"]: dict(q) for q in terms["items"]}
     changed: set[str] = set()
@@ -98,9 +99,14 @@ async def revise_from_comparison(
                 "unit": terms["warranty"]["unit"],
                 "scope": terms["warranty"].get("scope"),
             },
+            # Keep the delivery as it was agreed, including a still unconfirmed suggestion or a heard phrase.
             delivery=None
-            if not terms.get("delivery_date")
-            else {"due_date": terms["delivery_date"], "needs_confirmation": False},
+            if not (terms.get("delivery_date") or (notes_all.get("delivery") or {}).get("source_phrase"))
+            else {
+                "due_date": terms.get("delivery_date"),
+                "source_phrase": (notes_all.get("delivery") or {}).get("source_phrase"),
+                "needs_confirmation": bool((notes_all.get("delivery") or {}).get("needs_confirmation")),
+            },
         )
     )
     tx.draft_json = {

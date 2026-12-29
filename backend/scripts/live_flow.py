@@ -108,6 +108,16 @@ async def main() -> None:
             f"total {d['computed_total_paise']}"
         )
         assert d["computed_total_paise"] == 180000, "extraction total"
+        # A person confirms the delivery date the app suggested from "kal" (the editor's "Confirm this date").
+        if d.get("delivery") and d["delivery"].get("needs_confirmation"):
+            d["delivery"]["needs_confirmation"] = False
+            await f.call(
+                "POST",
+                f"/transactions/{tx}/draft",
+                ot,
+                json={"draft": d, "expected_lock_version": draft["lock_version"]},
+            )
+            f.step(f"delivery date {d['delivery']['due_date']} confirmed by the technician")
 
         v1 = await f.call(
             "POST",
