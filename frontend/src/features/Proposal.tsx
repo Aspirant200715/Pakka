@@ -2,6 +2,7 @@ import { Check as CheckIcon, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { newKey, pakka, type Lang, type Readback, type Role, type Session, type Version } from '../api/pakka'
 import { ConfirmArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useRealtime } from '../realtime'
@@ -136,7 +137,7 @@ export function Proposal({
         art={<ConfirmArt me={session.role} myLang={lang} otherLang={otherLang} mineDone={!!mine} otherDone={!!other} />}
       />
       <div className="-mt-4 flex flex-wrap items-center gap-4">
-        <Button tone="secondary" busy={loadingAudio} onClick={listen}>
+        <Button tone="secondary" data-tour="listen" busy={loadingAudio} onClick={listen}>
           {!loadingAudio && <Play aria-hidden className="size-4" fill="currentColor" />}
           {t('listen')}
         </Button>
@@ -215,7 +216,7 @@ export function Proposal({
             )}
             {/* Everything needed to confirm stays on screen. */}
             <ActionBar>
-              <div className="w-full">
+              <div data-tour="confirm" className="w-full">
                 <Check checked={checked} onChange={setChecked}>
                   {t('confirmCheck')}
                 </Check>
@@ -231,6 +232,14 @@ export function Proposal({
         )
       )}
       {sent && <Notice tone="info" title={t('requestSent')} />}
+      <Tour
+        id="proposal"
+        steps={[
+          { target: 'listen', title: t('tListenT'), body: t('tListenB') },
+          { target: 'share', title: t('tShareT'), body: t('tShareB') },
+          { target: 'confirm', title: t('tConfirmT'), body: t('tConfirmB') },
+        ]}
+      />
       {error && <Notice tone="error" title={error} />}
     </section>
   )

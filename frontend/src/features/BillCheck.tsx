@@ -11,6 +11,7 @@ import {
   type Version,
 } from '../api/pakka'
 import { BillArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Notice, Rupees, ScreenHeader, Spinner, Stamp, formatInr } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -139,7 +140,7 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
       ) : null}
 
       <div className="flex flex-wrap gap-3">
-        <Button tone="secondary" onClick={() => input.current?.click()}>
+        <Button tone="secondary" data-tour="billphoto" onClick={() => input.current?.click()}>
           {file ? <RefreshCw aria-hidden className="size-4" /> : <Camera aria-hidden className="size-4" />}
           {file ? t('billChooseAgain') : t('billChoose')}
         </Button>
@@ -149,6 +150,7 @@ function BillUpload({ session, versionId, version, onDone }: { session: Session;
           <Notice tone="error" title={error} />
         </div>
       )}
+      <Tour id="bill" steps={[{ target: 'billphoto', title: t('tBillT'), body: t('tBillB') }]} />
       <div className="flex-1" />
       {file && (
         <ActionBar>

@@ -10,7 +10,7 @@ export function Progress({ v }: { v: Verification | null }) {
   const statuses = v?.checkpoints.map((c) => c.status) ?? Array(5).fill('PENDING')
   const done = statuses.filter((s) => s === 'COMPLETE').length
   return (
-    <nav aria-label={t('stepsDone', { n: done })} className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+    <nav data-tour="steps" aria-label={t('stepsDone', { n: done })} className="mx-auto w-full max-w-3xl px-4 sm:px-6">
       <ol className="grid grid-cols-5 gap-1.5">
         {statuses.map((s, i) => (
           <li key={KEYS[i]} className="min-w-0">
@@ -38,7 +38,7 @@ export function StepList({ v }: { v: Verification | null }) {
   const { t } = useT()
   const statuses = v?.checkpoints.map((c) => c.status) ?? Array(5).fill('PENDING')
   return (
-    <ol className="space-y-3">
+    <ol data-tour="steps" className="space-y-3">
       {statuses.map((s, i) => {
         const Icon = s === 'COMPLETE' ? CircleCheck : s === 'NEEDS_REVIEW' || s === 'STALE' ? CircleAlert : Circle
         const tone = s === 'COMPLETE' ? 'text-match' : s === 'NEEDS_REVIEW' || s === 'STALE' ? 'text-review' : 'text-ink-faint'

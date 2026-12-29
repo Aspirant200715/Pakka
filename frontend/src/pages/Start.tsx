@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { pakka, sessions, type Role } from '../api/pakka'
 import { IntroPanel, RolesArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Header, LangPicker, Notice, OptionRow, ScreenHeader } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useT } from '../i18n'
@@ -38,7 +39,7 @@ export default function Start() {
         <main className="flex w-full flex-col pt-6 lg:pt-10">
         <ScreenHeader title={t('start')} body={t('whoAreYou')} art={<RolesArt selected={role} />} artOnlySmall />
 
-        <fieldset className="divide-y divide-rule border-y border-rule">
+        <fieldset data-tour="roles" className="divide-y divide-rule border-y border-rule">
           <legend className="sr-only">{t('whoAreYou')}</legend>
           <OptionRow
             name="role"
@@ -75,7 +76,7 @@ export default function Start() {
 
         <div className="flex-1" />
         <ActionBar>
-          <div className="w-full">
+          <div data-tour="agree" className="w-full">
             <Check checked={agreed} onChange={setAgreed}>
               {t('consentAgree')}
             </Check>
@@ -84,6 +85,14 @@ export default function Start() {
             {t('continue')}
           </Button>
         </ActionBar>
+        <Tour
+          id="start"
+          steps={[
+            { target: 'roles', title: t('tStartRoleT'), body: t('tStartRoleB') },
+            { target: 'lang', title: t('tStartLangT'), body: t('tStartLangB') },
+            { target: 'agree', title: t('tStartAgreeT'), body: t('tStartAgreeB') },
+          ]}
+        />
         </main>
       </div>
     </div>

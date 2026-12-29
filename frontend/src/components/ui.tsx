@@ -1,8 +1,9 @@
-import { Check as CheckIcon, ChevronDown, Loader2 } from 'lucide-react'
+import { Check as CheckIcon, ChevronDown, CircleHelp, Loader2 } from 'lucide-react'
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LANGS, useT, type Lang } from '../i18n'
 import { ThemeToggle } from './ThemeToggle'
+import { useTourReplay } from './Tour'
 
 type Tone = 'primary' | 'secondary' | 'quiet' | 'danger'
 
@@ -61,7 +62,7 @@ export function LangPicker({ value, onChange, label }: { value: Lang; onChange: 
           value={value}
           onChange={(e) => onChange(e.target.value as Lang)}
           aria-label={label ? undefined : 'Language'}
-          className="field min-h-10 w-auto min-w-32 cursor-pointer appearance-none pr-9 pl-4 text-center text-base font-medium text-ink"
+          className="field min-h-10 w-auto cursor-pointer appearance-none pr-8 pl-3 text-center text-base font-medium text-ink sm:min-w-32 sm:pr-9 sm:pl-4"
         >
           {LANGS.map((l) => (
             <option key={l.code} value={l.code} lang={l.short}>
@@ -69,20 +70,34 @@ export function LangPicker({ value, onChange, label }: { value: Lang; onChange: 
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute right-3 size-4 text-ink-soft" />
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 size-4 text-ink-soft sm:right-3" />
       </span>
     </label>
   )
 }
 
 export function Header({ right, wide = false }: { right?: ReactNode; wide?: boolean }) {
-  const { lang, setLang } = useT()
+  const { t, lang, setLang } = useT()
+  const replay = useTourReplay()
   return (
-    <header className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 ${wide ? 'max-w-7xl' : 'max-w-3xl'}`}>
+    <header className={`mx-auto flex w-full items-center justify-between gap-2 px-4 py-4 sm:gap-4 sm:px-6 ${wide ? 'max-w-7xl' : 'max-w-3xl'}`}>
       <Wordmark />
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3">
         {right}
-        <LangPicker value={lang} onChange={setLang} />
+        {replay && (
+          <button
+            type="button"
+            onClick={replay}
+            aria-label={t('tourHelp')}
+            title={t('tourHelp')}
+            className="grid size-10 place-items-center rounded-full bg-slip text-ink shadow-[inset_0_0_0_1.5px_var(--color-rule),0_2px_0_0_var(--color-rule)] transition hover:shadow-[inset_0_0_0_1.5px_var(--color-ink-faint),0_2px_0_0_var(--color-ink-faint)] active:translate-y-0.5 active:shadow-[inset_0_0_0_1.5px_var(--color-ink-faint)]"
+          >
+            <CircleHelp aria-hidden className="size-5" />
+          </button>
+        )}
+        <span data-tour="lang">
+          <LangPicker value={lang} onChange={setLang} />
+        </span>
         <ThemeToggle />
       </div>
     </header>

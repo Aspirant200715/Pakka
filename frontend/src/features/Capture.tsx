@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { pakka, type Session } from '../api/pakka'
 import { LiveWave } from '../components/LiveWave'
 import { CheckArt, FlowArt, SpeakArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
 import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner } from '../components/ui'
 import { useErrorText, useJob } from '../hooks'
 import { useT } from '../i18n'
@@ -191,6 +192,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
               onClick={recording ? () => recorder.current?.stop() : startRecording}
               aria-label={recording ? t('stop') : blob ? t('recordAgain') : t('record')}
               aria-pressed={recording}
+              data-tour="record"
               className={`grid size-28 place-items-center rounded-full transition-[transform,box-shadow] duration-100 active:translate-y-1.5 ${
                 recording
                   ? 'bg-stamp text-white shadow-[0_6px_0_0_color-mix(in_srgb,var(--color-stamp)_60%,black)] active:shadow-none'
@@ -205,6 +207,19 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
             <div className="h-16 w-full max-w-sm text-stamp">{recording && <LiveWave stream={liveStream} />}</div>
             {audioUrl && !recording && <audio controls src={audioUrl} className="w-full max-w-sm" />}
           </div>
+          {!blob && !recording && (
+            <div data-tour="say" className="mx-auto w-full max-w-md rounded-2xl bg-stage px-5 py-4">
+              <p className="text-sm font-semibold text-ink-soft">{t('sayTitle')}</p>
+              <ul className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
+                {(['sayPart', 'sayDate', 'sayWarranty'] as const).map((k) => (
+                  <li key={k} className="rounded-full bg-slip px-3 py-1 ring-1 ring-rule">
+                    {t(k)}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[1.05rem] leading-relaxed">“{t('sayExample')}”</p>
+            </div>
+          )}
           <div className="flex-1" />
           <ActionBar>
             {blob && !recording && (
@@ -225,11 +240,20 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
                 {t('recordAgain')}
               </Button>
             )}
-            <Button tone="quiet" onClick={() => setMode('type')}>
+            <Button tone="quiet" data-tour="type" onClick={() => setMode('type')}>
               <Keyboard aria-hidden className="size-4" />
               {t('typeInstead')}
             </Button>
           </ActionBar>
+          <Tour
+            id="capture"
+            steps={[
+              { target: 'record', title: t('tRecT'), body: t('tRecB') },
+              { target: 'say', title: t('tSayT'), body: t('tSayB') },
+              { target: 'type', title: t('tTypeT'), body: t('tTypeB') },
+              { target: 'steps', title: t('tStepsT'), body: t('tStepsB') },
+            ]}
+          />
         </>
       ) : (
         <>

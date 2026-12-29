@@ -42,7 +42,7 @@ export function Share({ session, otherRole, joined }: { session: Session; otherR
   const message = link ? `${t('joinTitle')}: ${link}` : ''
 
   return (
-    <section aria-labelledby="share-title" className="border-t border-rule pt-8">
+    <section data-tour="share" aria-labelledby="share-title" className="border-t border-rule pt-8">
       <ShareArt other={otherRole} joined={joined} />
       <h2 id="share-title" className="mt-3 text-2xl font-bold">
         {t('inviteTitle')}

@@ -2,6 +2,7 @@ import { Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, newKey, pakka, type Draft, type Evidence, type Item, type Session, type Version } from '../api/pakka'
 import { CheckArt } from '../components/StepArt'
+import { Tour } from '../components/Tour'
 import { SuggestInput } from '../components/SuggestInput'
 import { ActionBar, Button, Check, Notice, Rupees, ScreenHeader, Spinner, formatInr } from '../components/ui'
 import { useErrorText } from '../hooks'
@@ -145,7 +146,7 @@ export function DraftEditor({
           <Transcript key={e.id} evidence={e} rows={rows} focusSpan={focused?.evidence.find((s) => s.evidence_id === e.id)} />
         ))}
 
-      <div className="slip-carbon isolate mt-8">
+      <div data-tour="lines" className="slip-carbon isolate mt-8">
         <div className="slip px-4 pt-6 pb-5 sm:px-6">
           <div className="hidden grid-cols-[1fr_4.5rem_8rem_2.75rem] gap-3 pb-2 text-sm font-medium text-ink-faint sm:grid">
             <span>{t('item')}</span>
@@ -324,6 +325,7 @@ export function DraftEditor({
           </div>
         )}
         <Button
+          data-tour="propose"
           className="w-full sm:w-auto sm:min-w-56"
           busy={proposing}
           disabled={invalid || saving || (!dirty && draft.issues.length > 0 && !ack)}
@@ -337,6 +339,14 @@ export function DraftEditor({
           </Button>
         )}
       </ActionBar>
+      <Tour
+        id="draft"
+        steps={[
+          { target: 'transcript', title: t('tTransT'), body: t('tTransB') },
+          { target: 'lines', title: t('tLinesT'), body: t('tLinesB') },
+          { target: 'propose', title: t('tProposeT'), body: t('tProposeB') },
+        ]}
+      />
     </div>
   )
 }
@@ -361,7 +371,7 @@ function Transcript({ evidence, rows, focusSpan }: { evidence: Evidence; rows: R
   if (pos < text.length) parts.push({ text: text.slice(pos), mark: false, focus: false })
 
   return (
-    <figure className="border-l-4 border-carbon py-1 pl-4">
+    <figure data-tour="transcript" className="border-l-4 border-carbon py-1 pl-4">
       <figcaption className="text-sm font-medium text-ink-faint">{evidence.kind === 'text' ? t('typedEvidence') : t('transcript')}</figcaption>
       <blockquote lang={evidence.language?.slice(0, 2)} className="mt-1 text-[1.1rem] leading-relaxed">
         {parts.map((p, i) =>
