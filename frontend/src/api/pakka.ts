@@ -213,7 +213,8 @@ export const pakka = {
     form.set('kind', 'audio')
     form.set('consent', 'true')
     form.set('consent_version', 'v1')
-    form.set('file', blob, blob.type.includes('mp4') ? 'quote.m4a' : 'quote.webm')
+    const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('mpeg') ? 'mp3' : blob.type.includes('wav') ? 'wav' : blob.type.includes('ogg') ? 'ogg' : 'webm'
+    form.set('file', blob, `quote.${ext}`)
     return api<{ evidence_id: string; job_id: string | null }>(`/transactions/${s.txId}/evidence`, {
       ...auth(s),
       method: 'POST',

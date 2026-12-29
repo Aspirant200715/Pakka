@@ -13,7 +13,10 @@ function findTarget(name: string): HTMLElement | null {
 }
 
 const seenKey = (id: string) => `pakka.tour.${id}`
+// Also remembered in memory, so a browser that blocks storage still shows each tour only once per visit.
+const seenThisVisit = new Set<string>()
 function seen(id: string): boolean {
+  if (seenThisVisit.has(id)) return true
   try {
     return localStorage.getItem(seenKey(id)) === '1'
   } catch {
@@ -21,10 +24,11 @@ function seen(id: string): boolean {
   }
 }
 function markSeen(id: string) {
+  seenThisVisit.add(id)
   try {
     localStorage.setItem(seenKey(id), '1')
   } catch {
-    /* storage blocked: the tour may show again, which is harmless */
+    /* storage blocked: the in-memory mark still applies for this visit */
   }
 }
 
@@ -59,10 +63,14 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
   const visible = steps.filter((s) => !!findTarget(s.target))
   const step = visible[Math.min(index, visible.length - 1)]
 
-  // Open once per screen after the screen has rendered.
+  // Open once per screen after the screen has rendered. Marked as seen the moment it opens, so leaving
+  // the page mid-tour, reloading or coming back later never shows it again (only the help button does).
   useEffect(() => {
     if (seen(id)) return
-    const timer = window.setTimeout(() => setOpen(true), 600)
+    const timer = window.setTimeout(() => {
+      markSeen(id)
+      setOpen(true)
+    }, 600)
     return () => window.clearTimeout(timer)
   }, [id])
 

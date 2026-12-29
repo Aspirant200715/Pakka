@@ -1,4 +1,4 @@
-import { Keyboard, Mic, RotateCcw, Square } from 'lucide-react'
+import { FileAudio, Keyboard, Mic, RotateCcw, Sparkles, Square } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pakka, type Session } from '../api/pakka'
 import { LiveWave } from '../components/LiveWave'
@@ -17,8 +17,9 @@ function pickMime(): string | undefined {
 
 /** Step 1: record or type the quote, then transcription and extraction run on the server. */
 export function Capture({ session, onExtracted }: { session: Session; onExtracted: () => void }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const errorText = useErrorText()
+  const fileInput = useRef<HTMLInputElement>(null)
   const canRecord = typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices
   const [mode, setMode] = useState<'record' | 'type'>(canRecord ? 'record' : 'type')
   const [recording, setRecording] = useState(false)
@@ -87,6 +88,22 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
     } catch (e) {
       setError((e as DOMException)?.name === 'NotAllowedError' ? t('micDenied') : t('micUnsupported'))
       setMode('type')
+    }
+  }
+
+  const [loadingSample, setLoadingSample] = useState(false)
+  /** Loads the sample spoken quote for the current language, as if it had just been recorded. */
+  async function loadSample() {
+    setLoadingSample(true)
+    setError(null)
+    try {
+      const r = await fetch(`/samples/quote-${lang.slice(0, 2)}.mp3`)
+      if (!r.ok) throw new Error('sample')
+      setBlob(await r.blob())
+    } catch {
+      setError(t('errorGeneric'))
+    } finally {
+      setLoadingSample(false)
     }
   }
 
@@ -211,13 +228,33 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
             <div data-tour="say" className="mx-auto w-full max-w-md rounded-2xl bg-stage px-5 py-4">
               <p className="text-sm font-semibold text-ink-soft">{t('sayTitle')}</p>
               <ul className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
-                {(['sayPart', 'sayDate', 'sayWarranty'] as const).map((k) => (
+                {(['sayPart', 'sayTax', 'sayDate', 'sayWarranty'] as const).map((k) => (
                   <li key={k} className="rounded-full bg-slip px-3 py-1 ring-1 ring-rule">
                     {t(k)}
                   </li>
                 ))}
               </ul>
               <p className="mt-3 text-[1.05rem] leading-relaxed">“{t('sayExample')}”</p>
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-rule pt-4">
+                <Button tone="secondary" data-tour="sample" className="min-h-10 px-3 text-sm" busy={loadingSample} onClick={loadSample}>
+                  {!loadingSample && <Sparkles aria-hidden className="size-4" />}
+                  {t('sampleRec')}
+                </Button>
+                <Button tone="secondary" className="min-h-10 px-3 text-sm" onClick={() => fileInput.current?.click()}>
+                  <FileAudio aria-hidden className="size-4" />
+                  {t('uploadRec')}
+                </Button>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="audio/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    if (f) setBlob(f)
+                  }}
+                />
+              </div>
             </div>
           )}
           <div className="flex-1" />
@@ -250,6 +287,7 @@ export function Capture({ session, onExtracted }: { session: Session; onExtracte
             steps={[
               { target: 'record', title: t('tRecT'), body: t('tRecB') },
               { target: 'say', title: t('tSayT'), body: t('tSayB') },
+              { target: 'sample', title: t('tSampleT'), body: t('tSampleB') },
               { target: 'type', title: t('tTypeT'), body: t('tTypeB') },
               { target: 'steps', title: t('tStepsT'), body: t('tStepsB') },
             ]}

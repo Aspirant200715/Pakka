@@ -1,7 +1,7 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, Check, CircleCheck, CirclePlus, Gavel, IdCard, Mic, Pause, Play, Plus, Scale, Wallet } from 'lucide-react'
+import { ArrowRight, Check, Download, CircleCheck, CirclePlus, Gavel, IdCard, Mic, Pause, Play, Plus, Scale, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { QuoteSlip } from '../components/QuoteSlip'
@@ -152,13 +152,16 @@ function Phones() {
         {arrow}
         <Phone label={t('phoneConfirm')}>
           <div className="flex flex-1 flex-col justify-center gap-4 px-3">
-            <div className="slip relative mb-6 rounded-[var(--radius-slip)] px-3 py-3 text-[0.8rem]">
+            <div className="slip rounded-[var(--radius-slip)] px-3 py-3 text-[0.8rem]">
               <p className="font-semibold">{SHOP}</p>
               <p className="mt-2 flex justify-between border-t-2 border-ink pt-1.5 font-bold">
                 <span>{t('total')}</span>
                 <Rupees paise={180000} />
               </p>
-              <span data-phone-stamp className="absolute -bottom-7 left-1/2 -translate-x-1/2">
+            </div>
+            {/* The stamp gets its own row so it never covers the total or the names. */}
+            <div className="flex justify-center py-1">
+              <span data-phone-stamp>
                 <Stamp text={t('stampText')} className="text-lg" />
               </span>
             </div>
@@ -796,6 +799,86 @@ function BillShowcase() {
   )
 }
 
+/** Downloadable samples so anyone can run the full flow: spoken quotes in every language and two bill photos. */
+function Samples() {
+  const { t } = useT()
+  const steps = ['samplesStep1', 'samplesStep2', 'samplesStep3', 'samplesStep4'] as const
+  const bills = [
+    ['bill-extra-charge.jpg', 'billExtraLabel'],
+    ['bill-matches.jpg', 'billMatchLabel'],
+  ] as const
+  return (
+    <section id="samples" className="mx-auto max-w-7xl scroll-mt-6 px-4 py-[72px] sm:px-6 md:py-[120px]">
+      <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div>
+          <h2 className="text-[2rem] font-bold sm:text-[2.6rem]">{t('samplesTitle')}</h2>
+          <p className="mt-3 max-w-[46ch] text-lg text-ink-soft">{t('samplesBody')}</p>
+          <ol className="mt-8 space-y-4">
+            {steps.map((k, i) => (
+              <li key={k} className="flex gap-4">
+                <span className="amount grid size-8 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-on-brand">
+                  {i + 1}
+                </span>
+                <span className="pt-1">{t(k)}</span>
+              </li>
+            ))}
+          </ol>
+          <StartLink className="mt-8" />
+        </div>
+        <div className="space-y-10">
+          <div>
+            <h3 className="text-lg font-semibold">{t('samplesAudio')}</h3>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {LANGS.map((l) => (
+                <li key={l.code} className="rounded-2xl bg-slip p-4 ring-1 ring-rule">
+                  <div className="flex items-center justify-between gap-3">
+                    <span lang={l.short} className="font-semibold">
+                      {l.native}
+                    </span>
+                    <a
+                      href={`/samples/quote-${l.short}.mp3`}
+                      download={`pakka-sample-quote-${l.short}.mp3`}
+                      className="btn btn-quiet min-h-9 px-0 text-sm"
+                    >
+                      <Download aria-hidden className="size-4" />
+                      {t('download')}
+                    </a>
+                  </div>
+                  <audio controls preload="none" src={`/samples/quote-${l.short}.mp3`} className="mt-3 h-10 w-full" />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold">{t('samplesBills')}</h3>
+            <ul className="mt-4 grid grid-cols-2 gap-4">
+              {bills.map(([name, label]) => (
+                <li key={name}>
+                  <a href={`/samples/${name}`} download={`pakka-sample-${name}`} className="group block no-underline">
+                    <img
+                      src={`/samples/${name}`}
+                      alt={t(label)}
+                      width={600}
+                      height={971}
+                      loading="lazy"
+                      className="aspect-[1/1.618] w-full rounded-[var(--radius-slip)] object-cover shadow-[0_16px_32px_-20px_rgb(0_0_0/0.45)] ring-1 ring-rule transition group-hover:-translate-y-1 group-active:translate-y-0"
+                    />
+                    <span className="mt-3 block text-sm font-medium text-ink">{t(label)}</span>
+                    <span className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink-soft group-hover:text-ink">
+                      <Download aria-hidden className="size-4" />
+                      {t('download')}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /** Short answers to what people ask at the counter. Native disclosure, one open at a time is not enforced. */
 function Faq() {
   const { t } = useT()
@@ -853,6 +936,7 @@ export default function Home() {
           </ul>
           <p className="mt-8 max-w-[52ch] text-ink-soft">{t('limitNote')}</p>
         </section>
+        <Samples />
         <Faq />
         <section className="bg-stage text-on-stage">
           <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 px-4 py-[72px] sm:px-6 md:flex-row md:items-end md:justify-between md:py-[120px]">

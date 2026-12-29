@@ -28,3 +28,13 @@ test('first visit shows the tour once, and the help button replays it', async ({
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
 })
+
+test('leaving the page mid-tour does not show it again', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pakka.lang', 'en-IN'))
+  await page.goto('/new')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  // Reload without closing the tour, as if the person navigated away.
+  await page.reload()
+  await page.waitForTimeout(1200)
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
