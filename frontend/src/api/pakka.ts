@@ -217,7 +217,7 @@ export type Receipt = {
   revoked: boolean
 }
 export type ReceiptCheck =
-  | { status: 'VALID'; kind: Receipt['kind']; version_no: number; version_digest_prefix: string; issued_on: string }
+  | { status: 'VALID'; kind: Receipt['kind']; version_no: number; version_digest_prefix: string; issued_on: string; superseded: boolean }
   | { status: 'MISMATCH' | 'REVOKED' | 'UNKNOWN' }
 
 // ---- calls ------------------------------------------------------------------------------

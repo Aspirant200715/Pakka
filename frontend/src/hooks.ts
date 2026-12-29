@@ -40,7 +40,8 @@ export function useErrorText() {
   const { t } = useT()
   return (e: unknown) => {
     if (e instanceof ApiError) {
-      if (e.status === 0) return t('errorOffline')
+      // Online but the request failed: the server is unreachable or waking up, not the phone being offline.
+      if (e.status === 0) return navigator.onLine === false ? t('errorOffline') : t('errorUnreachable')
       if (e.status === 429) return t('errorBusy')
       return e.body.message || t('errorGeneric')
     }

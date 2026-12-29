@@ -15,12 +15,21 @@ function findTarget(name: string): HTMLElement | null {
 const seenKey = (id: string) => `pakka.tour.${id}`
 // Also remembered in memory, so a browser that blocks storage still shows each tour only once per visit.
 const seenThisVisit = new Set<string>()
+const ALL = 'pakka.tour.all' // set by "Skip all tips": no screen shows its tour again (replay still works)
 function seen(id: string): boolean {
-  if (seenThisVisit.has(id)) return true
+  if (seenThisVisit.has(id) || seenThisVisit.has('*')) return true
   try {
-    return localStorage.getItem(seenKey(id)) === '1'
+    return localStorage.getItem(seenKey(id)) === '1' || localStorage.getItem(ALL) === '1'
   } catch {
     return false
+  }
+}
+function skipAll() {
+  seenThisVisit.add('*')
+  try {
+    localStorage.setItem(ALL, '1')
+  } catch {
+    /* storage blocked: the in-memory mark still applies for this visit */
   }
 }
 function markSeen(id: string) {
@@ -117,6 +126,11 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
     markSeen(id)
     setOpen(false)
   }, [id])
+  // The Skip control turns off every tour, not just this screen's; Done finishes only this one.
+  const skip = useCallback(() => {
+    skipAll()
+    close()
+  }, [close])
 
   useEffect(() => {
     if (!open) return
@@ -156,7 +170,7 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
   return (
     <div className="fixed inset-0 z-[100]" role="presentation">
       {/* Dimmed page with a hole around the target. Clicking the dimmed page closes the tour. */}
-      <button type="button" aria-label={t('tourSkip')} onClick={close} className="absolute inset-0 cursor-default" />
+      <button type="button" aria-label={t('tourClose')} onClick={close} className="absolute inset-0 cursor-default" />
       <div
         aria-hidden
         className="pointer-events-none absolute rounded-2xl transition-all duration-300 ease-out"
@@ -182,7 +196,7 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
           <button
             type="button"
             onClick={close}
-            aria-label={t('tourSkip')}
+            aria-label={t('tourClose')}
             className="-mt-1 -mr-1 grid size-9 place-items-center rounded-full text-ink-soft transition hover:bg-carbon active:scale-90"
           >
             <X aria-hidden className="size-5" />
@@ -193,7 +207,7 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
         </h2>
         <p className="mt-1.5 text-[0.95rem] text-ink-soft">{step.body}</p>
         <div className="mt-5 flex items-center justify-between gap-3">
-          <button type="button" onClick={close} className="btn btn-quiet min-h-10 px-0">
+          <button type="button" onClick={skip} className="btn btn-quiet min-h-10 px-0">
             {t('tourSkip')}
           </button>
           <div className="flex gap-2">

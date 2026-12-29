@@ -202,4 +202,6 @@ async def verify(public_id: str, body: VerifyIn, request: Request, db: AsyncSess
         "version_no": r.payload["version_no"],
         "version_digest_prefix": r.payload["version_sha256"][:12],
         "issued_on": r.payload["issued_at"][:10],
+        # Still genuine, but both people later confirmed a newer version of the quote.
+        "superseded": tx.approved_version_id is not None and tx.approved_version_id != r.version_id,
     }
