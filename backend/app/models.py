@@ -502,3 +502,32 @@ class TeachbackAttempt(Base):
         CheckConstraint(_in("match_result", TEACHBACK_RESULTS), name="match_result"),
         CheckConstraint("attempt_no > 0", name="attempt_no"),
     )
+
+
+class Receipt(Base):
+    """A signed statement of what was confirmed. The payload carries no names or amounts."""
+
+    __tablename__ = "receipts"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    tx_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transactions.id"), nullable=False, index=True)
+    version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    kind: Mapped[str] = mapped_column(String(24), nullable=False)
+    public_id: Mapped[str] = mapped_column(String(32), nullable=False, unique=True)
+    payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    signature: Mapped[str] = mapped_column(String(64), nullable=False)
+    key_id: Mapped[str] = mapped_column(String(16), nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint(_in("kind", ("quote_confirmed", "bill_matched")), name="kind"),
+        CheckConstraint(_sha256("content_sha256"), name="content_sha256"),
+        CheckConstraint(_sha256("signature"), name="signature"),
+        ForeignKeyConstraint(
+            ["tx_id", "version_id"],
+            ["quote_versions.tx_id", "quote_versions.id"],
+            name="fk_receipts_version",
+        ),
+    )

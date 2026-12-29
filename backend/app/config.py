@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     sarvam_api_key: SecretStr | None = None
     app_secret: SecretStr | None = None
     receipt_hmac_key: SecretStr | None = None
+    receipt_key_id: str = "k1"  # rotate the key with a new id; old receipts then verify as UNKNOWN
     frontend_url: str | None = None
     allowed_origins: str = ""  # comma-separated exact origins
 

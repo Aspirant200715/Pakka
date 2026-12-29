@@ -96,6 +96,7 @@ flowchart LR
     T --> E["✅ Both confirm<br/>the same frozen version"]
     E --> F["📷 Bill photo<br/>compared line by line"]
     F -->|matches| G["🟢 Pay with confidence"]
+    G --> R["🧾 Signed receipt<br/>with a QR code anyone can check"]
     F -->|different| H["🟠 Ask about the change<br/>or update the quote together"]
 ```
 
@@ -108,6 +109,7 @@ flowchart LR
 | **5. Say it back** | Before confirming, the customer is asked “What total did you agree to pay?” in their language (read aloud by Bulbul) and answers by voice or typing. The amount is checked against the frozen total; a wrong or vague answer is shown and asked again. | Confirm stays locked until the answer matches, or both go through the quote together after two misses (recorded as a manual review, not a pass). |
 | **6. Confirm** | Each person confirms on their own phone. Confirmation is tied to the exact digest they saw. | “Confirmed by both”, with both faces and both languages. |
 | **7. Bill check** | A photo of the final bill is read into lines and matched against the frozen quote. | Each line marked *Same as agreed*, *Changed*, *Not in the agreed quote* or *Agreed, but not on the bill*. |
+| **8. Receipt** | Once both confirmed, either person can get a receipt: “quote confirmed by both”, or “bill matched” once the bill check is resolved. It is signed on the server (SHA-256 + HMAC-SHA256) and carries a QR code. | A printable receipt in their language (save as PDF from the browser). Scanning the QR opens a public check page that shows only status, scope, version, date and a digest prefix. |
 
 ---
 
@@ -176,6 +178,11 @@ Recorded on the live site.
   <tr>
     <td align="center"><img src="docs/screenshots/teachback-wrong.png" alt="Teach-back: a different amount" /><br /><b>Say it back: a different amount</b><br />The answer and the agreed total, side by side.</td>
     <td align="center"><img src="docs/screenshots/teachback-match.png" alt="Teach-back: that matches" /><br /><b>Say it back: that matches</b><br />Confirm unlocks only now.</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/receipt.png" alt="A signed receipt with a QR code" /><br /><b>Signed receipt</b><br />Scope, lines, digest, check code and QR. Prints on its own.</td>
+    <td align="center"><img src="docs/screenshots/receipt-check.png" alt="Public receipt check page" /><br /><b>Public check</b><br />What the QR opens: status only, no names or amounts.</td>
     <td></td>
   </tr>
 </table>
@@ -360,6 +367,19 @@ confirmed version keeps its state, so the history of what was agreed is never re
       Logs carry request ids, paths, status and timing. Transcripts, amounts, names and keys are never logged.
     </td>
   </tr>
+  <tr>
+    <td valign="top">
+      <h4>🧾 Receipts anyone can check</h4>
+      The signed part of a receipt holds no names or amounts, only scope, version, digests and time, signed with
+      a separate key and key id. The public check uses an opaque id, compares in constant time and says VALID,
+      MISMATCH, REVOKED or UNKNOWN. Deleting the transaction revokes it.
+    </td>
+    <td valign="top">
+      <h4>🗣️ Understanding, not just a tap</h4>
+      The customer says the total back before confirming. A vague or different answer is never accepted; after
+      two misses a joint review is recorded as exactly that, not as a pass.
+    </td>
+  </tr>
 </table>
 
 <details>
@@ -374,6 +394,7 @@ confirmed version keeps its state, so the history of what was agreed is never re
 | Bill photos | 20 per person |
 | Invites | 20 per person |
 | Teach-back answers | 30 per person (and at most 4 tries per question) |
+| Public receipt checks | 120 per network address |
 | Confirmations | 60 per person |
 
 </details>
@@ -386,7 +407,7 @@ Results below are copied from real runs on 29 December 2026.
 
 | Suite | What it covers | Result |
 |---|---|---|
-| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **255 passed** |
+| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **264 passed** |
 | Frontend unit tests (Vitest) | Line suggestions (including Indian-language names), bill-to-quote matching defaults | **18 passed** |
 | Browser security and tour tests (Playwright) | Production CSP without violations, text never rendered as HTML, expired sessions, tour shown once | **6 passed** |
 | Two-browser voice test against production | Fake microphone, Bengali and Kannada, both confirm the same version | **Passed** |
@@ -481,7 +502,8 @@ Open <http://localhost:5173>.
 | `SARVAM_API_KEY` | backend | Sarvam API key (server only) |
 | `DATABASE_URL` | backend | PostgreSQL URL (`postgres://` and `postgresql://` both work) |
 | `APP_SECRET` | backend | Server secret for tokens |
-| `RECEIPT_HMAC_KEY` | backend | Separate signing key, must differ from `APP_SECRET` |
+| `RECEIPT_HMAC_KEY` | backend | Signs receipts (HMAC-SHA256); must differ from `APP_SECRET` |
+| `RECEIPT_KEY_ID` | backend | Optional, default `k1`; change it when rotating the key (older receipts then check as UNKNOWN) |
 | `FRONTEND_URL` | backend | Public site address (required in production) |
 | `ALLOWED_ORIGINS` | backend | Comma-separated exact origins for CORS (required in production) |
 | `APP_ENV` | backend | `development`, `test` or `production` |
@@ -542,6 +564,9 @@ transaction and exchanging an invite.
 | `GET` | `/teachback/{id}`, `/teachback/{id}/audio` | Question status, and the question read aloud (Bulbul) |
 | `POST` | `/teachback/{id}/attempts` | Answer by voice (Saaras) or typing; checked against the frozen total |
 | `POST` | `/teachback/{id}/review-together` | After two wrong answers, record that both went through the quote together |
+| `POST` | `/transactions/{tx_id}/receipts` | Issue (or return) the signed receipt for the confirmed version |
+| `GET` | `/transactions/{tx_id}/receipts` | Receipts for this transaction, with QR code and check code |
+| `POST` | `/verify/{public_id}` | **Public.** Status only: VALID, MISMATCH, REVOKED or UNKNOWN, plus scope, version, date and digest prefix |
 | `GET`, `POST` | `/jobs/{job_id}`, `/jobs/{job_id}/retry` | Background job status and retry |
 | `WS` | `/ws` | Realtime events (token sent in the first message, never in the URL) |
 
@@ -564,8 +589,10 @@ render.yaml Render Blueprint for the API and database
 
 Being honest about what is and is not done:
 
-- **Signed receipts are not built yet.** Planned: a PDF receipt with an HMAC signature and a QR code that opens
-  a public verify page showing no private details ([#19](https://github.com/Aspirant200715/Pakka/issues/19)).
+- **The receipt PDF is made by the browser.** “Print or save as PDF” prints only the receipt. A server-made PDF
+  (ReportLab) was dropped because it cannot shape Indian scripts, and quote labels can be in any of the six.
+- **A receipt is not a legal document.** SHA-256 plus HMAC detects changes relative to this server's records;
+  it is not an independent digital signature, proof of payment or identity, or legal advice.
 - **Teach-back asks one question, the total.** Warranty and scope are shown in the read-back but not asked back.
   Amounts said in English or Hindi words are understood, and digits in any script; number words typed in
   Bengali, Kannada, Telugu or Gujarati are not read yet (Saaras writes spoken amounts in those languages as

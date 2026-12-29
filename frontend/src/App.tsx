@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import Join from './pages/Join'
 import NotFound from './pages/NotFound'
 import Start from './pages/Start'
+import Verify from './pages/Verify'
 import Workspace from './pages/Workspace'
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/new" element={<Start />} />
           <Route path="/join" element={<Join />} />
           <Route path="/t/:id" element={<Workspace />} />
+          <Route path="/verify/:publicId" element={<Verify />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

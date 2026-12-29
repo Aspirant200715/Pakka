@@ -13,6 +13,7 @@ import {
 } from '../api/pakka'
 import { Button, Header, Notice, ScreenHeader, Spinner } from '../components/ui'
 import { BillCheck } from '../features/BillCheck'
+import { ReceiptCard } from '../features/ReceiptCard'
 import { Capture } from '../features/Capture'
 import { DraftEditor } from '../features/DraftEditor'
 import { Progress, StepList } from '../features/Progress'
@@ -218,7 +219,12 @@ function WorkspaceInner({ session }: { session: Session }) {
           <Notice tone="error" title={error} />
         </div>
       )}
-      <div className="flex-1">{screen}</div>
+      <div className="flex-1">
+        {screen}
+        {approvedIsCurrent && tx.approved_version_id && !revising && (
+          <ReceiptCard key={`${tx.approved_version_id}-${comparisons.length}`} session={session} versionId={tx.approved_version_id} />
+        )}
+      </div>
       {isOwner && (
         <div className="lg:hidden">
           <DeleteTransaction session={session} />
