@@ -327,3 +327,50 @@ def test_build_draft_reads_each_as_a_unit_price(quote):
         raw([it("RAM stick", "1200", 1200, quote, qty=2)]), evidence_id=EV, text=quote, spoken_at=SPOKEN
     )
     assert (d.items[0].unit_paise, d.items[0].line_paise) == (120000, 240000)
+
+
+@pytest.mark.parametrize(
+    ("phrase", "date"),
+    [("Ready by Friday", "2027-01-01"), ("शुक्रवार तक", "2027-01-01"), ("ಶುಕ್ರವಾರದೊಳಗೆ", "2027-01-01")],
+)
+def test_build_draft_resolves_a_weekday_and_asks_to_confirm_it(phrase, date):
+    # SPOKEN is 01:30 on Wednesday 30 Dec in IST; the next Friday is 1 Jan.
+    d = build_draft(
+        raw(
+            [it("battery", "2000", 2000, "Battery 2000")],
+            delivery={"phrase": phrase, "relative_days": None, "absolute_date": ""},
+        ),
+        evidence_id=EV,
+        text=f"Battery 2000, {phrase}",
+        spoken_at=SPOKEN,
+    )
+    assert str(d.delivery.due_date) == date and d.delivery.needs_confirmation
+    assert "Confirm the delivery date." in d.issues
+
+
+def test_a_mentioned_delivery_without_a_date_is_kept_and_flagged():
+    d = build_draft(
+        raw(
+            [it("battery", "2000", 2000, "Battery 2000")],
+            delivery={"phrase": "after the part arrives", "relative_days": None, "absolute_date": ""},
+        ),
+        evidence_id=EV,
+        text="Battery 2000, after the part arrives",
+        spoken_at=SPOKEN,
+    )
+    assert d.delivery.due_date is None and d.delivery.source_phrase == "after the part arrives"
+    assert "Delivery was mentioned but no date is set." in d.issues
+
+
+def test_build_draft_reads_a_weekday_the_model_put_in_the_date_field():
+    # Seen live: the model wrote "Friday" as absolute_date, which is not a date.
+    d = build_draft(
+        raw(
+            [it("battery", "2000", 2000, "Battery 2000")],
+            delivery={"phrase": "Friday", "relative_days": None, "absolute_date": "Friday"},
+        ),
+        evidence_id=EV,
+        text="Battery 2000, ready by Friday",
+        spoken_at=SPOKEN,
+    )
+    assert str(d.delivery.due_date) == "2027-01-01" and d.delivery.needs_confirmation

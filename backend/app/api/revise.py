@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import Actor, current_actor, now
 from app.db import get_session
-from app.domain.quote import Draft, Item, Provenance, finalize
+from app.domain.quote import Draft, Item, Provenance, Span, finalize
 from app.errors import ApiError
 from app.models import AuditEvent, Comparison, QuoteVersion, Transaction
 from app.realtime import notify
@@ -35,11 +35,16 @@ async def revise_from_comparison(
     version = await db.get(QuoteVersion, cmp.approved_version_id)
     terms = version.canonical_json
     stamp = Provenance(source="human", role=actor.role, at=now())
+    from_bill = Provenance(source="bill", role=actor.role, at=stamp.at)
+    # Unchanged lines keep the words they came from and who added them; changes are marked as from the bill.
+    notes = (version.annotations or {}).get("items", {})
 
     by_id = {q["id"]: dict(q) for q in terms["items"]}
+    changed: set[str] = set()
     extras: list[dict] = []
     for row in cmp.results["rows"]:
         if row["status"] == "CHANGED" and row["quote_line_id"] in by_id:
+            changed.add(row["quote_line_id"])
             qty = row["billed_quantity"]
             by_id[row["quote_line_id"]].update(
                 quantity=qty,
@@ -56,7 +61,12 @@ async def revise_from_comparison(
             unit_paise=q["unit_paise"],
             line_paise=q["line_paise"],
             estimate=q["estimate"],
-            provenance=stamp,
+            evidence=[Span(**e) for e in notes.get(q["id"], {}).get("evidence", [])][:5],
+            provenance=from_bill
+            if q["id"] in changed
+            else Provenance(**notes[q["id"]]["provenance"])
+            if notes.get(q["id"], {}).get("provenance")
+            else stamp,
         )
         for q in by_id.values()
     ]
@@ -71,7 +81,7 @@ async def revise_from_comparison(
                 quantity=qty,
                 unit_paise=row["billed_paise"] // qty,
                 line_paise=row["billed_paise"] // qty * qty,
-                provenance=stamp,
+                provenance=from_bill,
             )
         )
     draft = finalize(

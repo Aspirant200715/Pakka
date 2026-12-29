@@ -82,6 +82,15 @@ const en = {
   tbReviewed: 'Marked as gone through together',
   tbLeft: '{n} tries left',
   tbFirst: 'Say the total back first.',
+  fromBill: 'From the final bill',
+  issueDeliveryUnset: 'Delivery was mentioned but no date is set. Set a date or mark it as not agreed.',
+  heardPhrase: 'Heard: “{p}”',
+  markNotAgreed: 'Mark as not agreed',
+  changesTitle: 'What changed from version {n}',
+  changeAdded: 'Added',
+  changeRemoved: 'Removed',
+  changeChanged: 'Changed',
+  changeTotal: 'Total',
   rcTitle: 'Receipt',
   rcBody: 'A signed record of what you both confirmed. Anyone can check it with the QR code; the check shows no names or amounts.',
   rcGet: 'Get receipt',
@@ -462,6 +471,15 @@ const hi: Partial<Dict> = {
   tbReviewed: 'साथ मिलकर देखा गया',
   tbLeft: '{n} कोशिशें बाकी',
   tbFirst: 'पहले कुल रकम दोहराइए।',
+  fromBill: 'अंतिम बिल से',
+  issueDeliveryUnset: 'डिलीवरी की बात हुई पर तारीख तय नहीं। तारीख डालें या तय नहीं के रूप में चिह्नित करें।',
+  heardPhrase: 'सुना गया: “{p}”',
+  markNotAgreed: 'तय नहीं के रूप में चिह्नित करें',
+  changesTitle: 'संस्करण {n} से क्या बदला',
+  changeAdded: 'जोड़ा',
+  changeRemoved: 'हटाया',
+  changeChanged: 'बदला',
+  changeTotal: 'कुल',
   rcTitle: 'रसीद',
   rcBody: 'आप दोनों ने जो पक्का किया, उसका हस्ताक्षरित रिकॉर्ड। QR कोड से कोई भी इसे जाँच सकता है; जाँच में नाम या रकम नहीं दिखती।',
   rcGet: 'रसीद लें',
@@ -807,6 +825,15 @@ const bn: Partial<Dict> = {
   tbReviewed: 'একসঙ্গে দেখা হয়েছে',
   tbLeft: 'আর {n} বার চেষ্টা করা যাবে',
   tbFirst: 'আগে মোট অঙ্কটা ফিরিয়ে বলুন।',
+  fromBill: 'চূড়ান্ত বিল থেকে',
+  issueDeliveryUnset: 'ডেলিভারির কথা হয়েছে কিন্তু তারিখ ঠিক হয়নি। তারিখ দিন বা ঠিক হয়নি বলে চিহ্ন দিন।',
+  heardPhrase: 'শোনা গেছে: “{p}”',
+  markNotAgreed: 'ঠিক হয়নি বলে চিহ্ন দিন',
+  changesTitle: 'সংস্করণ {n} থেকে কী বদলেছে',
+  changeAdded: 'যোগ',
+  changeRemoved: 'বাদ',
+  changeChanged: 'বদল',
+  changeTotal: 'মোট',
   rcTitle: 'রসিদ',
   rcBody: 'আপনারা দুজনে যা নিশ্চিত করেছেন তার স্বাক্ষরিত রেকর্ড। QR কোড দিয়ে যে কেউ যাচাই করতে পারেন; যাচাইয়ে নাম বা টাকার অঙ্ক দেখা যায় না।',
   rcGet: 'রসিদ নিন',
@@ -1152,6 +1179,15 @@ const kn: Partial<Dict> = {
   tbReviewed: 'ಒಟ್ಟಿಗೆ ನೋಡಲಾಗಿದೆ',
   tbLeft: 'ಇನ್ನೂ {n} ಪ್ರಯತ್ನಗಳು',
   tbFirst: 'ಮೊದಲು ಒಟ್ಟು ಮೊತ್ತವನ್ನು ಮತ್ತೆ ಹೇಳಿ.',
+  fromBill: 'ಅಂತಿಮ ಬಿಲ್‌ನಿಂದ',
+  issueDeliveryUnset: 'ಡೆಲಿವರಿ ಬಗ್ಗೆ ಹೇಳಲಾಗಿದೆ, ಆದರೆ ದಿನಾಂಕ ನಿಗದಿಯಾಗಿಲ್ಲ. ದಿನಾಂಕ ಹಾಕಿ ಅಥವಾ ಒಪ್ಪಿಲ್ಲ ಎಂದು ಗುರುತಿಸಿ.',
+  heardPhrase: 'ಕೇಳಿದ್ದು: “{p}”',
+  markNotAgreed: 'ಒಪ್ಪಿಲ್ಲ ಎಂದು ಗುರುತಿಸಿ',
+  changesTitle: 'ಆವೃತ್ತಿ {n}ರಿಂದ ಏನು ಬದಲಾಗಿದೆ',
+  changeAdded: 'ಸೇರಿಸಲಾಗಿದೆ',
+  changeRemoved: 'ತೆಗೆದುಹಾಕಲಾಗಿದೆ',
+  changeChanged: 'ಬದಲಾಗಿದೆ',
+  changeTotal: 'ಒಟ್ಟು',
   rcTitle: 'ರಸೀದಿ',
   rcBody: 'ನೀವಿಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದರ ಸಹಿ ಮಾಡಿದ ದಾಖಲೆ. QR ಕೋಡ್ ಮೂಲಕ ಯಾರಾದರೂ ಪರಿಶೀಲಿಸಬಹುದು; ಪರಿಶೀಲನೆಯಲ್ಲಿ ಹೆಸರು ಅಥವಾ ಮೊತ್ತ ಕಾಣುವುದಿಲ್ಲ.',
   rcGet: 'ರಸೀದಿ ಪಡೆಯಿರಿ',
@@ -1467,6 +1503,15 @@ const te: Partial<Dict> = {
   tbReviewed: 'కలిసి చూసుకున్నట్టు గుర్తించారు',
   tbLeft: 'ఇంకా {n} ప్రయత్నాలు',
   tbFirst: 'ముందు మొత్తాన్ని తిరిగి చెప్పండి.',
+  fromBill: 'తుది బిల్లు నుండి',
+  issueDeliveryUnset: 'డెలివరీ గురించి చెప్పారు, కానీ తేదీ నిర్ణయించలేదు. తేదీ ఇవ్వండి లేదా ఒప్పుకోలేదని గుర్తించండి.',
+  heardPhrase: 'విన్నది: “{p}”',
+  markNotAgreed: 'ఒప్పుకోలేదని గుర్తించండి',
+  changesTitle: 'వెర్షన్ {n} నుండి ఏమి మారింది',
+  changeAdded: 'జోడించారు',
+  changeRemoved: 'తీసేశారు',
+  changeChanged: 'మారింది',
+  changeTotal: 'మొత్తం',
   rcTitle: 'రసీదు',
   rcBody: 'మీరిద్దరూ నిర్ధారించిన దాని సంతకం చేసిన రికార్డు. QR కోడ్‌తో ఎవరైనా తనిఖీ చేయవచ్చు; తనిఖీలో పేర్లు లేదా మొత్తాలు కనిపించవు.',
   rcGet: 'రసీదు పొందండి',
@@ -1806,6 +1851,15 @@ const gu: Partial<Dict> = {
   tbReviewed: 'સાથે મળીને જોયું',
   tbLeft: 'હજુ {n} પ્રયત્નો બાકી',
   tbFirst: 'પહેલાં કુલ રકમ ફરીથી કહો.',
+  fromBill: 'અંતિમ બિલમાંથી',
+  issueDeliveryUnset: 'ડિલિવરીની વાત થઈ પણ તારીખ નક્કી નથી. તારીખ મૂકો અથવા નક્કી નથી તરીકે નિશાની કરો.',
+  heardPhrase: 'સાંભળ્યું: “{p}”',
+  markNotAgreed: 'નક્કી નથી તરીકે નિશાની કરો',
+  changesTitle: 'આવૃત્તિ {n} થી શું બદલાયું',
+  changeAdded: 'ઉમેર્યું',
+  changeRemoved: 'કાઢ્યું',
+  changeChanged: 'બદલાયું',
+  changeTotal: 'કુલ',
   rcTitle: 'રસીદ',
   rcBody: 'તમે બંનેએ જે કન્ફર્મ કર્યું તેનો સહી કરેલો રેકોર્ડ. QR કોડથી કોઈ પણ તપાસી શકે; તપાસમાં નામ કે રકમ દેખાતી નથી.',
   rcGet: 'રસીદ મેળવો',
@@ -2094,12 +2148,16 @@ const gu: Partial<Dict> = {
 
 const DICTS: Record<Lang, Partial<Dict>> = { 'en-IN': en, 'hi-IN': hi, 'bn-IN': bn, 'kn-IN': kn, 'te-IN': te, 'gu-IN': gu }
 
+// The language belongs to this tab (sessionStorage), so two people testing in one browser keep their own.
+// localStorage only seeds a new tab with the last choice; it never changes a tab that is already open.
 function detect(): Lang {
-  try {
-    const saved = localStorage.getItem('pakka.lang') as Lang | null
-    if (saved && saved in DICTS) return saved
-  } catch {
-    /* storage blocked: fall through */
+  for (const store of ['sessionStorage', 'localStorage'] as const) {
+    try {
+      const saved = window[store].getItem('pakka.lang') as Lang | null
+      if (saved && saved in DICTS) return saved
+    } catch {
+      /* storage blocked: fall through */
+    }
   }
   const nav = navigator.language?.slice(0, 2)
   return (LANGS.find((l) => l.short === nav)?.code ?? 'en-IN') as Lang
@@ -2109,10 +2167,20 @@ type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<s
 const LangContext = createContext<Ctx | null>(null)
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(detect)
+  // Pin the tab's language on first load, so another tab saving a new default never changes this one on reload.
+  const [lang, setLangState] = useState<Lang>(() => {
+    const l = detect()
+    try {
+      sessionStorage.setItem('pakka.lang', l)
+    } catch {
+      /* storage blocked: the in-memory language still applies */
+    }
+    return l
+  })
   const setLang = useCallback((l: Lang) => {
     setLangState(l)
     try {
+      sessionStorage.setItem('pakka.lang', l)
       localStorage.setItem('pakka.lang', l)
     } catch {
       /* per-viewer convenience only */
@@ -2131,14 +2199,6 @@ export function LangProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang.slice(0, 2)
     document.title = `${DICTS[lang].brand ?? en.brand} · ${en.tagline}`
   }, [lang])
-  // Keep every open tab on the same language.
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === 'pakka.lang' && e.newValue && e.newValue in DICTS) setLangState(e.newValue as Lang)
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>
 }
 

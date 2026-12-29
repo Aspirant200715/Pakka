@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { newKey, pakka, type Lang, type Readback, type Role, type Session, type Teachback, type Version } from '../api/pakka'
 import { ConfirmArt } from '../components/StepArt'
 import { Tour } from '../components/Tour'
-import { ActionBar, Button, Check, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
+import { ActionBar, Button, Check, formatInr, Notice, ScreenHeader, Spinner, Stamp } from '../components/ui'
 import { useErrorText } from '../hooks'
 import { useRealtime } from '../realtime'
 import { useT } from '../i18n'
@@ -199,6 +199,8 @@ export function Proposal({
         </article>
       </div>
 
+      {version.version_no > 1 && <VersionChanges session={session} version={version} />}
+
       <ul className="space-y-2">
         <ApprovalRow role={session.role} done={!!mine} label={mine ? t('youConfirmed') : t('pending')} />
         <ApprovalRow
@@ -284,5 +286,63 @@ function ApprovalRow({ role, done, label }: { role: Role; done: boolean; label: 
         <span className="text-ink-soft">: {label}</span>
       </span>
     </li>
+  )
+}
+
+/** Version 2 onward: what differs from the version before it, line by line. Amounts from the frozen terms. */
+function VersionChanges({ session, version }: { session: Session; version: Version }) {
+  const { t } = useT()
+  const [prev, setPrev] = useState<Version | null>(null)
+  useEffect(() => {
+    let live = true
+    pakka
+      .versions(session)
+      .then((r) => live && setPrev(r.versions.find((v) => v.version_no === version.version_no - 1) ?? null))
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [session, version.version_no])
+  if (!prev) return null
+  const before = new Map(prev.terms.items.map((i) => [i.id, i]))
+  const after = new Map(version.terms.items.map((i) => [i.id, i]))
+  const rows: { key: string; kind: 'added' | 'removed' | 'changed'; label: string; from?: number; to?: number }[] = []
+  for (const i of version.terms.items) {
+    const old = before.get(i.id)
+    if (!old) rows.push({ key: i.id, kind: 'added', label: i.label, to: i.line_paise })
+    else if (old.line_paise !== i.line_paise || old.quantity !== i.quantity)
+      rows.push({ key: i.id, kind: 'changed', label: i.label, from: old.line_paise, to: i.line_paise })
+  }
+  for (const i of prev.terms.items) if (!after.has(i.id)) rows.push({ key: i.id, kind: 'removed', label: i.label, from: i.line_paise })
+  const delta = version.terms.computed_total_paise - prev.terms.computed_total_paise
+  if (!rows.length && !delta) return null
+  return (
+    <section aria-labelledby="changes-title" className="rounded-[var(--radius-slip)] bg-slip px-5 py-4 ring-1 ring-rule">
+      <h3 id="changes-title" className="font-semibold">
+        {t('changesTitle', { n: prev.version_no })}
+      </h3>
+      <ul className="mt-2 divide-y divide-rule text-[0.95rem]">
+        {rows.map((r) => (
+          <li key={r.key} className="flex items-baseline justify-between gap-4 py-2">
+            <span className="min-w-0">
+              <span className={`mr-2 text-sm font-semibold ${r.kind === 'removed' ? 'text-danger' : 'text-review'}`}>
+                {t(r.kind === 'added' ? 'changeAdded' : r.kind === 'removed' ? 'changeRemoved' : 'changeChanged')}
+              </span>
+              {r.label}
+            </span>
+            <span className="amount shrink-0">
+              {r.from !== undefined && <span className={r.to !== undefined ? 'mr-1.5 text-ink-faint line-through' : ''}>₹{formatInr(r.from)}</span>}
+              {r.to !== undefined && <span className="font-semibold">₹{formatInr(r.to)}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 flex justify-between border-t border-rule pt-2 text-sm">
+        <span className="text-ink-soft">{t('changeTotal')}</span>
+        <span className="amount font-semibold">
+          ₹{formatInr(prev.terms.computed_total_paise)} → ₹{formatInr(version.terms.computed_total_paise)}
+        </span>
+      </p>
+    </section>
   )
 }

@@ -35,7 +35,7 @@ class Span(Model):
 
 
 class Provenance(Model):
-    source: Literal["ai", "human"]
+    source: Literal["ai", "human", "bill"]  # bill: taken from the final bill during a revision
     role: Literal["customer", "provider"] | None = None
     at: datetime | None = None
 
@@ -128,6 +128,9 @@ def finalize(draft: Draft) -> Draft:
         issues.extend(f"'{item.label}': {r}" for r in item.review)
     if draft.delivery and draft.delivery.due_date and draft.delivery.needs_confirmation:
         issues.append("Confirm the delivery date.")
+    if draft.delivery and not draft.delivery.due_date and draft.delivery.source_phrase:
+        # Heard but not pinned to a date: never shown as "not agreed" and never dropped silently.
+        issues.append("Delivery was mentioned but no date is set.")
 
     return draft.model_copy(
         update={"computed_total_paise": max(total, 0), "unknown_fields": unknown, "issues": issues}

@@ -59,7 +59,7 @@ export type Item = {
   line_paise: number
   estimate: boolean
   evidence: Span[]
-  provenance: { source: 'ai' | 'human'; role?: Role | null; at?: string | null }
+  provenance: { source: 'ai' | 'human' | 'bill'; role?: Role | null; at?: string | null }
   review: string[]
 }
 export type Draft = {
@@ -117,7 +117,7 @@ export type BillLine = {
   quantity: number
   unit_paise: number
   line_paise: number
-  provenance: { source: 'ai' | 'human'; role?: Role | null; at?: string | null }
+  provenance: { source: 'ai' | 'human' | 'bill'; role?: Role | null; at?: string | null }
   review: string[]
 }
 export type BillData = {

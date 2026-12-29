@@ -128,6 +128,7 @@ export function DraftEditor({
       'It is not clear whether tax is included.': t('issueTax'),
       'The stated total does not match the sum of the lines.': t('issueTotal'),
       'Confirm the delivery date.': t('issueDelivery'),
+      'Delivery was mentioned but no date is set.': t('issueDeliveryUnset'),
       'Discount is larger than the quoted amount.': t('issueDiscount'),
     })[i] ?? i
 
@@ -201,7 +202,13 @@ export function DraftEditor({
                   </label>
                 </div>
                 <p className="mt-2 text-sm text-ink-faint">
-                  {r.provenance.source === 'human' ? t('typedEvidence') : r.evidence[0] ? `“${r.evidence[0].quote}”` : null}
+                  {r.provenance.source === 'bill'
+                    ? t('fromBill')
+                    : r.evidence[0]
+                      ? `“${r.evidence[0].quote}”`
+                      : r.provenance.source === 'human'
+                        ? t('typedEvidence')
+                        : null}
                   {r.estimate && <span className="ml-2 font-semibold text-review">{t('estimate')}</span>}
                 </p>
                 {r.review.map((note) => (
@@ -270,6 +277,17 @@ export function DraftEditor({
                 }
                 className="field text-base text-ink"
               />
+              {/* What was heard stays visible until a date is set or it is marked as not agreed. */}
+              {draft.delivery?.source_phrase && (
+                <span className="text-xs font-normal text-ink-faint">
+                  {t('heardPhrase', { p: draft.delivery.source_phrase })}
+                  {!draft.delivery.due_date && (
+                    <button type="button" onClick={() => update({ delivery: null })} className="ml-2 font-semibold text-ink-soft underline">
+                      {t('markNotAgreed')}
+                    </button>
+                  )}
+                </span>
+              )}
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-soft">
               {t('warranty')} ({t('months')})

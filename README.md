@@ -69,7 +69,7 @@ flowchart LR
 4. **Read back.** Each person reads or hears it in their language. Amounts come from the frozen quote, never a translator.
 5. **Say it back.** The customer is asked the agreed total and answers by voice or typing. Confirm unlocks only when it matches.
 6. **Confirm.** Each person confirms the exact digest they saw, on their own phone.
-7. **Bill check.** A bill photo is read into lines and matched against the quote; differences are questions, not accusations.
+7. **Bill check.** A bill photo is read into lines and matched against the quote; differences are questions, not accusations. Accepting a difference creates a new version that shows exactly what changed, keeps the source of every unchanged line, and needs both confirmations again.
 8. **Receipt.** A signed receipt with a QR code. The public check shows only status, scope, version and date.
 
 ## See it in action

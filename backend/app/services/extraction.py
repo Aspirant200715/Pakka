@@ -34,6 +34,22 @@ _APPROX = re.compile(
 _EACH = re.compile(
     r"(?i)\b(?:each|per|every|har ek|har)\b|हर एक|प्रति|প্রতিটা|প্রতিটি|প্রতি|ಒಂದಕ್ಕೆ|ಪ್ರತಿ|ఒక్కొక్కటి|ప్రతి|દરેક|પ્રતિ"
 )
+# Weekday names (Monday = 0) in English, Hinglish and the five Indian scripts, for "ready by Friday".
+_WEEKDAYS = {
+    word: n
+    for n, words in enumerate(
+        [
+            "monday somvar सोमवार সোমবার ಸೋಮವಾರ సోమవారం સોમવાર",
+            "tuesday mangalvar मंगलवार মঙ্গলবার ಮಂಗಳವಾರ మంగళవారం મંગળવાર",
+            "wednesday budhvar बुधवार বুধবার ಬುಧವಾರ బుధవారం બુધવાર",
+            "thursday guruvar गुरुवार बृहस्पतिवार বৃহস্পতিবার ಗುರುವಾರ గురువారం ગુરુવાર",
+            "friday shukravar शुक्रवार শুক্রবার ಶುಕ್ರವಾರ శుక్రవారం શુક્રવાર",
+            "saturday shanivar शनिवार শনিবার ಶನಿವಾರ శనివారం શનિવાર",
+            "sunday ravivar रविवार রবিবার ಭಾನುವಾರ ఆదివారం રવિવાર",
+        ]
+    )
+    for word in words.split()
+}
 # Day words for "in N days" when the model leaves relative_days empty.
 _DAY = re.compile(r"(?i)^(?:days?|din|दिन\S*|দিন\S*|ದಿನ\S*|రోజు\S*|દિવસ\S*)$")
 _SMALL = {
@@ -244,6 +260,16 @@ def _days_in(phrase: str) -> int | None:
     return None
 
 
+def _weekday_in(phrase: str, today: int) -> int | None:
+    """'Ready by Friday' -> days until the next Friday (a week ahead if today is Friday). The date is still
+    flagged for a person to confirm, since 'by Friday' can mean this week or the next."""
+    for word in re.findall(r"[^\s,.।]+", phrase.lower()):
+        for name, target in _WEEKDAYS.items():
+            if word.startswith(name):
+                return (target - today) % 7 or 7
+    return None
+
+
 def build_draft(raw: dict, *, evidence_id: uuid.UUID, text: str, spoken_at: datetime) -> Draft:
     items: list[Item] = []
     tax = raw.get("tax") or {}
@@ -304,16 +330,22 @@ def build_draft(raw: dict, *, evidence_id: uuid.UUID, text: str, spoken_at: date
     delivery = None
     phrase = (d.get("phrase") or "").strip()
     when: date | None = None
+    today = spoken_at.astimezone(IST).date()
     days = d.get("relative_days")
-    if not isinstance(days, int) and not d.get("absolute_date"):
-        days = _days_in(phrase)
     if isinstance(days, int) and 0 <= days <= 60:
-        when = spoken_at.astimezone(IST).date() + timedelta(days=days)
+        when = today + timedelta(days=days)
     elif d.get("absolute_date"):
         try:
             when = date.fromisoformat(d["absolute_date"])
         except ValueError:
-            when = None
+            when = None  # e.g. the model wrote "Friday" here; read the words below instead
+    if when is None:
+        # "in 2 days", "ready by Friday": read from what was said, in the phrase or the model's date field.
+        said = f"{phrase} {d.get('absolute_date') or ''}"
+        days = _days_in(said)
+        days = days if days is not None else _weekday_in(said, today.weekday())
+        if days is not None and 0 <= days <= 60:
+            when = today + timedelta(days=days)
     if phrase or when:
         span = _span(evidence_id, text, phrase)
         delivery = Delivery(due_date=when, source_phrase=phrase or None, evidence=[span] if span else [])
