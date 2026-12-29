@@ -41,6 +41,7 @@ export function useErrorText() {
   return (e: unknown) => {
     if (e instanceof ApiError) {
       if (e.status === 0) return t('errorOffline')
+      if (e.status === 429) return t('errorBusy')
       return e.body.message || t('errorGeneric')
     }
     return t('errorGeneric')

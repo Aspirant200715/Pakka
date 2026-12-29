@@ -100,9 +100,18 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
     }
   }, [open, step])
 
+  // Focus moves into the card while the tour is open and returns to where it was afterwards.
+  const returnFocus = useRef<HTMLElement | null>(null)
   useEffect(() => {
-    if (open) card.current?.focus()
+    if (!open) return
+    returnFocus.current ??= document.activeElement as HTMLElement | null
+    card.current?.focus()
   }, [open, index])
+  useEffect(() => {
+    if (open || !returnFocus.current) return
+    returnFocus.current.focus?.()
+    returnFocus.current = null
+  }, [open])
 
   const close = useCallback(() => {
     markSeen(id)
@@ -113,6 +122,21 @@ export function Tour({ id, steps }: { id: string; steps: TourStep[] }) {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close()
+      // Keep Tab inside the card while it is open.
+      if (e.key === 'Tab' && card.current) {
+        const items = [...card.current.querySelectorAll<HTMLElement>('button')]
+        if (!items.length) return
+        const first = items[0]
+        const last = items[items.length - 1]
+        const inside = card.current.contains(document.activeElement)
+        if (e.shiftKey && (document.activeElement === first || !inside)) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
       if (e.key === 'ArrowRight') setIndex((i) => Math.min(i + 1, visible.length - 1))
       if (e.key === 'ArrowLeft') setIndex((i) => Math.max(i - 1, 0))
     }

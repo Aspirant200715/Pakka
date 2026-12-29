@@ -302,6 +302,7 @@ const en = {
   sayTax: 'Whether tax is included',
   linesMatchTitle: 'Every line matches',
   linesMatchBody: 'Check one thing before you pay.',
+  errorBusy: 'Too many tries from this network. Wait a few minutes and try again.',
 }
 
 type Dict = typeof en
@@ -594,6 +595,7 @@ const hi: Partial<Dict> = {
   sayTax: 'टैक्स शामिल है या नहीं',
   linesMatchTitle: 'हर लाइन मेल खाती है',
   linesMatchBody: 'भुगतान से पहले एक बात देख लें।',
+  errorBusy: 'इस नेटवर्क से बहुत ज़्यादा कोशिशें हुईं। कुछ मिनट रुककर फिर कोशिश करें।',
 }
 
 const bn: Partial<Dict> = {
@@ -883,6 +885,7 @@ const bn: Partial<Dict> = {
   sayTax: 'ট্যাক্স ধরা কি না',
   linesMatchTitle: 'প্রতিটি লাইন মিলে গেছে',
   linesMatchBody: 'টাকা দেওয়ার আগে একটা জিনিস দেখে নিন।',
+  errorBusy: 'এই নেটওয়ার্ক থেকে অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।',
 }
 
 const kn: Partial<Dict> = {
@@ -1172,6 +1175,7 @@ const kn: Partial<Dict> = {
   sayTax: 'ಟ್ಯಾಕ್ಸ್ ಸೇರಿದೆಯೇ',
   linesMatchTitle: 'ಪ್ರತಿ ಸಾಲೂ ಹೊಂದಿಕೆಯಾಗಿದೆ',
   linesMatchBody: 'ಹಣ ಕೊಡುವ ಮೊದಲು ಒಂದು ವಿಷಯ ನೋಡಿ.',
+  errorBusy: 'ಈ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ ತುಂಬಾ ಪ್ರಯತ್ನಗಳಾಗಿವೆ. ಕೆಲವು ನಿಮಿಷ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
 }
 
 const te: Partial<Dict> = {
@@ -1463,6 +1467,7 @@ const te: Partial<Dict> = {
   sayTax: 'ట్యాక్స్ కలిపేనా',
   linesMatchTitle: 'ప్రతి లైనూ సరిపోయింది',
   linesMatchBody: 'చెల్లించే ముందు ఒక విషయం చూడండి.',
+  errorBusy: 'ఈ నెట్‌వర్క్ నుంచి చాలా ప్రయత్నాలు జరిగాయి. కొన్ని నిమిషాలు ఆగి మళ్ళీ ప్రయత్నించండి.',
 }
 
 const gu: Partial<Dict> = {
@@ -1754,6 +1759,7 @@ const gu: Partial<Dict> = {
   sayTax: 'ટેક્સ સામેલ છે કે નહીં',
   linesMatchTitle: 'દરેક લાઇન મેળ ખાય છે',
   linesMatchBody: 'ચૂકવણી પહેલાં એક વાત તપાસો.',
+  errorBusy: 'આ નેટવર્ક પરથી ઘણા પ્રયાસો થયા. થોડી મિનિટ રાહ જોઈને ફરી પ્રયાસ કરો.',
 }
 
 const DICTS: Record<Lang, Partial<Dict>> = { 'en-IN': en, 'hi-IN': hi, 'bn-IN': bn, 'kn-IN': kn, 'te-IN': te, 'gu-IN': gu }
