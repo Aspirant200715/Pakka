@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { wakeApi } from './api/client'
 import { Backdrop } from './components/Backdrop'
 import { TourProvider } from './components/Tour'
 import { LangProvider } from './i18n'
@@ -10,6 +12,7 @@ import Verify from './pages/Verify'
 import Workspace from './pages/Workspace'
 
 export default function App() {
+  useEffect(wakeApi, [])
   return (
     <LangProvider>
       <Backdrop />

@@ -1,11 +1,11 @@
 from sqlalchemy import select, update
 
 from app.models import Receipt
-from tests.conftest import bearer, confirmed_quote, join, make_draft, propose, start_tx
+from tests.conftest import approve, bearer, confirmed_quote, join, make_draft, propose, start_tx
 from tests.integration.test_compare import FakeAll, reviewed_bill
 
 API = "/api/v1"
-PUBLIC_KEYS = {"status", "kind", "scope", "version_no", "version_digest_prefix", "issued_on"}
+PUBLIC_KEYS = {"status", "kind", "scope", "version_no", "version_digest_prefix", "issued_on", "superseded"}
 
 
 async def issue(api, token, tx):
@@ -102,3 +102,16 @@ async def test_a_matching_bill_gets_its_own_receipt(api, monkeypatch):
     assert (await check(api, bill_receipt, bill_receipt["check"]))["kind"] == "bill_matched"
     listed = (await api.get(f"{API}/transactions/{tx}/receipts", headers=h)).json()["receipts"]
     assert {r["kind"] for r in listed} == {"quote_confirmed", "bill_matched"}
+
+
+async def test_a_receipt_for_an_older_version_says_it_was_superseded(api):
+    owner, provider, v1 = await confirmed_quote(api)
+    old = (await issue(api, owner["owner_token"], owner["transaction_id"])).json()
+    assert (await check(api, old, old["check"]))["superseded"] is False
+
+    await make_draft(api, owner, service_paise=40000)
+    v2 = (await propose(api, owner, expected=v1["id"])).json()
+    assert (await approve(api, owner["owner_token"], v2)).status_code == 200
+    assert (await approve(api, provider["session_token"], v2)).status_code == 200
+    later = await check(api, old, old["check"])
+    assert later["status"] == "VALID" and later["superseded"] is True  # genuine, but not the latest agreement

@@ -158,7 +158,7 @@ two-browser and live-API flows, all passing on 29 December 2026.
 - The receipt PDF is made by the browser (Save as PDF); server-side PDF tools cannot shape Indian scripts.
 - A receipt detects changes to Pakka's records. It is not proof of payment, identity or a legal document.
 - Tested in Chrome. Recording on iPhone Safari has not been tested on a real device.
-- Free hosting: the API may take a minute to wake; the free database expires after 30 days.
+- Free hosting: the API may take a minute to wake (the site wakes it when opened, and dropped requests are retried); the free database expires after 30 days.
 - Interface translations were drafted with machine help and should be reviewed by native speakers.
 
 ## Author

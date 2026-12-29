@@ -50,6 +50,9 @@ export default function Verify() {
               <span className="text-ink">{view.title}</span>
             </p>
             <p className="mt-2 text-ink-soft">{view.body}</p>
+            {result?.status === 'VALID' && result.superseded && (
+              <p className="mt-3 border-l-4 border-review bg-review-wash py-2 pr-3 pl-3 text-sm font-medium">{t('vSuperseded')}</p>
+            )}
             {result?.status === 'VALID' && (
               <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-dashed border-rule pt-4 text-sm">
                 <dt className="text-ink-soft">{t('rcScope')}</dt>
