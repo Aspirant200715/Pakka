@@ -13,12 +13,9 @@ and checked against the final bill.
 [![CI](https://img.shields.io/github/actions/workflow/status/Aspirant200715/Pakka/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Aspirant200715/Pakka/actions/workflows/ci.yml)
 [![Built with Sarvam AI](https://img.shields.io/badge/Built_with-Sarvam_AI-111111?style=for-the-badge)](https://www.sarvam.ai)
 
-**[Open the app](https://pakka-sarvam.vercel.app)** ·
-**[Demo video](#demo-video)** ·
-**[Try it](#try-it-in-two-minutes)** ·
-**[Architecture](docs/architecture.md)** ·
-**[Testing](docs/testing.md)** ·
-**[Sarvam evaluation](docs/evaluation/README.md)**
+[Open the app](https://pakka-sarvam.vercel.app) &nbsp;|&nbsp; [Demo video](#demo-video) &nbsp;|&nbsp;
+[Try it](#try-it-in-two-minutes) &nbsp;|&nbsp; [Architecture](docs/architecture.md) &nbsp;|&nbsp;
+[Testing](docs/testing.md) &nbsp;|&nbsp; [Sarvam evaluation](docs/evaluation/README.md)
 
 Built by **Soham Gangopadhyay** for the **Sarvam year-end hackathon** (December 2026).
 
@@ -43,9 +40,9 @@ written down, and the trouble starts when the bill arrives.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><b>🗣️ The quote is only spoken</b><br />“Keyboard ₹1,500, service ₹300.” Once said, it exists only in two memories.</td>
-    <td width="33%" valign="top"><b>🌐 Two people, two languages</b><br />The technician speaks Kannada, the customer reads Bengali. Each may understand a different price.</td>
-    <td width="33%" valign="top"><b>🧾 The bill comes later</b><br />It says ₹2,200 with a “deep cleaning” line nobody remembers agreeing to. Memory against memory.</td>
+    <td width="33%" valign="top"><b>The quote is only spoken</b><br />“Keyboard ₹1,500, service ₹300.” Once said, it exists only in two memories.</td>
+    <td width="33%" valign="top"><b>Two people, two languages</b><br />The technician speaks Kannada, the customer reads Bengali. Each may understand a different price.</td>
+    <td width="33%" valign="top"><b>The bill comes later</b><br />It says ₹2,200 with a “deep cleaning” line nobody remembers agreeing to. Memory against memory.</td>
   </tr>
 </table>
 
@@ -57,13 +54,13 @@ written down, and the trouble starts when the bill arrives.
 
 ```mermaid
 flowchart LR
-    A["🎙️ Record"] --> B["🔍 Check<br/>lines with their evidence"]
-    B --> C["🔒 Freeze and share"]
-    C --> D["🔊 Read back<br/>in each language"]
-    D --> T["🗣️ Say it back<br/>the customer states the total"]
-    T --> E["✅ Both confirm"]
-    E --> F["📷 Bill check"]
-    F --> R["🧾 Signed receipt<br/>with a QR check"]
+    A["Record"] --> B["Check<br/>lines with their evidence"]
+    B --> C["Freeze and share"]
+    C --> D["Read back<br/>in each language"]
+    D --> T["Say it back<br/>the customer states the total"]
+    T --> E["Both confirm"]
+    E --> F["Bill check"]
+    F --> R["Signed receipt<br/>with a QR check"]
 ```
 
 1. **Record.** The technician says each part and its price, or types it.
