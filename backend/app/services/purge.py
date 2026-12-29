@@ -67,6 +67,10 @@ async def purge_transaction(db: AsyncSession, tx_id: uuid.UUID) -> None:
         text("UPDATE comparisons SET results = '{\"purged\": true}'::jsonb WHERE tx_id = :tx"), p
     )
     await db.execute(text("DELETE FROM readbacks WHERE tx_id = :tx"), p)
+    # Receipts stay only as revoked tombstones, so a public check says REVOKED rather than UNKNOWN.
+    await db.execute(
+        text("UPDATE receipts SET revoked_at = COALESCE(revoked_at, now()) WHERE tx_id = :tx"), p
+    )
     await db.execute(
         text(
             "UPDATE teachback_attempts SET answer_text = NULL, normalized = NULL WHERE challenge_id IN "

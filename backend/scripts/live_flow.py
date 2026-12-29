@@ -283,12 +283,21 @@ async def main() -> None:
 
         ver = await f.call("GET", f"/transactions/{tx}/verification", pt)
         f.step(f"verification {ver['complete_count']}/5 {ver['overall_status']}")
+
+        rec = await f.call("POST", f"/transactions/{tx}/receipts", ot)
+        public_id, code = rec["verify_url"].split("/verify/")[1].split("#")
+        pub = await f.call("POST", f"/verify/{public_id}", json={"check": code})
+        f.step(f"receipt {rec['kind']} v{rec['version_no']}, public check -> {pub['status']} {sorted(pub)}")
+        assert rec["kind"] == "bill_matched" and pub["status"] == "VALID"
         assert ver["complete_count"] == 5, [c["status"] for c in ver["checkpoints"]]
 
         await f.call("DELETE", f"/transactions/{tx}", ot)
         gone = await client.get(f"{BASE}/transactions/{tx}", headers={"Authorization": f"Bearer {pt}"})
         assert gone.status_code == 401
         f.step("deleted; both tokens now rejected")
+        gone = await f.call("POST", f"/verify/{public_id}", json={"check": code})
+        f.step(f"receipt after deletion -> {gone['status']}")
+        assert gone == {"status": "REVOKED"}
         print("LIVE FLOW PASSED")
 
 

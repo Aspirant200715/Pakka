@@ -202,6 +202,24 @@ function audioName(blob: Blob, base: string) {
   return `${base}.${ext}`
 }
 
+export type Receipt = {
+  id: string
+  kind: 'quote_confirmed' | 'bill_matched'
+  version_id: string
+  version_no: number
+  version_sha256: string
+  comparison_sha256: string | null
+  issued_at: string
+  content_sha256: string
+  check: string
+  verify_url: string
+  qr: string
+  revoked: boolean
+}
+export type ReceiptCheck =
+  | { status: 'VALID'; kind: Receipt['kind']; version_no: number; version_digest_prefix: string; issued_on: string }
+  | { status: 'MISMATCH' | 'REVOKED' | 'UNKNOWN' }
+
 // ---- calls ------------------------------------------------------------------------------
 
 const auth = (s: Session) => ({ token: s.token })
@@ -246,6 +264,10 @@ export const pakka = {
     return api<{ evidence_id: string }>(`/transactions/${s.txId}/evidence`, { ...auth(s), method: 'POST', body: form })
   },
   evidence: (s: Session) => api<{ evidence: Evidence[] }>(`/transactions/${s.txId}/evidence`, auth(s)),
+  issueReceipt: (s: Session) => api<Receipt>(`/transactions/${s.txId}/receipts`, { ...auth(s), method: 'POST' }),
+  /** Public: no session. Only status, scope, version, date and a digest prefix come back. */
+  checkReceipt: (publicId: string, check: string | null) =>
+    api<ReceiptCheck>(`/verify/${encodeURIComponent(publicId)}`, { method: 'POST', body: JSON.stringify(check ? { check } : {}) }),
   teachback: (s: Session, versionId: string, lang: Lang) =>
     api<{ required: boolean; challenges: Teachback[] }>(`/versions/${versionId}/teachback`, {
       ...auth(s),
