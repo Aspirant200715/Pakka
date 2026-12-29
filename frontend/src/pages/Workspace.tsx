@@ -219,12 +219,12 @@ function WorkspaceInner({ session }: { session: Session }) {
           <Notice tone="error" title={error} />
         </div>
       )}
-      <div className="flex-1">
-        {screen}
-        {approvedIsCurrent && tx.approved_version_id && !revising && (
-          <ReceiptCard key={`${tx.approved_version_id}-${comparisons.length}`} session={session} versionId={tx.approved_version_id} />
-        )}
-      </div>
+      <div className="flex-1">{screen}</div>
+      {/* Its own item in the column (not inside the screen box, whose min-h-full fills that box), so it never
+          overlaps the screen or the delete control. */}
+      {approvedIsCurrent && tx.approved_version_id && !revising && (
+        <ReceiptCard key={`${tx.approved_version_id}-${comparisons.length}`} session={session} versionId={tx.approved_version_id} />
+      )}
       {isOwner && (
         <div className="lg:hidden">
           <DeleteTransaction session={session} />
