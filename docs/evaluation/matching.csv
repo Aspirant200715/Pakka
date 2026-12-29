@@ -1,0 +1,13 @@
+quote,bill_line,expected,prism_choice,confidence,correct,auto_accepted,ms
+keyboard replacement / service charge,KB replace (Dell 5490),l1,l1,0.9695636332035065,True,True,64
+keyboard replacement / service charge,Labour / service,l2,l2,0.9478084146976471,True,True,100
+keyboard replacement / service charge,Deep cleaning,none,none,0.679403692483902,True,False,89
+keyboard replacement / service charge,कीबोर्ड बदलना,l1,l1,0.9597488045692444,True,True,68
+keyboard replacement / service charge,ಸರ್ವೀಸ್ ಚಾರ್ಜ್,l2,l2,0.9515095949172974,True,True,64
+keyboard replacement / service charge,Thermal paste,none,none,0.8909251093864441,True,False,67
+screen replacement / battery replacement,Display combo,l1,l1,0.5726394355297089,True,False,61
+screen replacement / battery replacement,Batt. replacement,l2,l2,0.9408101737499237,True,True,67
+screen replacement / battery replacement,Tempered glass,none,l1,0.5517427027225494,False,False,66
+screen replacement / battery replacement,ಸ್ಕ್ರೀನ್ ಬದಲಾವಣೆ,l1,l1,0.9672786593437195,True,True,85
+screen replacement / battery replacement,ব্যাটারি বদল,l2,l2,0.9503834247589111,True,True,63
+screen replacement / battery replacement,Back cover,none,l1,0.47058799862861633,False,False,65

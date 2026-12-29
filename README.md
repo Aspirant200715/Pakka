@@ -18,7 +18,8 @@ and checked against the final bill.
 **[Try it with samples](#try-it-in-two-minutes)** ·
 **[How it works](#how-it-works)** ·
 **[See it in action](#see-it-in-action)** ·
-**[Architecture](#architecture)**
+**[Architecture](#architecture)** ·
+**[Sarvam evaluation](docs/evaluation/README.md)**
 
 Built by **Soham Gangopadhyay** for the **Sarvam year-end hackathon** (December 2026).
 
@@ -212,11 +213,11 @@ Every AI step runs on Sarvam's APIs, called only from the server. The browser ne
 | Sarvam model | Used for | Where in the app | Guard rails |
 |---|---|---|---|
 | **Saaras v4** (speech to text) | Transcribing the spoken quote, including Hindi–English code-mixing | Step 1, Record | Audio type is detected from the bytes, not the file name; 30-second limit |
-| **Sarvam 105B** (chat, strict JSON schema) | Turning the transcript into priced lines, tax, delivery and warranty, each with the exact words it came from | Step 2, Check | Temperature 0, strict schema, evidence spans verified against the transcript, one retry on truncated output |
+| **Sarvam 105B** (chat, strict JSON schema) | Turning the transcript into priced lines, tax, delivery and warranty, each with the exact words it came from | Step 2, Check | Temperature 0, strict schema, evidence spans verified against the transcript, one retry on truncated output. Amounts are re-read by a deterministic parser (digits and English/Hindi number words); tax is never kept as a line; “each” and “around” are recognised from the words said in all six languages |
 | **Mayura** (translation) | Translating line labels for the read-back | Step 4, Read back | Output must be in the target script; amounts and dates are inserted from the frozen quote, never translated |
 | **Bulbul v4** (text to speech) | Reading the quote aloud in each person's language; narrating the home page story in six languages | Step 4, Read back; home page | Amounts are spoken with the local word for rupees (ರೂಪಾಯಿ, रुपये, টাকা…). Every story clip is transcribed back with Saaras to check the amounts are heard ([`render_story_voice.py`](backend/scripts/render_story_voice.py)) |
 | **Document AI** | Reading a photo of the final bill into lines and a total | Step 6, Bill check | The person reviews the lines before anything is compared |
-| **Prism** | Deciding whether a bill line and a quote line mean the same thing when the words differ | Step 6, Match | Below the threshold a pair is marked for review, never matched silently |
+| **Prism** | Deciding whether a bill line and a quote line mean the same thing when the words differ | Step 6, Match | Only answers at 0.9 confidence or more are pre-filled; below that a person chooses. In the evaluation no wrong answer reached 0.9 |
 
 ---
 
@@ -369,12 +370,13 @@ Results below are copied from real runs on 29 December 2026.
 
 | Suite | What it covers | Result |
 |---|---|---|
-| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **210 passed** |
+| Backend unit and integration tests (real PostgreSQL) | State machine, digests, frozen-version trigger, idempotency, permissions, rate limits, realtime events, compare logic, error handling | **240 passed** |
 | Frontend unit tests (Vitest) | Line suggestions (including Indian-language names), bill-to-quote matching defaults | **18 passed** |
 | Browser security and tour tests (Playwright) | Production CSP without violations, text never rendered as HTML, expired sessions, tour shown once | **6 passed** |
 | Two-browser voice test against production | Fake microphone, Bengali and Kannada, both confirm the same version | **Passed** |
 | Sample bill flows against production | Extra-charge bill and matching bill, end to end in the browser | **Both passed** |
 | Live API flow against production (real Sarvam calls) | Full journey through every Sarvam model | **Passed**, output below |
+| [Sarvam evaluation](docs/evaluation/README.md) (real Sarvam calls, synthetic labelled cases) | 25 spoken quotes in six languages through Bulbul, Saaras and Sarvam 105B; 25 Mayura label translations; 3 bills through Document AI; 12 Prism line matches | Quotes fully correct: **25/25** from text, **23/25** from speech (both misses are Saaras mishearing a Kannada amount). Translations in script **25/25**. Bills **3/3** with every line and total right. Prism **10/12** correct, **0** wrong answers pre-filled |
 
 <details>
 <summary><b>Live API flow on production (verbatim)</b></summary>
@@ -415,6 +417,9 @@ npx playwright test e2e/security.spec.ts e2e/tour.spec.ts
 
 # Full journey against a running API, with real Sarvam calls
 cd backend && python scripts/live_flow.py http://localhost:8000
+
+# Sarvam evaluation: labelled cases through the production code, writes docs/evaluation/
+cd backend && python -m scripts.evaluate
 ```
 
 Tests always run against real PostgreSQL, never SQLite.
@@ -543,6 +548,9 @@ Being honest about what is and is not done:
   a public verify page showing no private details ([#19](https://github.com/Aspirant200715/Pakka/issues/19)).
 - **Teach-back is not built yet.** Planned: before confirming, the app asks “what is the total?” and checks the
   spoken answer ([#20](https://github.com/Aspirant200715/Pakka/issues/20)).
+- **Speech recognition can mishear an amount.** In the evaluation Saaras heard a Kannada ₹250 as ₹200 and
+  ₹810 as ₹800. The app shows the words each price came from and both people check the lines before
+  anything is frozen; that review is the safeguard.
 - **Translations of longer interface text** were drafted with machine help and short strings were written by
   hand; they should be reviewed by native speakers.
 - **Tested in Chrome and Chromium-based browsers.** Recording on iPhone Safari has not been tested on a real

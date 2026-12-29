@@ -1,0 +1,4 @@
+bill,expected_lines,read_lines,tp,fp,fn,expected_total,read_total,total_ok,labels,ms
+bill-extra-charge.jpg,1500 300 400,1500 300 400,3,0,0,2200,2200,True,Keyboard replacement | Service charge | Deep cleaning,3377
+bill-matches.jpg,1500 300,1500 300,2,0,0,1800,1800,True,Keyboard replacement | Service charge,3403
+synthetic-printed.pdf,1500 300 400,1500 300 400,3,0,0,2200,2200,True,Keyboard replacement | Service charge | Cleaning,3344
