@@ -75,6 +75,12 @@ says ₹2,200. Neither of them is lying; there was simply no shared record of wh
 
 Pakka gives them that record, in both languages, with both people's confirmation on the exact same version.
 
+<p align="center">
+  <img src="docs/gifs/problem.gif" alt="The home page tells the problem in four scenes: Ravi quotes in Kannada and Meera agrees in Bengali with nothing on paper; three days later a ₹2,200 bill arrives; both remember differently; with Pakka the bill is checked against the confirmed quote and the extra ₹400 is flagged" width="760" /><br />
+  The home page tells this story in four short scenes. Captions follow the page language, it plays only while on
+  screen, it can be paused or stepped through, and it stays still for people who turn off motion.
+</p>
+
 ---
 
 ## How it works
