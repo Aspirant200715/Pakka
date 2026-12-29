@@ -45,3 +45,19 @@ describe('api retries', () => {
     expect(fetch).toHaveBeenCalledTimes(4)
   })
 })
+
+describe('apiBlob', () => {
+  it('retries an audio download after a dropped connection', async () => {
+    vi.useFakeTimers()
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('network changed'))
+      .mockResolvedValueOnce(new Response(new Blob(['RIFF']), { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
+    const { apiBlob } = await import('./client')
+    const p = apiBlob('/versions/v/readback/audio', 't')
+    await vi.runAllTimersAsync()
+    expect((await p).size).toBe(4)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+})
