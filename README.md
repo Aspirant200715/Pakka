@@ -77,8 +77,9 @@ Pakka gives them that record, in both languages, with both people's confirmation
 
 <p align="center">
   <img src="docs/gifs/problem.gif" alt="The home page tells the problem in four scenes: Ravi quotes in Kannada and Meera agrees in Bengali with nothing on paper; three days later a ₹2,200 bill arrives; both remember differently; with Pakka the bill is checked against the confirmed quote and the extra ₹400 is flagged" width="760" /><br />
-  The home page tells this story in four short scenes. Captions follow the page language, it plays only while on
-  screen, it can be paused or stepped through, and it stays still for people who turn off motion.
+  The home page tells this story in four short scenes. Captions follow the page language, and an optional voice
+  (off by default) narrates each scene in that language with Sarvam Bulbul. It plays only while on screen, can be
+  paused or stepped through, and stays still for people who turn off motion.
 </p>
 
 ---
@@ -213,7 +214,7 @@ Every AI step runs on Sarvam's APIs, called only from the server. The browser ne
 | **Saaras v4** (speech to text) | Transcribing the spoken quote, including Hindi–English code-mixing | Step 1, Record | Audio type is detected from the bytes, not the file name; 30-second limit |
 | **Sarvam 105B** (chat, strict JSON schema) | Turning the transcript into priced lines, tax, delivery and warranty, each with the exact words it came from | Step 2, Check | Temperature 0, strict schema, evidence spans verified against the transcript, one retry on truncated output |
 | **Mayura** (translation) | Translating line labels for the read-back | Step 4, Read back | Output must be in the target script; amounts and dates are inserted from the frozen quote, never translated |
-| **Bulbul v4** (text to speech) | Reading the quote aloud in each person's language | Step 4, Read back | Speakers chosen per language for clear numbers |
+| **Bulbul v4** (text to speech) | Reading the quote aloud in each person's language; narrating the home page story in six languages | Step 4, Read back; home page | Amounts are spoken with the local word for rupees (ರೂಪಾಯಿ, रुपये, টাকা…). Every story clip is transcribed back with Saaras to check the amounts are heard ([`render_story_voice.py`](backend/scripts/render_story_voice.py)) |
 | **Document AI** | Reading a photo of the final bill into lines and a total | Step 6, Bill check | The person reviews the lines before anything is compared |
 | **Prism** | Deciding whether a bill line and a quote line mean the same thing when the words differ | Step 6, Match | Below the threshold a pair is marked for review, never matched silently |
 
