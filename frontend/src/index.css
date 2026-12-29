@@ -429,3 +429,13 @@
     }
   }
 }
+
+/* Problem story: the running bar fills over one scene, then the next scene starts. */
+@keyframes story-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
